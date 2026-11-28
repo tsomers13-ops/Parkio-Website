@@ -160,16 +160,28 @@ const PARK_CODE_TO_SLUG = {
   "california-adventure": "california-adventure",
 };
 const APP_FEATURE_RE = /\b(?:parkio|the app|download|app store|in-app|in app)\b/i;
+const ABBREV_MONTH = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec";
 const FACTUAL_TOKEN_SOURCES = [
-  /\$\s?\d[\d,]*(?:\.\d+)?/gi,
-  /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)\b/gi,
-  new RegExp(`\\b(?:${MONTH_NAME})\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*\\d{4})?\\b`, "gi"),
-  /\b(?:19|20)\d{2}\b/g,
-  new RegExp(`\\b(?:${MONTH_NAME})\\b`, "gi"),
-  new RegExp(`\\b(?:${WEEKDAY_NAME})\\b`, "gi"),
-  /\b(?:clos(?:e|es|ed|ing|ure)|reopen(?:s|ed|ing)?|shutdown|shut down|opening|opens)\b/gi,
-  /\b\d+\s*(?:-|\s)?(?:minute|min)s?\b/gi,
-  /\bwaits?\s+(?:of\s+|around\s+|about\s+)?\d+\b/gi,
+  { why: "price", re: /\$\s?\d[\d,]*(?:\.\d+)?/gi },
+  { why: "clock time", re: /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)\b/gi },
+  { why: "clock time", re: /\b\d{1,2}:\d{2}\b/g },
+  { why: "date", re: new RegExp(`\\b(?:${MONTH_NAME})\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*\\d{4})?\\b`, "gi") },
+  { why: "date", re: new RegExp(`\\b\\d{1,2}\\s+(?:${MONTH_NAME})\\b`, "g") },
+  { why: "abbreviated date", re: new RegExp(`\\b(?:${ABBREV_MONTH})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*\\d{2,4})?\\b`, "gi") },
+  { why: "numeric date", re: /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g },
+  { why: "year", re: /\b(?:19|20)\d{2}\b/g },
+  { why: "weekday", re: new RegExp(`\\b(?:${WEEKDAY_NAME})\\b`, "gi") },
+  { why: "relative day", re: /\b(?:today|tomorrow|tonight)\b/gi },
+  { why: "relative day", re: /\bthis weekend\b/gi },
+  { why: "closure or opening", re: /\b(?:closed|closes|closing|closure|reopens?|reopening|shutdown|shut down|opens)\b/gi },
+  { why: "closure or opening", re: /\bwill close\b/gi },
+  { why: "closure or opening", re: /\bclose\s+(?:for|on|early|until|at)\b/gi },
+  { why: "closure or opening", re: /\b(?:grand opening|opening day|opening weekend|opening date|opening night|now opening)\b/gi },
+  { why: "refurbishment", re: /\brefurb(?:ishment)?\b/gi },
+  { why: "refurbishment", re: /\bdown for\b/gi },
+  { why: "wait time", re: /\b\d+\s*(?:-|\s)?(?:minute|min)s?\b/gi },
+  { why: "wait time", re: /\b\d+\s*(?:-|\s)?(?:hours?|hrs?)\b/gi },
+  { why: "wait time", re: /\bwaits?\s+(?:of\s+|around\s+|about\s+)?\d+\b/gi },
 ];
 
 const PARK_PATTERNS = [
@@ -442,16 +454,23 @@ function appFeatureMention(text) {
 function factualTokens(text) {
   const found = [];
   const seen = new Set();
-  for (const pattern of FACTUAL_TOKEN_SOURCES) {
-    const hits = String(text ?? "").match(new RegExp(pattern.source, pattern.flags)) || [];
+  for (const { why, re } of FACTUAL_TOKEN_SOURCES) {
+    const hits = String(text ?? "").match(new RegExp(re.source, re.flags)) || [];
     for (const hit of hits) {
       const key = hit.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      found.push(hit);
+      found.push({ token: hit, why });
     }
   }
   return found;
+}
+
+function appFeatureProblem(where, word) {
+  const named = /\bthe app\b/i.test(word)
+    ? ` Name the Disney app instead, for example "My Disney Experience app" or "Disneyland app".`
+    : "";
+  return `${where} mentions an app feature (${JSON.stringify(word)}).${named} The Parkio for iPhone footer is template text and is not written in the checked copy.`;
 }
 
 /**
@@ -464,7 +483,7 @@ function factualTokens(text) {
  */
 export function unsourcedFactualTokens(advice, confirmed) {
   const hay = String(confirmed ?? "").toLowerCase();
-  return factualTokens(advice).filter((token) => !hay.includes(token.toLowerCase()));
+  return factualTokens(advice).filter((hit) => !hay.includes(hit.token.toLowerCase()));
 }
 
 /**
@@ -491,6 +510,7 @@ export function unsourcedFactualTokens(advice, confirmed) {
  * @property {number} year
  * @property {string} date
  * @property {string} lede
+ * @property {string} emailHeadline
  * @property {CheckedStory[]} stories
  * @property {CheckedRide[]} rides
  */
@@ -534,16 +554,28 @@ export function parseDriveDraft(raw) {
     problems.push(`title date ${title.monthName} ${title.day}, ${title.year} is not a real calendar date`);
   }
 
+  let emailHeadline = "";
   const teaserParts = [];
   let teaserLines = [];
   while (i < lines.length && !/^##\s+/.test(lines[i]) && !/^\d+\.\s+\S/.test(lines[i].trim())) {
-    if (lines[i].trim() === "") {
+    const trimmed = lines[i].trim();
+    const email = /^Email headline:\s*(\S.*)$/i.exec(trimmed);
+    if (email && !emailHeadline && teaserLines.length === 0 && teaserParts.length === 0) {
+      emailHeadline = collapseWs(email[1]);
+      const app = appFeatureMention(emailHeadline);
+      if (app) {
+        problems.push(appFeatureProblem("email headline", app));
+      }
+      i += 1;
+      continue;
+    }
+    if (trimmed === "") {
       if (teaserLines.length) {
         teaserParts.push(collapseWs(teaserLines.join(" ")));
         teaserLines = [];
       }
     } else {
-      teaserLines.push(lines[i].trim());
+      teaserLines.push(trimmed);
     }
     i += 1;
   }
@@ -727,6 +759,7 @@ export function parseDriveDraft(raw) {
       year: title.year,
       date: title.date,
       lede,
+      emailHeadline,
       stories,
       rides,
     }
@@ -902,6 +935,7 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
 
   const survivingText = [
     draft?.lede ?? "",
+    draft?.emailHeadline ?? "",
     ...markdownStories.map((story) => `${story.headline} ${story.body} ${story.whatThisMeans}`),
     ...(draft?.rides ?? []).map((ride) => `${ride.name} ${ride.note}`),
   ];
@@ -927,16 +961,14 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
     ]) {
       const app = appFeatureMention(text);
       if (app) {
-        problems.push(
-          `${where} ${field} mentions an app feature (${JSON.stringify(app)}). The Parkio for iPhone footer is template text and is not written in the checked copy.`,
-        );
+        problems.push(appFeatureProblem(`${where} ${field}`, app));
       }
     }
     if (story.whatThisMeans) {
       const confirmed = `${story.headline} ${story.body} ${story.sourceLabel}`;
-      for (const token of unsourcedFactualTokens(story.whatThisMeans, confirmed)) {
+      for (const hit of unsourcedFactualTokens(story.whatThisMeans, confirmed)) {
         problems.push(
-          `${where} What this means mentions ${JSON.stringify(token)}, which is not in that story's confirmed headline, body, or source`,
+          `${where} What this means mentions ${JSON.stringify(hit.token)} (${hit.why}), which is not in that story's confirmed headline, body, or source`,
         );
       }
     }
@@ -948,12 +980,12 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
     const app = appFeatureMention(`${ride.name} ${ride.note}`);
     if (app) {
       problems.push(
-        `ride pick ${JSON.stringify(ride.name)} mentions an app feature (${JSON.stringify(app)}). The Parkio for iPhone footer is template text and is not written in the checked copy.`,
+        appFeatureProblem(`ride pick ${JSON.stringify(ride.name)}`, app),
       );
     }
-    for (const token of unsourcedFactualTokens(ride.note, confirmedIssue)) {
+    for (const hit of unsourcedFactualTokens(ride.note, confirmedIssue)) {
       problems.push(
-        `ride pick ${JSON.stringify(ride.name)} mentions ${JSON.stringify(token)}, which is not in the checked copy's confirmed facts`,
+        `ride pick ${JSON.stringify(ride.name)} mentions ${JSON.stringify(hit.token)} (${hit.why}), which is not in the checked copy's confirmed facts`,
       );
     }
   }
@@ -1030,8 +1062,14 @@ export function buildDailyPost(draft, passes, counts) {
     }
     sections[story.section].push(item);
   }
+  const lead = draft.stories.find((story) =>
+    story.section === "breaking" || story.section === "bignews" || story.section === "topstories",
+  );
+  const rawHeadline = collapseWs(draft.emailHeadline || lead?.headline || "");
+  const emailTitle = /^Parkio Daily:/i.test(rawHeadline) ? rawHeadline : `Parkio Daily: ${rawHeadline}`;
   return {
     title: draft.titleLine,
+    emailTitle,
     slug: `parkio-daily-${draft.date}`,
     date: draft.date,
     teaser: teaserFromLede(draft.lede),

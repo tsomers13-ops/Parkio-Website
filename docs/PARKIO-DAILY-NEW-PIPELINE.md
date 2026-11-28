@@ -229,7 +229,7 @@ The JSON handed to the site is the existing DailyPost shape: the title as `title
 
 ## Email parity
 
-The RSS `<title>` is `post.title`, which is `Parkio Daily for Month D, YYYY`. Ride picks are labeled `Our pick`. Tips are labeled `Parkio tip`. A story with `parkSlug` gets that park's live-waits link. A story with no park does not get the generic waits link. The item footer and the channel description say **6:50 AM ET**. `pubDate` stays `date` at 10:00 UTC so the guid does not move.
+The guide H1 is `post.title` (`Parkio Daily for Month D, YYYY`). The RSS `<title>` is `post.emailTitle` (`Parkio Daily: …`), which is what Buttondown uses as the subject. The tip label in the item is `What to do (Parkio tip):` (`RSS_TIP_LABEL`). The page still says `Our pick` and `Parkio tip`. The item matches today's production feed aside from that label: every story gets `See live waits →`, and a story with no `parkSlug` uses `https://parkio.info/wait-times-today`. The item footer and the channel description stay `6 AM ET`, the production strings. `pubDate` stays `date` at 10:00 UTC so the guid does not move.
 
 Tom's 3:46 PM ET decision is to match the Nov 20 issue. The 3:53 PM ET decision allows opinion-style tips and ride picks when they are labeled, and fact-checks only the factual claims inside them.
 

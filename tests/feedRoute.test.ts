@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DailyPost } from "@/lib/guideDaily";
+import { RSS_TIP_LABEL, type DailyPost } from "@/lib/guideDaily";
 import { validateCheckedIssue } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
 
 const DAILY_DIR = path.join(process.cwd(), "content", "guide", "daily");
@@ -195,28 +195,29 @@ describe("email parity with the current Daily", () => {
     };
     const xml = await GET().text();
     expect(xml).toContain("Parkio Daily: A real headline");
-    expect(xml).toContain("<strong>Parkio tip:</strong> Go early.");
-    expect(xml).not.toContain("What to do:");
+    expect(RSS_TIP_LABEL).toBe("What to do (Parkio tip):");
+    expect(xml).toContain(`<strong>${RSS_TIP_LABEL}</strong> Go early.`);
+    expect(xml).not.toContain("<strong>What to do:</strong>");
+    expect(xml).not.toContain("<strong>Parkio tip:</strong>");
     expect(xml).toContain("epcot-wait-times-today");
     expect(xml).toContain("See live waits");
-    expect(xml.match(/See live waits/g)).toHaveLength(1);
-    expect(xml).not.toContain("parkio.info/wait-times-today");
-    expect(xml).toContain("fresh every morning at 6:50 AM ET");
-    expect(xml).not.toContain("fresh every morning at 6 AM ET");
+    expect(xml.match(/See live waits/g)).toHaveLength(2);
+    expect(xml).toContain("parkio.info/wait-times-today");
+    expect(xml).toContain("fresh every morning at 6 AM ET");
+    expect(xml).not.toContain("fresh every morning at 6:50 AM ET");
   });
 });
 
-describe("checked issue RSS matches the Nov 20 item", () => {
+describe("checked issue RSS matches the Nov 28 Buttondown item", () => {
   const markers = [
-    "Best rides right now",
-    "<strong>Our pick:</strong>",
-    "<strong>Parkio tip:</strong>",
+    "<strong>What to do (Parkio tip):</strong>",
+    "See live waits",
     "Read the full briefing on Parkio Daily",
     "Crowd patterns can change",
-    "fresh every morning at 6:50 AM ET",
+    "fresh every morning at 6 AM ET",
   ];
 
-  it("renders the fixture with the same blocks as the Nov 20 issue", async () => {
+  it("uses the email headline and the exact tip label, and leaves ride picks off the item", async () => {
     const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
     const markdown = readFileSync("fixtures/parkio-daily-checked/sample.md", "utf8");
     const log = JSON.parse(readFileSync("fixtures/parkio-daily-checked/sample.factcheck.json", "utf8"));
@@ -226,37 +227,40 @@ describe("checked issue RSS matches the Nov 20 item", () => {
       expectedDate: "2026-11-28",
     });
     expect(checked.ok, checked.problems?.join("\n")).toBe(true);
-    expect(checked.post?.title).toMatch(/^Parkio Daily for [A-Z][a-z]+ \d{1,2}, \d{4}$/);
+    expect(checked.post?.title).toBe("Parkio Daily for November 28, 2026");
+    expect(checked.post?.emailTitle).toBe("Parkio Daily: Holiday hours and the festival");
 
     const fixtureXml = await feedAt(new Date("2026-11-28T15:00:00Z"), [checked.post as DailyPost]);
-    const reference = JSON.parse(
-      readFileSync(path.join(DAILY_DIR, "parkio-daily-2026-11-20.json"), "utf8"),
+    const liveShape = JSON.parse(
+      readFileSync(path.join(DAILY_DIR, "parkio-daily-2026-11-28.json"), "utf8"),
     ) as DailyPost;
-    const referenceXml = await feedAt(new Date("2026-11-20T15:00:00Z"), [reference]);
+    const liveXml = await feedAt(new Date("2026-11-28T15:00:00Z"), [liveShape]);
 
     expect(hasParserError(parseXml(fixtureXml))).toBe(false);
-    expect(hasParserError(parseXml(referenceXml))).toBe(false);
+    expect(hasParserError(parseXml(liveXml))).toBe(false);
     const fixtureTitle = parseXml(fixtureXml).getElementsByTagName("item")[0]
       ?.getElementsByTagName("title")[0]?.textContent;
-    const referenceTitle = parseXml(referenceXml).getElementsByTagName("item")[0]
+    const liveTitle = parseXml(liveXml).getElementsByTagName("item")[0]
       ?.getElementsByTagName("title")[0]?.textContent;
-    expect(fixtureTitle).toBe("Parkio Daily for November 28, 2026");
-    expect(referenceTitle).toBe("Parkio Daily for November 20, 2026");
-    expect(fixtureXml.match(/<strong>Our pick:<\/strong>/g)).toHaveLength(3);
-    expect(referenceXml.match(/<strong>Our pick:<\/strong>/g)).toHaveLength(3);
-    expect(fixtureXml).not.toContain("What to do:");
-    expect(fixtureXml).not.toContain("parkio.info/wait-times-today");
+    expect(fixtureTitle).toBe("Parkio Daily: Holiday hours and the festival");
+    expect(liveTitle).toBe("Parkio Daily: EPCOT Holidays Kick Off, Avengers Campus Adds Heroes");
+    expect(fixtureXml).toContain("<strong>What to do (Parkio tip):</strong>");
+    expect(liveXml).toContain("<strong>What to do (Parkio tip):</strong>");
+    expect(fixtureXml).not.toContain("<strong>What to do:</strong>");
+    expect(fixtureXml).not.toContain("Best rides right now");
+    expect(fixtureXml).not.toContain("Our pick");
+    expect(fixtureXml).toContain("parkio.info/wait-times-today");
 
     const indexes = (xml: string) => {
       const item = xml.slice(xml.indexOf("<item>"));
       return markers.map((marker) => item.indexOf(marker));
     };
     const fixtureAt = indexes(fixtureXml);
-    const referenceAt = indexes(referenceXml);
+    const liveAt = indexes(liveXml);
     expect(fixtureAt.every((n) => n >= 0)).toBe(true);
-    expect(referenceAt.every((n) => n >= 0)).toBe(true);
+    expect(liveAt.every((n) => n >= 0)).toBe(true);
     expect([...fixtureAt].sort((a, b) => a - b)).toEqual(fixtureAt);
-    expect([...referenceAt].sort((a, b) => a - b)).toEqual(referenceAt);
+    expect([...liveAt].sort((a, b) => a - b)).toEqual(liveAt);
   });
 });
 
@@ -293,6 +297,7 @@ describe("GET /feed.xml", () => {
       const end = xml.indexOf("</div>", titleAt);
       const blizzard = xml.slice(start, end + "</div>".length);
       expect(blizzard).not.toContain("magic-kingdom-wait-times-today");
+      expect(blizzard).toContain("parkio.info/wait-times-today");
     } finally {
       vi.useRealTimers();
     }

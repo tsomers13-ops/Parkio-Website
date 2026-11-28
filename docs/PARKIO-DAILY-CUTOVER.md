@@ -33,7 +33,7 @@ Three deadlines:
 
 **only Tom does.** Merge PR #57 to `main` only on the cutover evening (the evening of M−1), after that day's Daily has already published. Do not merge it on an earlier day. The new workflows are `workflow_dispatch` only, so the merge does not send.
 
-The merge puts #57's feed changes on `main`. In `app/feed.xml/route.ts` the item footer and the channel description say "6:50 AM ET", and a story with no `parkSlug` no longer gets the generic `https://parkio.info/wait-times-today` link. Those lines are in the worker that serves parkio.info. They go live in every email at the next `production-release-*` tag, because that tag deploys the whole tree, including the feed route, and the feed re-renders today and yesterday with the new template. No production release may land between the #57 merge and cutover.
+The merge puts #57's feed changes on `main`. The RSS item matches today's production item except the tip label, which becomes `What to do (Parkio tip):`. The footer stays `Parkio Daily — fresh every morning at 6 AM ET.` That names 6 AM, which will be the wrong send time after the 6:50 cutover, and it is left that way until Tom decides. A story with no `parkSlug`, including the Nov 28 Blizzard Beach story, still gets `https://parkio.info/wait-times-today`. Those lines are in the worker that serves parkio.info. They go live in every email at the next `production-release-*` tag, because that tag deploys the whole tree, including the feed route, and the feed re-renders today and yesterday with the new template. No production release may land between the #57 merge and cutover.
 
 Rollback: revert the merge before any production release. The old cron and the old scheduler are still the senders until the evening steps below.
 
@@ -223,6 +223,6 @@ This workflow is `workflow_dispatch` only in PR #57. Do not add a cron to it in 
 
 Nobody dispatches `parkio-daily.yml`. The scheduler fires `parkio-daily-checked.yml` at 6:50 AM ET with `publish` true. The health check fires at 7:15 AM ET. One guid, `https://parkio.info/guide/parkio-daily-<morning M's date>`, pubDate anchored at 10:00 UTC.
 
-No `production-release-*` tag between the #57 merge and cutover, and none after that until morning M's issue is live or the day is an intentional skip. A tag deploys the whole tree. That includes every Daily file already on the commit, which can add yesterday to the feed, and it includes `app/feed.xml/route.ts`, which is what puts the 6:50 footer and the dropped generic waits link into every email.
+No `production-release-*` tag between the #57 merge and cutover, and none after that until morning M's issue is live or the day is an intentional skip. A tag deploys the whole tree. That includes every Daily file already on the commit, which can add yesterday to the feed, and it includes `app/feed.xml/route.ts`, which is what puts `What to do (Parkio tip):` into every email. The footer still says 6 AM ET.
 
 If the branch is missing at 6:50, or fewer than four official or primary stories pass, the job fails, nothing is written, and nothing is emailed. That is a missed day, not a double send. Fix the doc deadline or the checker and try the next morning. Do not run the old generator the same day.

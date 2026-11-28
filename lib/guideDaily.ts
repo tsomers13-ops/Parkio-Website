@@ -168,7 +168,14 @@ export function sectionEyebrow(key: DailySectionKey): string {
 
 export interface DailyPost {
   slug: string;
+  /** Guide-page headline. The checked pipeline uses "Parkio Daily for Month D, YYYY". */
   title: string;
+  /**
+   * RSS `<title>`, which Buttondown uses as the email subject and H1.
+   * Today's generator stores that string in `title`. The checked pipeline
+   * keeps the date title on the page and puts "Parkio Daily: …" here.
+   */
+  emailTitle?: string;
   /** ISO date "YYYY-MM-DD" — the day the briefing covers. */
   date: string;
   /** 1–2 sentences. SEO description + email teaser + card preview. ~160 chars. */
@@ -273,12 +280,13 @@ export function listDailyPosts(): DailyPost[] {
 /* ──────────────────────── Display helpers ──────────────────────── */
 
 /**
- * Advice labels. Tips and ride picks may be opinion. These words mark
- * them as advice on the guide page and in the RSS item. They are not
- * written into the checked doc.
+ * Advice labels. Tips and ride picks may be opinion. The page words are
+ * not written into the checked doc. The email label is the one string
+ * the RSS item prints in front of each tip.
  */
 export const RIDE_PICK_ADVICE_LABEL = "Our pick";
 export const TIP_ADVICE_LABEL = "Parkio tip";
+export const RSS_TIP_LABEL = "What to do (Parkio tip):";
 
 /** ISO "YYYY-MM-DD" → "Sunday, April 26, 2026". Stable across viewer timezones. */
 export function formatBriefingDate(isoDate: string): string {

@@ -52,7 +52,15 @@ Parkio Daily for Month D, YYYY
 
 `Month` is the English month name. `D` has no leading zero. There is no weekday in the title. `Parkio Daily, Weekday, Month D, YYYY`, `Parkio Daily for Weekday, Month D, YYYY`, and `Parkio Daily: some headline` all fail. February 31 fails.
 
-The page prints `Daily briefing` and then the weekday date, for example `Friday, November 20, 2026`, from the issue date. Do not write that line. The page ends with the existing `Parkio for iPhone` footer. Do not write that either. Do not mention Parkio, the app, a download, or the App Store anywhere in the checked copy.
+The page prints `Daily briefing` and then the weekday date, for example `Friday, November 20, 2026`, from the issue date. Do not write that line. The page ends with the existing `Parkio for iPhone` footer. Do not write that either. Do not mention Parkio, a download, the App Store, or the bare words `the app` anywhere in the checked copy. A named Disney app is allowed, for example `My Disney Experience app` or `Disneyland app`.
+
+An optional next line is the email subject:
+
+```text
+Email headline: Holiday hours and the festival
+```
+
+The RSS `<title>`, which Buttondown uses as the subject and the H1, becomes `Parkio Daily: ` plus that line. If the line already starts with `Parkio Daily:`, it is used as written. If the line is omitted, the title is `Parkio Daily: ` plus the lead story headline (the first Breaking news story, else the first Big news story, else the first Top story). Today's generator stores that string in `post.title`. It is not the lead story: the Nov 28 email title is `Parkio Daily: EPCOT Holidays Kick Off, Avengers Campus Adds Heroes`, and the first story is `EPCOT Festival of the Holidays runs through December 30`. The guide page H1 stays `Parkio Daily for Month D, YYYY`.
 
 Then one teaser paragraph. A wrapped paragraph is fine. A second paragraph fails.
 
@@ -82,7 +90,7 @@ Source: Disney Parks Blog https://disneyparksblog.com/example
 
 The guide page shows `Source: Label ↗` because the Nov 20 page does. The RSS item does not include the source line.
 
-The RSS `<title>` is this title. The teaser is the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item.
+The teaser is the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item. The email item is the teaser, then up to four stories from Breaking news, Big news, and Top stories. Each story is the headline, the tip, and `See live waits →`. Then `Read the full briefing on Parkio Daily →`, the crowd-patterns line, and the production footer `Parkio Daily — fresh every morning at 6 AM ET.` Buttondown adds `PARKIO DAILY · MONTH D, YYYY` itself. That line is not in the feed. Ride picks are not in the email. Today's live Nov 28 item has none.
 
 The Nov 20 page also has a Most watched videos block. Those videos are in the old JSON from a YouTube fetch. This bot does not write videos.
 
@@ -90,16 +98,16 @@ The Nov 20 page also has a Most watched videos block. Those videos are in the ol
 
 Tom, 3:53 PM ET: "Allow opinion-style tips and ride picks as clearly labeled advice; fact-check only the factual claims."
 
-The site adds the labels. You do not type them. On the page and in the RSS item, each ride pick is labeled `Our pick` and each tip is labeled `Parkio tip`. The page still says `What this means for your day` above the tip, with the category chip, as on Nov 20.
+The site adds the labels. You do not type them. On the guide page, each ride pick is labeled `Our pick` and each tip is labeled `Parkio tip`, under `What this means for your day` and the category chip. In the RSS item the tip label is the constant `RSS_TIP_LABEL` in `lib/guideDaily.ts`. It is `What to do (Parkio tip):`. Change that one string to relabel the email.
 
 A tip or a ride reason may be opinion. Opinion needs no source. A factual claim inside a tip or a ride reason must appear in the confirmed copy:
 
 - A tip is checked against that story's headline, body, and source label.
 - A ride reason is checked against every story's headline, body, and source label.
 
-`unsourcedFactualTokens` in `scripts/parkio-daily/ingestCheckedDaily.mjs` flags a token it does not find there. The tokens it knows are dollar amounts, clock times (`9 AM`, `9:00 p.m.`), month names, `Month D`, years, weekdays, closure and opening words (`close`, `closes`, `closed`, `closing`, `closure`, `reopen`, `reopens`, `reopening`, `shutdown`, `shut down`, `opening`, `opens`), and wait-time numbers (`45 minutes`, `45 min`, `wait 40`).
+`unsourcedFactualTokens` in `scripts/parkio-daily/ingestCheckedDaily.mjs` flags a token it does not find there, and the error names the token and why. The tokens it knows are dollar amounts, clock times with or without am/pm (`9 AM`, `7:30`, `7:30 PM`), a month followed by a day (`November 30`, `Nov 30`, `Sept 2`), a capitalized month after a number (`2 May`), numeric dates (`11/30`, `11/30/2026`), years, weekdays, `today`, `tomorrow`, `tonight`, `this weekend`, closure and opening status (`closed`, `closes`, `closing`, `closure`, `reopen`, `reopens`, `reopening`, `shutdown`, `shut down`, `opens`, `will close`, `close for`, `opening weekend`, `opening day`, `grand opening`), `refurbishment`, `refurb`, `down for`, and wait figures (`45 minutes`, `45 min`, `2 hours`, `2 hrs`, `wait 40`).
 
-Limits: a synonym does not count (`shut down` does not cover `closed`). Bare `open` is not flagged. Ride names are not flagged. Advice with none of those tokens is not flagged. The URL path is not a confirmed fact. The checker does not decide whether an opinion is good advice.
+Limits: a synonym does not count (`shut down` does not cover `closed`). Bare `open` is not flagged. `may` and `march` are not flagged unless a day number follows. `close` is not flagged in `close by`. `opening` is not flagged in `opening act`. Ride names are not flagged. Advice with none of those tokens is not flagged. The URL path is not a confirmed fact. `today` is treated as present if the story already contains `Today's`. The checker does not decide whether an opinion is good advice. These checks run only on the new checked copy. Stored Daily JSON is not re-validated.
 
 There is no strict/permissive switch. Those checks always run.
 
@@ -109,6 +117,8 @@ This is the committed fixture `fixtures/parkio-daily-checked/sample.md`. It is a
 
 ```markdown
 Parkio Daily for November 28, 2026
+
+Email headline: Holiday hours and the festival
 
 Jollywood Nights and the EPCOT festival lead a holiday Saturday.
 

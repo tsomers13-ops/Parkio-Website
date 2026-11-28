@@ -1,5 +1,7 @@
 Parkio Daily for November 28, 2026
 
+Email headline: Holiday hours and the festival
+
 Jollywood Nights and the EPCOT festival lead a holiday Saturday.
 
 ## Best rides right now

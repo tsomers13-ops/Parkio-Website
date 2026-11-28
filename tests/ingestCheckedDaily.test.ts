@@ -21,6 +21,7 @@ import {
   isOfficialOrPrimaryUrl,
   parseDriveDraft,
   sourceTierForUrl,
+  unsourcedFactualTokens,
   validateCheckedIssue,
   writeDailyPost,
 } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
@@ -72,7 +73,7 @@ function markdownFor(stories: typeof PASSING, title = "Parkio Daily for November
   const spotlight = blocks.length >= 3 ? `## Spotlight\n\n${blocks[blocks.length - 1]}\n` : "";
   const middle = blocks.slice(1, blocks.length >= 3 ? -1 : undefined);
   const big = middle.length ? `## Big news\n\n${middle.join("\n\n")}\n` : "";
-  return `${title}\n\nJollywood Nights and the EPCOT festival lead a holiday Saturday.\n\n## Best rides right now\n\n- Space Mountain | MK | A strong choice while the park is still filling in.\n- Remy's Ratatouille Adventure | EP | Worth a look if you are already in this part of the park.\n- Slinky Dog Dash | HS | A good fit once you are over this way.\n\n${breaking}\n${big}\n${spotlight}`;
+  return `${title}\n\nEmail headline: Holiday hours and the festival\n\nJollywood Nights and the EPCOT festival lead a holiday Saturday.\n\n## Best rides right now\n\n- Space Mountain | MK | A strong choice while the park is still filling in.\n- Remy's Ratatouille Adventure | EP | Worth a look if you are already in this part of the park.\n- Slinky Dog Dash | HS | A good fit once you are over this way.\n\n${breaking}\n${big}\n${spotlight}`;
 }
 
 function logFor(stories: typeof PASSING, extra: Record<string, unknown>[] = []) {
@@ -222,6 +223,63 @@ describe("advice labels stay opinion unless the fact is in the story", () => {
     expect(app.ok).toBe(false);
     expect(app.problems.join(" ")).toMatch(/app feature/);
     expect(app.problems.join(" ")).toMatch(/Parkio/);
+  });
+
+  it("rejects a bare 'the app' and allows a named Disney app", () => {
+    const bare = withTip("EPCOT Festival of the Holidays", "Check the app before you go.");
+    expect(bare.ok).toBe(false);
+    expect(bare.problems.join(" ")).toMatch(/"the app"/);
+    expect(bare.problems.join(" ")).toMatch(/My Disney Experience app/);
+
+    const named = withTip(
+      "EPCOT Festival of the Holidays",
+      "Check the My Disney Experience app, or the Disneyland app, before you go.",
+    );
+    expect(named.ok).toBe(true);
+  });
+
+  it("flags unsourced dates, times, and closures, and lets opinion through", () => {
+    const tokens = (advice: string, confirmed = "") =>
+      unsourcedFactualTokens(advice, confirmed).map((hit: { token: string }) => hit.token.toLowerCase());
+
+    expect(tokens("Plan for Nov 30.")).toContain("nov 30");
+    expect(tokens("Plan for Sept 2.")).toContain("sept 2");
+    expect(tokens("Plan for 11/30.")).toContain("11/30");
+    expect(tokens("Plan for 11/30/2026.")).toEqual(expect.arrayContaining(["11/30/2026", "2026"]));
+    expect(tokens("Go today.")).toContain("today");
+    expect(tokens("Go tomorrow.")).toContain("tomorrow");
+    expect(tokens("Go tonight.")).toContain("tonight");
+    expect(tokens("Go this weekend.")).toContain("this weekend");
+    expect(tokens("Arrive by 7:30.")).toContain("7:30");
+    expect(tokens("It is down for refurbishment.")).toEqual(expect.arrayContaining(["down for", "refurbishment"]));
+    expect(tokens("It is down for a refurb.")).toEqual(expect.arrayContaining(["down for", "refurb"]));
+    expect(tokens("Expect a 2 hours wait.")).toContain("2 hours");
+    expect(tokens("Expect a 2 hrs wait.")).toContain("2 hrs");
+    expect(tokens("Plan for November 30.")).toEqual(expect.arrayContaining(["november 30"]));
+    expect(tokens("Go on Saturday.")).toContain("saturday");
+    expect(tokens("Wait until 2027.")).toContain("2027");
+    expect(tokens("It costs $45.")).toContain("$45");
+    expect(tokens("Arrive by 7 PM.")).toContain("7 pm");
+    expect(tokens("Arrive by 7:30 PM.")).toEqual(expect.arrayContaining(["7:30 pm", "7:30"]));
+    expect(tokens("The ride is closed.")).toContain("closed");
+    expect(tokens("The ride closes.")).toContain("closes");
+    expect(tokens("Expect a 45 min wait.")).toContain("45 min");
+    expect(tokens("The opening weekend is quieter.")).toContain("opening weekend");
+
+    expect(tokens("You may want to ride it first.")).toEqual([]);
+    expect(tokens("Ride it first if you are close by.")).toEqual([]);
+    expect(tokens("Crowds march this way after noon.")).toEqual([]);
+    expect(tokens("A great opening act if you start here.")).toEqual([]);
+    expect(tokens("The festival is open through December 30.", "The festival is open at EPCOT through December 30.")).toEqual([]);
+
+    const combined = withTip(
+      "EPCOT Festival of the Holidays",
+      "Space Mountain is down for refurbishment until 11/30.",
+    );
+    expect(combined.ok).toBe(false);
+    expect(combined.problems.join(" ")).toMatch(/refurbishment/);
+    expect(combined.problems.join(" ")).toMatch(/11\/30/);
+    expect(combined.problems.join(" ")).toMatch(/not in that story's confirmed headline, body, or source/);
   });
 });
 

@@ -9,7 +9,7 @@
  * so this is a fully static endpoint — no per-request compute.
  */
 
-import { listDailyPosts, RIDE_PICK_ADVICE_LABEL, TIP_ADVICE_LABEL, type DailyPost } from "@/lib/guideDaily";
+import { listDailyPosts, RSS_TIP_LABEL, type DailyPost } from "@/lib/guideDaily";
 
 const SITE_URL = "https://parkio.info";
 
@@ -104,7 +104,6 @@ type NewsItem = {
   parkSlug?: string;
   parkioInsight?: Insight;
 };
-type Ride = { name?: string; parkSlug?: string; note?: string };
 
 const PARK_PATH: Record<string, string> = {
   "magic-kingdom": "magic-kingdom-wait-times-today",
@@ -146,41 +145,31 @@ function pickStories(post: DailyPost, max = 4): NewsItem[] {
 
 function renderItem(post: DailyPost): string {
   const url = `${SITE_URL}/guide/${post.slug}`;
+  // Buttondown uses this as the subject and the email H1. The guide page
+  // keeps post.title ("Parkio Daily for Month D, YYYY").
+  const itemTitle = (post.emailTitle || post.title || "").trim();
 
-  // 1) Snapshot: "best rides right now" — the live-data hook that leads.
-  const rides = (post.rightNow?.rides ?? []) as Ride[];
-  const snapshotHtml = rides.length
-    ? `<p style="margin:0 0 4px;font-weight:700">🏰 Best rides right now</p>` +
-      `<ul style="margin:0 0 18px">${rides
-        .slice(0, 3)
-        .map(
-          (r) =>
-            `<li><strong>${RIDE_PICK_ADVICE_LABEL}:</strong> ${escapeXml(r.name || "")}${
-              r.note ? ` — ${escapeXml(r.note)}` : ""
-            }</li>`,
-        )
-        .join("")}</ul>`
-    : "";
+  // The Nov 28 email has no ride list. Ride picks stay on the guide page.
+  // Today's live item also has none, because that JSON has no rightNow.
 
-  // 2) Stories, each with its actionable "what to do" line + a deep link
-  //    to that park's LIVE wait-times page (drives app/site usage).
+  // Stories, each with its tip and, when the story names one park, that
+  // park's live-waits link. A story with no parkSlug gets no link. The
+  // live Nov 28 item still links Blizzard Beach to Magic Kingdom because
+  // the published JSON had that slug.
   const stories = pickStories(post);
   const storiesHtml = stories
     .map((s) => {
       const tip = s.parkioInsight?.text?.trim();
       const tipHtml = tip
-        ? `<p style="margin:2px 0 0;font-size:14px"><strong>${TIP_ADVICE_LABEL}:</strong> ${escapeXml(
+        ? `<p style="margin:2px 0 0;font-size:14px"><strong>${RSS_TIP_LABEL}</strong> ${escapeXml(
             tip,
           )}</p>`
         : "";
-      // Only a story that names one park gets the park's live-waits link.
-      // A hours roundup with no parkSlug must not fall through to the
-      // generic /wait-times-today link.
-      const live = s.parkSlug
-        ? `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
-            s.parkSlug,
-          )}">See live waits →</a></p>`
-        : "";
+      // Same as today's production item: every story gets a waits link.
+      // A story with no parkSlug falls through to /wait-times-today.
+      const live = `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
+        s.parkSlug,
+      )}">See live waits →</a></p>`;
       return (
         `<div style="margin:0 0 18px">` +
         `<p style="margin:0;font-weight:700">${escapeXml(s.title || "")}</p>` +
@@ -193,20 +182,19 @@ function renderItem(post: DailyPost): string {
 
   const contentHtml = `
 <p>${escapeXml(post.teaser)}</p>
-${snapshotHtml}
 ${storiesHtml}
 <p><a href="${url}">Read the full briefing on Parkio Daily →</a></p>
 <p style="font-size:12.5px;color:#888;margin-top:20px;font-style:italic">Crowd patterns can change throughout the day. <a href="https://parkio.info/parks" style="color:#888">Open Parkio for live wait times.</a></p>
-<p style="font-size:13px;color:#888;margin-top:8px">Parkio Daily — fresh every morning at 6:50 AM ET.</p>
+<p style="font-size:13px;color:#888;margin-top:8px">Parkio Daily — fresh every morning at 6 AM ET.</p>
   `.trim();
 
-  // RSS pubDate must be RFC-822. Keep the 10:00 UTC anchor so guid, link,
-  // and pubDate stay stable. The footer states the 6:50 AM ET send time.
+  // RSS pubDate must be RFC-822. Anchor each post at ~6 AM ET (10:00 UTC),
+  // matching the live item. The footer text is the production string.
   const pubDate = new Date(`${post.date}T10:00:00Z`).toUTCString();
 
   return `
     <item>
-      <title>${escapeXml(post.title)}</title>
+      <title>${escapeXml(itemTitle)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${pubDate}</pubDate>
@@ -248,7 +236,7 @@ function buildFeedXml(posts: DailyPost[], now: Date = new Date()): string {
   <channel>
     <title>Parkio Daily</title>
     <link>${SITE_URL}/guide</link>
-    <description>Disney park briefings — fresh every morning at 6:50 AM ET.</description>
+    <description>Disney park briefings — fresh every morning at 6 AM ET.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
