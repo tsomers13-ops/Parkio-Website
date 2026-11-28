@@ -134,6 +134,7 @@ export {
   stitchAdditionalSources,
   buildPrompt,
   buildPost,
+  inferParkSlug,
   finalText,
   isValidExistingDailyPost,
 };
@@ -870,6 +871,33 @@ const VALID_PARKS = [
   "california-adventure",
 ];
 
+/** Whole place names with no live-waits page. Not a substring match. */
+const NO_LIVE_WAITS_PLACE = /\b(?:blizzard beach|typhoon lagoon|disney springs)\b/i;
+
+/**
+ * Whole theme-park names. "Inside the Magic" does not match Magic Kingdom.
+ * "Disneyland Resort" does not count as Disneyland: the resort name is the
+ * complex, and the live-waits page is Disneyland Park. "Disneyland" and
+ * "Disneyland Park" still count.
+ */
+const THEME_PARK_NAME =
+  /\b(?:magic kingdom|epcot|hollywood studios|animal kingdom|(?:disney\s+)?california adventure)\b|\bdisneyland\b(?!\s+resort)/i;
+
+/**
+ * Keep the model's parkSlug, with main's allowed-list check.
+ * Null it only when the title and body name a water park or Disney Springs
+ * and do not name a theme park. Never invent a slug, and never replace
+ * one slug with a different one.
+ *
+ * Returns undefined when main would delete an invalid slug.
+ */
+function inferParkSlug(text, modelSlug) {
+  const story = String(text ?? "");
+  if (NO_LIVE_WAITS_PLACE.test(story) && !THEME_PARK_NAME.test(story)) return null;
+  if (modelSlug && !VALID_PARKS.includes(modelSlug)) return undefined;
+  return modelSlug;
+}
+
 function buildPost({ claudeResult, etDate, slug, niceDate, rankedVideos }) {
   const hadFailure =
     !claudeResult ||
@@ -991,14 +1019,29 @@ function buildPost({ claudeResult, etDate, slug, niceDate, rankedVideos }) {
       post.teaser = post.teaser.slice(0, 217).replace(/\s+\S*$/, "") + "…";
     }
     // Section items: drop an invalid parkSlug, keep the story.
+    // Null the slug only when the story names a water park or Disney
+    // Springs and names no theme park. See inferParkSlug.
     for (const [secName, sec] of Object.entries(post.sections ?? {})) {
       if (!Array.isArray(sec)) continue;
       for (const item of sec) {
-        if (item && item.parkSlug && !VALID_PARKS.includes(item.parkSlug)) {
-          validationWarnings.push(
-            `${secName}: dropped invalid parkSlug "${item.parkSlug}"`,
-          );
-          delete item.parkSlug;
+        if (!item || typeof item !== "object") continue;
+        const next = inferParkSlug(`${item.title ?? ""} ${item.body ?? ""}`, item.parkSlug);
+        if (next === undefined) {
+          if (item.parkSlug) {
+            validationWarnings.push(
+              `${secName}: dropped invalid parkSlug "${item.parkSlug}"`,
+            );
+            delete item.parkSlug;
+          }
+          continue;
+        }
+        if (item.parkSlug !== next) {
+          if (item.parkSlug && next === null) {
+            validationWarnings.push(
+              `${secName}: dropped parkSlug "${item.parkSlug}" — water park or Disney Springs`,
+            );
+          }
+          item.parkSlug = next;
         }
       }
     }
