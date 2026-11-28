@@ -327,6 +327,9 @@ if [ "$date" != "$today" ]; then
 fi
 echo "issue date: pass"
 
+# Hard gate is inside this script: rules/branches/main must include
+# update, deletion, and non_fast_forward. Otherwise it exits non-zero
+# and does not push.
 node --input-type=module push-checked.mjs
 unset PARKIO_CHECKER_APP_KEY_B64
 unset PARKIO_CHECKER_APP_PEM
@@ -341,7 +344,7 @@ env -u PARKIO_CHECKER_APP_KEY_B64 git push
 
 Inside Node, the same removal is `delete process.env.PARKIO_CHECKER_APP_KEY_B64` plus clearing the PEM variable, and the git child gets `gitEnv` only: `PATH`, `HOME`, `GIT_ASKPASS`, `GIT_TERMINAL_PROMPT`, and `PARKIO_GH_TOKEN`.
 
-The hard gate is `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main`. Metadata read is enough. The response must be HTTP 200 and a non-empty JSON array whose rule `type` values include `update`. That is **Restrict updates**, the only branch rule `docs/PARKIO-DAILY-CUTOVER.md` step 1 enables. Step 1 does not enable `deletion`, `non_fast_forward`, or `pull_request`, so those types are not required. An empty array, a non-array, a non-200 status, or a missing `update` rule is a failure: exit non-zero, push nothing, and report that to the Parkio Engineering Chief of Staff. Print `rules gate: pass HTTP 200` or `rules gate: fail HTTP <status>`. Do not print the token or the response body.
+The hard gate is `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main`. Metadata read is enough. The response must be HTTP 200 and a non-empty JSON array whose rule `type` values include all three of `update`, `deletion`, and `non_fast_forward`. Those are **Restrict updates**, **Restrict deletions**, and **Block force pushes**, the three branch rules `docs/PARKIO-DAILY-CUTOVER.md` step 1 enables. An empty array, a non-array, a non-200 status, or any of those three types missing is a failure: exit non-zero, push nothing, and report that to the Parkio Engineering Chief of Staff. Print `rules gate: pass HTTP 200` or `rules gate: fail HTTP <status>`. Do not print the token or the response body.
 
 `GET /repos/tsomers13-ops/Parkio-Website/rulesets` is optional. It confirms a ruleset named `protect-main` with `enforcement` `active`. The App may not be allowed to call it. A 401, 403, or 404 prints `rulesets: skip HTTP <status>` and does not decide the push. The branch-rules call is the hard gate.
 
@@ -420,12 +423,14 @@ const rulesRes = await fetch(
   "https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main",
   { headers: { ...headers, Authorization: `Bearer ${token}` } },
 );
+const required = ["update", "deletion", "non_fast_forward"];
 let rulesOk = false;
 if (rulesRes.ok) {
   const rules = await rulesRes.json();
+  const types = new Set(Array.isArray(rules) ? rules.map((rule) => rule && rule.type) : []);
   rulesOk = Array.isArray(rules)
     && rules.length > 0
-    && rules.some((rule) => rule && rule.type === "update");
+    && required.every((type) => types.has(type));
 }
 console.log(`rules gate: ${rulesOk ? "pass" : "fail"} HTTP ${rulesRes.status}`);
 if (!rulesOk) process.exit(1);
@@ -482,7 +487,7 @@ Push nothing. Do not push a half-written markdown, a log that failed validation,
 | Doc missing at about 6:10 | Wait only inside the window you still have before 6:45. If it is still missing, push nothing and report that the doc was missing. |
 | Validator exits non-zero | Push nothing. Report the validator's `::error::` lines. |
 | `PARKIO_ISSUE_DATE` is missing, not `YYYY-MM-DD`, not a real calendar date, or not today in `America/New_York` | Push nothing. The date check exits before git. |
-| Token request fails, the rules gate fails, or `git push` exits non-zero | Push nothing further. Report `rules gate: fail` and the HTTP status, or the git exit code. Do not print the token or the key. |
+| Token request fails, the rules gate is missing `update`, `deletion`, or `non_fast_forward`, or `git push` exits non-zero | Push nothing further. Report `rules gate: fail` and the HTTP status, or the git exit code. Do not print the token or the key. |
 | The clock is past 6:45 | Push nothing. A commit whose committer time is after 6:45 is refused by `--write`. |
 
 When `daily-checked/YYYY-MM-DD` is missing, `.github/workflows/parkio-daily-checked.yml` runs `git fetch` for that ref. The fetch failure prints `No checked copy for ${date} (branch daily-checked/${date} is missing). Nothing will publish.` and the check job exits 1. The commit job `needs` the check job, so it does not run. `ingestCheckedDaily.mjs --write` is not called. No `content/guide/daily/parkio-daily-YYYY-MM-DD.json` is written, `social.mjs` is not run, and `parkio-daily-publish.yml` is not called. The feed gains no item. Buttondown has nothing new to send.

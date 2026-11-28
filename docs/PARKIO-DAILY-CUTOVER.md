@@ -52,12 +52,14 @@ GitHub → **Parkio-Website** → **Settings** → **Rules** → **Rulesets** �
 | Bypass list | GitHub Actions, bypass mode **Always**. This is the GitHub Actions integration, actor id **15368**. |
 | Bypass list | `tsomers13-ops`, bypass mode **Always**. |
 | Target branches | Include default branch (`main`). No other include. |
-| Restrict updates | Enabled |
+| Restrict updates | Enabled. API type `update`. |
+| Restrict deletions | Enabled. API type `deletion`. |
+| Block force pushes | Enabled. API type `non_fast_forward`. |
 | Parkio Daily Checker app | Not on the bypass list. |
 
 Do not add the checker app. `parkio-daily-bot` is a commit author, not a pusher. The push is the Actions token, which is why 15368 is the bypass.
 
-**Check this before step 2.** Open GitHub → **Parkio-Website** → **Settings** → **Rules** → **Rulesets**, or call `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rulesets`. Confirm a ruleset named `protect-main`, Enforcement **Active**, whose target is the default branch `main`. The only branch rule this step enables is **Restrict updates** (API type `update`). QA on 2026-11-28 found `main` unprotected (`protected: false`) and the ruleset list empty. Do not create the GitHub App, and do not store `PARKIO_CHECKER_APP_KEY_B64`, until this check passes.
+**Check this before step 2.** Open GitHub → **Parkio-Website** → **Settings** → **Rules** → **Rulesets**, or call `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rulesets`. Confirm a ruleset named `protect-main`, Enforcement **Active**, whose target is the default branch `main`. It must enable all three branch rules: **Restrict updates** (`update`), **Restrict deletions** (`deletion`), and **Block force pushes** (`non_fast_forward`). The bypass list stays GitHub Actions (actor id **15368**) and `tsomers13-ops`, both **Always**. QA on 2026-11-28 found `main` unprotected (`protected: false`) and the ruleset list empty. Do not create the GitHub App, and do not store `PARKIO_CHECKER_APP_KEY_B64`, until this check passes. `GET /repos/tsomers13-ops/Parkio-Website/rules/branches/main` should then be HTTP 200 and a non-empty array whose `type` values include `update`, `deletion`, and `non_fast_forward`.
 
 Rollback: open the ruleset and set Enforcement status to Disabled, or delete it. `main` goes back to accepting any push, which is how it is today (`protected: false`, ruleset list empty as of 2026-11-28).
 
