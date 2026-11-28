@@ -111,7 +111,7 @@ npx wrangler deploy --config wrangler.jsonc --dry-run
 npx wrangler deploy --config wrangler.jsonc
 ```
 
-The dry-run does not publish. The real deploy does. Do not run it from this pull request's agent. After it, the dashboard cron list should be `50 10`, `50 11`, `15 11`, and `15 12`, and `GITHUB_WORKFLOW_FILE` should be `parkio-daily-checked.yml`.
+The dry-run does not publish. The real deploy does. Do not run it from this pull request's agent. Confirm the crons from the `schedule:` lines in that `wrangler deploy` output, or from Cloudflare dashboard → **Workers & Pages** → **parkio-daily-scheduler** → **Settings** → **Triggers**. That Triggers page is read-only and is for viewing only. The crons should be `50 10`, `50 11`, `15 11`, and `15 12`. `GITHUB_WORKFLOW_FILE` should be `parkio-daily-checked.yml`. Wrangler 4.149.0's `wrangler versions view` does not print crons. Use it only for vars.
 
 Rollback: `wrangler rollback` does **not** restore cron triggers. Do not edit triggers in the dashboard as a substitute. Deploy the pre-#58 worker from `main` at `ec854b802da85d03a4583b62ffb320bde23c1840`. The #58 pull request body gives this form. Do this outside 6:00–7:30 AM ET, and before 6:00 AM ET, or the next day if the new path already published today.
 
@@ -140,17 +140,20 @@ npm ci
 npx --no-install wrangler deploy --config wrangler.jsonc --name parkio-daily-scheduler
 ```
 
-If the path checkout was already run in the main working tree, delete the leftovers before deploy instead of deploying beside them:
+If the path checkout was already run in the main working tree, delete the leftovers from the repository root before deploy instead of deploying beside them. `rm -f` does not stage them:
 
 ```bash
-git rm -f workers/parkio-daily-scheduler/src/schedule.ts workers/parkio-daily-scheduler/test/scheduleGuard.test.ts
+rm -f workers/parkio-daily-scheduler/src/schedule.ts workers/parkio-daily-scheduler/test/scheduleGuard.test.ts
 ```
 
-Do not commit that deletion. It only clears the working tree. Prefer the clean worktree.
+Do not `git add` that deletion. Prefer the clean worktree.
 
-Then read the version that deploy just created (`npx --no-install wrangler versions list` and `npx --no-install wrangler versions view <version-id>`, same `--config` and `--name`) and confirm all of the following are back:
+Confirm the crons from the `schedule:` lines in that `wrangler deploy` output, or from Cloudflare dashboard → **Workers & Pages** → **parkio-daily-scheduler** → **Settings** → **Triggers**. That Triggers page is read-only and is for viewing only. Do not edit triggers there. Wrangler 4.149.0's `wrangler versions view` does not print crons. Use it only for the vars, after `npx --no-install wrangler versions list` and `npx --no-install wrangler versions view <version-id>` with the same `--config` and `--name`.
 
-- Crons, and no others: `45 10 * * *`, `45 11 * * *`, `15 11 * * *`, `15 12 * * *`
+Crons, and no others: `45 10 * * *`, `45 11 * * *`, `15 11 * * *`, `15 12 * * *`.
+
+Vars from `wrangler versions view`:
+
 - `GITHUB_WORKFLOW_FILE` = `parkio-daily.yml`
 - `TARGET_HOUR_ET` = `6`
 - `TARGET_MINUTE_ET` = `45`
