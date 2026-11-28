@@ -52,6 +52,10 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      # Node 20 is enough here. This job only runs ingestCheckedDaily.mjs,
+      # which uses Node built-ins. It does not npm ci and it does not run
+      # wrangler. Root CI and the publish workflow stay on Node 22 because
+      # wrangler 4.151.3 requires Node >= 22.
       - name: Set up Node 20
         uses: actions/setup-node@v4
         with:

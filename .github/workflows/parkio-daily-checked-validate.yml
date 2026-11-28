@@ -34,10 +34,12 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Set up Node 20
+      # Node 22, not 20. npm ci installs wrangler 4.151.3, whose engines
+      # field requires Node >= 22. This matches root CI.
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install
         run: npm ci

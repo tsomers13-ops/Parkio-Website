@@ -93,7 +93,7 @@ Rollback: uninstall the app and delete the key from the bot's secret form. Branc
 
 **Freeze.** Do not redeploy `parkio-daily-scheduler` between the merge of #58 and this evening's deploy. A deploy in that gap switches the live worker to 6:50 before the rest of this evening is done. If #58 is merged earlier in the day, the freeze starts at that merge and ends at this deploy.
 
-#58 sends this body for the Daily workflow. `publish` is the string `"true"`, which is what `parkio-daily-checked.yml` accepts:
+As of head `f280423`, #58 sends this body for the Daily workflow. `publish` is the string `"true"`, which is what `parkio-daily-checked.yml` accepts. Deploy the commit that is on `main` after #58 merges.
 
 ```json
 { "ref": "main", "inputs": { "publish": "true" } }
