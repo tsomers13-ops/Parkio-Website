@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DailyBriefing } from "@/app/guide/[slug]/page";
+import { DailyBriefing } from "@/components/DailyBriefing";
 import type { DailyPost } from "@/lib/guideDaily";
 import { validateCheckedIssue } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
 
