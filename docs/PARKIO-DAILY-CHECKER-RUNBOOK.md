@@ -204,19 +204,60 @@ A cut entry uses the same fields with `"verdict": "cut"`. Its headline must not 
 
 The publish commit on `main` is a different identity, `parkio-daily-bot`. This bot does not use that identity and does not make that commit.
 
+Do this before any `git` command. `PARKIO_ISSUE_DATE` must match `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`, must be a real calendar date, and must equal today's date in `America/New_York`. Otherwise exit non-zero and push nothing.
+
+The shell keeps `PARKIO_CHECKER_APP_KEY_B64` only so the later token step can read it. Every `git` command is run with the key removed. Both of these lines are required around git:
+
 ```bash
-git fetch origin main
-git checkout -B "daily-checked/${DATE}" origin/main
-# write the two files, then:
-git add -- \
-  "content/daily-checked/parkio-daily-${DATE}.md" \
-  "content/daily-checked/parkio-daily-${DATE}.factcheck.json"
-GIT_AUTHOR_NAME=parkio-daily-check \
-GIT_AUTHOR_EMAIL=parkio-daily-check@users.noreply.github.com \
-GIT_COMMITTER_NAME=parkio-daily-check \
-GIT_COMMITTER_EMAIL=parkio-daily-check@users.noreply.github.com \
-git commit -m "Check Parkio Daily ${DATE}"
+unset PARKIO_CHECKER_APP_KEY_B64
+env -u PARKIO_CHECKER_APP_KEY_B64 git status
 ```
+
+`unset` is for a shell that will not mint another token. `env -u` is what the commands below use, so the shell can still mint the token afterwards. Also unset any decoded PEM variable, named `PARKIO_CHECKER_APP_PEM` here, before git.
+
+```bash
+set -euo pipefail
+tmp=$(mktemp -d)
+askpass=
+cleanup() {
+  rm -rf "$tmp"
+  if [ -n "${askpass}" ] && [ -f "$askpass" ]; then rm -f "$askpass"; fi
+}
+trap cleanup EXIT
+
+date="${PARKIO_ISSUE_DATE:-}"
+if ! [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+  echo "issue date: fail"
+  exit 1
+fi
+canonical=$(TZ=UTC date -d "$date" +%F 2>/dev/null || true)
+if [ "$canonical" != "$date" ]; then
+  echo "issue date: fail"
+  exit 1
+fi
+today=$(TZ=America/New_York date +%F)
+if [ "$date" != "$today" ]; then
+  echo "issue date: fail"
+  exit 1
+fi
+echo "issue date: pass"
+
+unset PARKIO_CHECKER_APP_PEM
+env -u PARKIO_CHECKER_APP_KEY_B64 git fetch origin main
+env -u PARKIO_CHECKER_APP_KEY_B64 git checkout -B "daily-checked/${date}" origin/main
+# write the two files, then:
+env -u PARKIO_CHECKER_APP_KEY_B64 git add -- \
+  "content/daily-checked/parkio-daily-${date}.md" \
+  "content/daily-checked/parkio-daily-${date}.factcheck.json"
+env -u PARKIO_CHECKER_APP_KEY_B64 \
+  GIT_AUTHOR_NAME=parkio-daily-check \
+  GIT_AUTHOR_EMAIL=parkio-daily-check@users.noreply.github.com \
+  GIT_COMMITTER_NAME=parkio-daily-check \
+  GIT_COMMITTER_EMAIL=parkio-daily-check@users.noreply.github.com \
+  git commit -m "Check Parkio Daily ${date}"
+```
+
+`date -d` is GNU date. A value such as `2026-02-31` normalizes to a different day, so the comparison rejects it. No git command runs before `issue date: pass`.
 
 ## Validate before pushing
 
@@ -257,7 +298,54 @@ const pem = Buffer.from(process.env.PARKIO_CHECKER_APP_KEY_B64, "base64").toStri
 
 Do not `console.log` that string. If a tool cannot take the PEM string and a file is unavoidable, write it to a `mkdtemp` file with mode `0600`, delete that directory on `exit` and on signals, and never `cat` or `echo` the file.
 
-The push below signs a JWT with `RS256`, `iat` 60 seconds in the past, and `exp` 9 minutes ahead (under the 10-minute maximum). It POSTs `https://api.github.com/app/installations/{id}/access_tokens`. It pushes over HTTPS. The token is the password handed to Git by `GIT_ASKPASS`. The username is `x-access-token`. The remote URL stored for the push is `https://github.com/tsomers13-ops/Parkio-Website.git` with no token in it. `credential.helper` is empty so Git does not write the token into `.git/config`. The askpass file is deleted after the push. The snippet prints only an HTTP status when the token request fails. It does not print the key, the JWT, or the token.
+Run the token step only after the local commit and both `--check` commands have exited 0. The shell wrapper uses `set -euo pipefail` and the same cleanup trap. It checks `PARKIO_ISSUE_DATE` again before Node starts, so a bad date never reaches git.
+
+```bash
+set -euo pipefail
+tmp=$(mktemp -d)
+askpass=
+cleanup() {
+  rm -rf "$tmp"
+  if [ -n "${askpass}" ] && [ -f "$askpass" ]; then rm -f "$askpass"; fi
+}
+trap cleanup EXIT
+
+date="${PARKIO_ISSUE_DATE:-}"
+if ! [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+  echo "issue date: fail"
+  exit 1
+fi
+canonical=$(TZ=UTC date -d "$date" +%F 2>/dev/null || true)
+if [ "$canonical" != "$date" ]; then
+  echo "issue date: fail"
+  exit 1
+fi
+today=$(TZ=America/New_York date +%F)
+if [ "$date" != "$today" ]; then
+  echo "issue date: fail"
+  exit 1
+fi
+echo "issue date: pass"
+
+node --input-type=module push-checked.mjs
+unset PARKIO_CHECKER_APP_KEY_B64
+unset PARKIO_CHECKER_APP_PEM
+```
+
+`push-checked.mjs` is the step below. It is not committed to this repo. The `unset` lines run after Node exits. Show both removals. The shell form, already used on every git command above, is:
+
+```bash
+unset PARKIO_CHECKER_APP_KEY_B64
+env -u PARKIO_CHECKER_APP_KEY_B64 git push
+```
+
+Inside Node, the same removal is `delete process.env.PARKIO_CHECKER_APP_KEY_B64` plus clearing the PEM variable, and the git child gets `gitEnv` only: `PATH`, `HOME`, `GIT_ASKPASS`, `GIT_TERMINAL_PROMPT`, and `PARKIO_GH_TOKEN`.
+
+The hard gate is `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main`. Metadata read is enough. The response must be HTTP 200 and a non-empty JSON array whose rule `type` values include `update`. That is **Restrict updates**, the only branch rule `docs/PARKIO-DAILY-CUTOVER.md` step 1 enables. Step 1 does not enable `deletion`, `non_fast_forward`, or `pull_request`, so those types are not required. An empty array, a non-array, a non-200 status, or a missing `update` rule is a failure: exit non-zero, push nothing, and report that to the Parkio Engineering Chief of Staff. Print `rules gate: pass HTTP 200` or `rules gate: fail HTTP <status>`. Do not print the token or the response body.
+
+`GET /repos/tsomers13-ops/Parkio-Website/rulesets` is optional. It confirms a ruleset named `protect-main` with `enforcement` `active`. The App may not be allowed to call it. A 401, 403, or 404 prints `rulesets: skip HTTP <status>` and does not decide the push. The branch-rules call is the hard gate.
+
+The snippet signs a JWT with `RS256`, `iat` 60 seconds in the past, and `exp` 9 minutes ahead (under the 10-minute maximum). It POSTs `https://api.github.com/app/installations/{id}/access_tokens`. It pushes over HTTPS. The token is the password handed to Git by `GIT_ASKPASS`. The username is `x-access-token`. The remote URL is `https://github.com/tsomers13-ops/Parkio-Website.git` with no token in it. `credential.helper` is empty so Git does not write the token into `.git/config`. The askpass directory is removed on exit. The snippet prints only pass/fail and an HTTP status. It does not print the key, the JWT, or the token.
 
 ```javascript
 import { createSign } from "node:crypto";
@@ -266,9 +354,37 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+const dir = mkdtempSync(path.join(tmpdir(), "parkio-askpass-"));
+const cleanup = () => rmSync(dir, { recursive: true, force: true });
+process.on("exit", cleanup);
+process.on("SIGINT", () => { cleanup(); process.exit(1); });
+process.on("SIGTERM", () => { cleanup(); process.exit(1); });
+
+const date = process.env.PARKIO_ISSUE_DATE ?? "";
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date());
+const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+const y = parts ? Number(parts[1]) : 0;
+const m = parts ? Number(parts[2]) : 0;
+const d = parts ? Number(parts[3]) : 0;
+const utc = new Date(Date.UTC(y, m - 1, d));
+const real = !!parts
+  && utc.getUTCFullYear() === y
+  && utc.getUTCMonth() === m - 1
+  && utc.getUTCDate() === d;
+if (!real || date !== today) {
+  console.log("issue date: fail");
+  process.exit(1);
+}
+console.log("issue date: pass");
+
 const appId = process.env.PARKIO_CHECKER_APP_ID;
 const installationId = process.env.PARKIO_CHECKER_APP_INSTALLATION_ID;
-const pem = Buffer.from(process.env.PARKIO_CHECKER_APP_KEY_B64, "base64").toString("utf8");
+let pem = Buffer.from(process.env.PARKIO_CHECKER_APP_KEY_B64 ?? "", "base64").toString("utf8");
 const now = Math.floor(Date.now() / 1000);
 const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
 const payload = Buffer.from(JSON.stringify({
@@ -281,25 +397,52 @@ const signer = createSign("RSA-SHA256");
 signer.update(unsigned);
 signer.end();
 const jwt = `${unsigned}.${signer.sign(pem).toString("base64url")}`;
+pem = "";
+delete process.env.PARKIO_CHECKER_APP_KEY_B64;
 
+const headers = {
+  Authorization: `Bearer ${jwt}`,
+  Accept: "application/vnd.github+json",
+  "User-Agent": "parkio-daily-check",
+  "X-GitHub-Api-Version": "2022-11-28",
+};
 const tokenRes = await fetch(
   `https://api.github.com/app/installations/${installationId}/access_tokens`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${jwt}`,
-      Accept: "application/vnd.github+json",
-      "User-Agent": "parkio-daily-check",
-    },
-  },
+  { method: "POST", headers },
 );
 if (!tokenRes.ok) {
-  console.error(`installation token request failed: HTTP ${tokenRes.status}`);
+  console.log(`installation token: fail HTTP ${tokenRes.status}`);
   process.exit(1);
 }
 const token = (await tokenRes.json()).token;
 
-const dir = mkdtempSync(path.join(tmpdir(), "parkio-askpass-"));
+const rulesRes = await fetch(
+  "https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main",
+  { headers: { ...headers, Authorization: `Bearer ${token}` } },
+);
+let rulesOk = false;
+if (rulesRes.ok) {
+  const rules = await rulesRes.json();
+  rulesOk = Array.isArray(rules)
+    && rules.length > 0
+    && rules.some((rule) => rule && rule.type === "update");
+}
+console.log(`rules gate: ${rulesOk ? "pass" : "fail"} HTTP ${rulesRes.status}`);
+if (!rulesOk) process.exit(1);
+
+const setsRes = await fetch(
+  "https://api.github.com/repos/tsomers13-ops/Parkio-Website/rulesets",
+  { headers: { ...headers, Authorization: `Bearer ${token}` } },
+);
+if (!setsRes.ok) {
+  console.log(`rulesets: skip HTTP ${setsRes.status}`);
+} else {
+  const sets = await setsRes.json();
+  const active = Array.isArray(sets) && sets.some((set) =>
+    set && set.name === "protect-main" && set.enforcement === "active");
+  console.log(`rulesets: ${active ? "pass" : "fail"} HTTP ${setsRes.status}`);
+}
+
 const askpass = path.join(dir, "askpass");
 writeFileSync(askpass, `#!/bin/sh
 case "$1" in
@@ -308,7 +451,13 @@ case "$1" in
 esac
 `);
 chmodSync(askpass, 0o700);
-const date = process.env.PARKIO_ISSUE_DATE;
+const gitEnv = {
+  PATH: process.env.PATH,
+  HOME: process.env.HOME,
+  GIT_ASKPASS: askpass,
+  GIT_TERMINAL_PROMPT: "0",
+  PARKIO_GH_TOKEN: token,
+};
 const push = spawnSync(
   "git",
   [
@@ -317,21 +466,12 @@ const push = spawnSync(
     "https://github.com/tsomers13-ops/Parkio-Website.git",
     `HEAD:daily-checked/${date}`,
   ],
-  {
-    env: {
-      ...process.env,
-      GIT_ASKPASS: askpass,
-      GIT_TERMINAL_PROMPT: "0",
-      PARKIO_GH_TOKEN: token,
-    },
-    stdio: ["ignore", "inherit", "inherit"],
-  },
+  { env: gitEnv, stdio: ["ignore", "inherit", "inherit"] },
 );
-rmSync(dir, { recursive: true, force: true });
 process.exit(push.status ?? 1);
 ```
 
-Do not add `--force`. After the process exits, the token and the PEM exist only in memory that has exited. Do not write either into the remote URL, a log, or a commit.
+Do not add `--force`. `gitEnv` has no `PARKIO_CHECKER_APP_KEY_B64` and no PEM. Do not write the token or the key into the remote URL, a log, or a commit.
 
 ## If something fails
 
@@ -341,7 +481,8 @@ Push nothing. Do not push a half-written markdown, a log that failed validation,
 | --- | --- |
 | Doc missing at about 6:10 | Wait only inside the window you still have before 6:45. If it is still missing, push nothing and report that the doc was missing. |
 | Validator exits non-zero | Push nothing. Report the validator's `::error::` lines. |
-| Token request fails, or `git push` exits non-zero | Push nothing further. Report the HTTP status or the git exit code. Do not print the token or the key. |
+| `PARKIO_ISSUE_DATE` is missing, not `YYYY-MM-DD`, not a real calendar date, or not today in `America/New_York` | Push nothing. The date check exits before git. |
+| Token request fails, the rules gate fails, or `git push` exits non-zero | Push nothing further. Report `rules gate: fail` and the HTTP status, or the git exit code. Do not print the token or the key. |
 | The clock is past 6:45 | Push nothing. A commit whose committer time is after 6:45 is refused by `--write`. |
 
 When `daily-checked/YYYY-MM-DD` is missing, `.github/workflows/parkio-daily-checked.yml` runs `git fetch` for that ref. The fetch failure prints `No checked copy for ${date} (branch daily-checked/${date} is missing). Nothing will publish.` and the check job exits 1. The commit job `needs` the check job, so it does not run. `ingestCheckedDaily.mjs --write` is not called. No `content/guide/daily/parkio-daily-YYYY-MM-DD.json` is written, `social.mjs` is not run, and `parkio-daily-publish.yml` is not called. The feed gains no item. Buttondown has nothing new to send.

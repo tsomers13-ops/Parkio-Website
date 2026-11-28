@@ -57,6 +57,8 @@ GitHub → **Parkio-Website** → **Settings** → **Rules** → **Rulesets** �
 
 Do not add the checker app. `parkio-daily-bot` is a commit author, not a pusher. The push is the Actions token, which is why 15368 is the bypass.
 
+**Check this before step 2.** Open GitHub → **Parkio-Website** → **Settings** → **Rules** → **Rulesets**, or call `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rulesets`. Confirm a ruleset named `protect-main`, Enforcement **Active**, whose target is the default branch `main`. The only branch rule this step enables is **Restrict updates** (API type `update`). QA on 2026-11-28 found `main` unprotected (`protected: false`) and the ruleset list empty. Do not create the GitHub App, and do not store `PARKIO_CHECKER_APP_KEY_B64`, until this check passes.
+
 Rollback: open the ruleset and set Enforcement status to Disabled, or delete it. `main` goes back to accepting any push, which is how it is today (`protected: false`, ruleset list empty as of 2026-11-28).
 
 ### 2. Checker app, after the ruleset is Active
