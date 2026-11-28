@@ -29,11 +29,13 @@ Three deadlines:
 
 **Timing flag.** The standing instruction was that the doc lands "before 7 AM". 7:00 AM is after a 6:50 AM publish, so a doc that arrives at 6:55 misses the issue. The only doc observed was created at **6:25:22 AM ET on 2026-11-28**. That fits a 6:25 deadline, a 6:45 checker deadline, and a 6:50 publish. Move the Claude task from "before 7 AM" to "by 6:25 AM ET". If a later doc regularly misses 6:25, the whole clock has to move together. Do not publish at 6:50 and keep a 7:00 doc deadline.
 
-## Prerequisite, before the evening
+## Merge PR #57 only on the cutover evening
 
-**only Tom does.** Merge PR #57 to `main` on a day that is not morning M, after that day's Daily has already published. The new workflows are `workflow_dispatch` only, so the merge does not send.
+**only Tom does.** Merge PR #57 to `main` only on the cutover evening (the evening of M−1), after that day's Daily has already published. Do not merge it on an earlier day. The new workflows are `workflow_dispatch` only, so the merge does not send.
 
-Rollback: revert the merge. The old cron and the old scheduler are still the senders until the evening steps below.
+The merge puts #57's feed changes on `main`. In `app/feed.xml/route.ts` the item footer and the channel description say "6:50 AM ET", and a story with no `parkSlug` no longer gets the generic `https://parkio.info/wait-times-today` link. Those lines are in the worker that serves parkio.info. They go live in every email at the next `production-release-*` tag, because that tag deploys the whole tree, including the feed route, and the feed re-renders today and yesterday with the new template. No production release may land between the #57 merge and cutover.
+
+Rollback: revert the merge before any production release. The old cron and the old scheduler are still the senders until the evening steps below.
 
 ## Evening of M−1, in this order
 
@@ -111,15 +113,53 @@ npx wrangler deploy --config wrangler.jsonc
 
 The dry-run does not publish. The real deploy does. Do not run it from this pull request's agent. After it, the dashboard cron list should be `50 10`, `50 11`, `15 11`, and `15 12`, and `GITHUB_WORKFLOW_FILE` should be `parkio-daily-checked.yml`.
 
-Rollback: `wrangler rollback` does **not** restore cron triggers. Deploy the pre-#58 worker from `main` at `ec854b802da85d03a4583b62ffb320bde23c1840`:
+Rollback: `wrangler rollback` does **not** restore cron triggers. Do not edit triggers in the dashboard as a substitute. Deploy the pre-#58 worker from `main` at `ec854b802da85d03a4583b62ffb320bde23c1840`. The #58 pull request body gives this form. Do this outside 6:00–7:30 AM ET, and before 6:00 AM ET, or the next day if the new path already published today.
 
 ```bash
 git checkout ec854b802da85d03a4583b62ffb320bde23c1840 -- workers/parkio-daily-scheduler
 cd workers/parkio-daily-scheduler
-npx wrangler deploy --config wrangler.jsonc
+npm ci
+npx --no-install wrangler deploy --config wrangler.jsonc --name parkio-daily-scheduler
 ```
 
-Then confirm the dashboard shows the four old crons and no others: `45 10 * * *`, `45 11 * * *`, `15 11 * * *`, `15 12 * * *`. `GITHUB_WORKFLOW_FILE` must be `parkio-daily.yml`. Do that before 6:00 AM ET, or the next day if the new path already published today.
+`git checkout <sha> -- <dir>` updates files that exist at that commit and leaves files #58 added that were not in the tree at `ec854b8`. Diff of #58 head `f280423` against `ec854b802da85d03a4583b62ffb320bde23c1840`, added files only:
+
+- `workers/parkio-daily-scheduler/src/schedule.ts`
+- `workers/parkio-daily-scheduler/test/scheduleGuard.test.ts`
+
+No other path under `workers/parkio-daily-scheduler` was added.
+
+Wrangler's entry is `main`: `src/index.ts` (`wrangler.jsonc` on both commits). After the checkout, that file is the `ec854b8` copy. It imports `./easternTime`, `./githubDispatch`, and `./dispatchGuard`. It does not import `./schedule`. Wrangler bundles the module graph from that entry, so the leftover `src/schedule.ts` is not in the script. `test/scheduleGuard.test.ts` is a vitest file and is not imported by `src/index.ts`. Neither leftover changes this deploy's script, crons, or vars.
+
+Do not deploy from a tree that still has them. The safest method is a clean worktree of `ec854b8`, so the directory Wrangler reads matches that commit and the two extra files are not there:
+
+```bash
+git worktree add --detach /tmp/parkio-scheduler-rollback ec854b802da85d03a4583b62ffb320bde23c1840
+cd /tmp/parkio-scheduler-rollback/workers/parkio-daily-scheduler
+npm ci
+npx --no-install wrangler deploy --config wrangler.jsonc --name parkio-daily-scheduler
+```
+
+If the path checkout was already run in the main working tree, delete the leftovers before deploy instead of deploying beside them:
+
+```bash
+git rm -f workers/parkio-daily-scheduler/src/schedule.ts workers/parkio-daily-scheduler/test/scheduleGuard.test.ts
+```
+
+Do not commit that deletion. It only clears the working tree. Prefer the clean worktree.
+
+Then read the version that deploy just created (`npx --no-install wrangler versions list` and `npx --no-install wrangler versions view <version-id>`, same `--config` and `--name`) and confirm all of the following are back:
+
+- Crons, and no others: `45 10 * * *`, `45 11 * * *`, `15 11 * * *`, `15 12 * * *`
+- `GITHUB_WORKFLOW_FILE` = `parkio-daily.yml`
+- `TARGET_HOUR_ET` = `6`
+- `TARGET_MINUTE_ET` = `45`
+- `HEALTH_CHECK_WORKFLOW_FILE` = `parkio-daily-health-check.yml`
+- `HEALTH_CHECK_HOUR_ET` = `7`
+- `HEALTH_CHECK_MINUTE_ET` = `15`
+- `GITHUB_REF` = `main`
+
+If any of those are missing, stop and report. Do not repair them with a dashboard edit.
 
 ### 4. Remove `0 11 * * *` from `parkio-daily.yml`
 
@@ -160,9 +200,9 @@ Rollback: reopen the pull request. It is not on `main`, so reopening it does not
 
 ## Evening-before check
 
-**agent/CoS runs.** After step 1's merge of PR #57, and again on the evening of M−1 after the ruleset exists.
+**agent/CoS runs.** On the cutover evening, after PR #57 is on `main`. Before that merge, run the same workflow from this pull request's branch. It does not publish.
 
-GitHub → Actions → **Parkio Daily checked copy validate** → Run workflow, branch `main`. Leave the date blank. It checks the fixture, the four-story rule, and the feed guid, link, and pubDate. It fetches `daily-checked/<tomorrow>` if that branch exists and checks it. It does not write and does not deploy. A red run is the alert.
+GitHub → Actions → **Parkio Daily checked copy validate** → Run workflow. Before the merge, pick this pull request's branch. After the merge, pick `main`. Leave the date blank. It checks the fixture, the four-story rule, and the feed guid, link, and pubDate. It fetches `daily-checked/<tomorrow>` if that branch exists and checks it. It does not write and does not deploy. A red run is the alert.
 
 This workflow is `workflow_dispatch` only in PR #57. Do not add a cron to it in the cutover PR that removes `0 11 * * *`. A cron can be added later, still with no write step.
 
@@ -170,6 +210,6 @@ This workflow is `workflow_dispatch` only in PR #57. Do not add a cron to it in 
 
 Nobody dispatches `parkio-daily.yml`. The scheduler fires `parkio-daily-checked.yml` at 6:50 AM ET with `publish` true. The health check fires at 7:15 AM ET. One guid, `https://parkio.info/guide/parkio-daily-<morning M's date>`, pubDate anchored at 10:00 UTC.
 
-No `production-release-*` tag from this evening until that issue is live or the day is an intentional skip. A tag deploys every Daily file in the commit and can add yesterday to the feed.
+No `production-release-*` tag between the #57 merge and cutover, and none after that until morning M's issue is live or the day is an intentional skip. A tag deploys the whole tree. That includes every Daily file already on the commit, which can add yesterday to the feed, and it includes `app/feed.xml/route.ts`, which is what puts the 6:50 footer and the dropped generic waits link into every email.
 
 If the branch is missing at 6:50, or fewer than four official or primary stories pass, the job fails, nothing is written, and nothing is emailed. That is a missed day, not a double send. Fix the doc deadline or the checker and try the next morning. Do not run the old generator the same day.
