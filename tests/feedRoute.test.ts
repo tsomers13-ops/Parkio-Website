@@ -164,7 +164,7 @@ describe("buildFeedXml — strict XML validity", () => {
 });
 
 describe("GET /feed.xml", () => {
-  it("does not link the Nov 28 Blizzard Beach story to Magic Kingdom live waits", async () => {
+  it("links the Nov 28 Blizzard Beach story to the generic waits page, not Magic Kingdom", async () => {
     const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
     const raw = readFileSync(
       path.join(DAILY_DIR, "parkio-daily-2026-11-28.json"),
@@ -196,8 +196,8 @@ describe("GET /feed.xml", () => {
       const end = xml.indexOf("</div>", titleAt);
       const blizzard = xml.slice(start, end + "</div>".length);
       expect(blizzard).not.toContain("magic-kingdom-wait-times-today");
-      expect(blizzard).not.toContain("See live waits");
-      expect(blizzard).not.toContain("/wait-times-today");
+      expect(blizzard).toContain("https://parkio.info/wait-times-today");
+      expect(blizzard).toContain("See live waits");
       expect(xml).not.toContain("magic-kingdom-wait-times-today");
       expect(xml).toContain("https://parkio.info/epcot-wait-times-today");
     } finally {
