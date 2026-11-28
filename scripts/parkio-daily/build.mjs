@@ -772,7 +772,7 @@ SCHEMA (produce this object):
   ]
 }
 
-parkSlug: omit the field unless the story is clearly about exactly one of these parks, which are the only parks with a live wait-times page: magic-kingdom | epcot | hollywood-studios | animal-kingdom | disneyland | california-adventure. Omit parkSlug for a water park (Blizzard Beach, Typhoon Lagoon), Disney Springs, a hotel or resort, more than one park, or a park name that shows up only in a comparison or a transportation note. "Inside the Magic" is a publication, not Magic Kingdom. Do not guess a park the story does not name.
+parkSlug enum: magic-kingdom | epcot | hollywood-studios | animal-kingdom | disneyland | california-adventure.
 
 CALENDAR (use this for every weekday/date pair):
 ${buildCalendar(etDate)}
@@ -871,101 +871,22 @@ const VALID_PARKS = [
   "california-adventure",
 ];
 
-/**
- * Places that can appear in a story, longest-name first where one name
- * contains another. `slug: null` is a real place with no live-waits page.
- * Park names are full phrases with word boundaries — never a substring
- * such as "magic" or "kingdom". "Inside the Magic" contains "magic" and
- * must not become magic-kingdom. "Animal Kingdom" contains "kingdom" and
- * must not become magic-kingdom. "Disneyland Resort" contains "Disneyland"
- * and is a resort, not Disneyland Park.
- */
-const PLACE_PATTERNS = [
-  { slug: null, re: /\bblizzard beach\b/gi },
-  { slug: null, re: /\btyphoon lagoon\b/gi },
-  { slug: null, re: /\bdisney springs\b/gi },
-  { slug: null, re: /\banimal kingdom lodge\b/gi },
-  { slug: null, re: /\bdisneyland paris\b/gi },
-  { slug: null, re: /\bdisneyland resort\b/gi },
-  { slug: null, re: /\bdisneyland hotel\b/gi },
-  { slug: null, re: /\bgrand floridian\b/gi },
-  { slug: null, re: /\bpolynesian village\b/gi },
-  { slug: null, re: /\bcontemporary resort\b/gi },
-  { slug: null, re: /\bwilderness lodge\b/gi },
-  { slug: null, re: /\byacht club\b/gi },
-  { slug: null, re: /\bbeach club\b/gi },
-  { slug: null, re: /\bboardwalk inn\b/gi },
-  { slug: null, re: /\bsaratoga springs\b/gi },
-  { slug: null, re: /\bold key west\b/gi },
-  { slug: null, re: /\bport orleans\b/gi },
-  { slug: null, re: /\bcoronado springs\b/gi },
-  { slug: null, re: /\bcaribbean beach\b/gi },
-  { slug: null, re: /\bpop century\b/gi },
-  { slug: null, re: /\bart of animation\b/gi },
-  { slug: null, re: /\briviera resort\b/gi },
-  { slug: null, re: /\bfort wilderness\b/gi },
-  { slug: null, re: /\ball-star (?:movies|music|sports)\b/gi },
-  { slug: "magic-kingdom", re: /\bmagic kingdom\b/gi },
-  { slug: "animal-kingdom", re: /\banimal kingdom\b/gi },
-  { slug: "hollywood-studios", re: /\bhollywood studios\b/gi },
-  { slug: "california-adventure", re: /\bcalifornia adventure\b/gi },
-  { slug: "epcot", re: /\bepcot\b/gi },
-  { slug: "disneyland", re: /\bdisneyland\b/gi },
-];
+/** Whole place names with no live-waits page. Not a substring match. */
+const NO_LIVE_WAITS_PLACE = /\b(?:blizzard beach|typhoon lagoon|disney springs)\b/i;
 
 /**
- * A park name that is only the object of a comparison or a ride/route
- * does not make that park the subject of the story.
- */
-const PASSING_MENTION =
-  /\b(?:compared\s+(?:with|to)|unlike|versus|vs\.?|rather\s+than|instead\s+of|than|(?:monorail|bus|buses|ferry|boat|boats|skyliner|gondola|transportation|transport|route)\s+(?:to|from|toward|towards)|(?:on\s+the\s+way|en\s+route)\s+to)\s+(?:(?:to|from|toward|towards|at|in|the|a|an|park)\s+)*$/i;
-
-function mentionIsPassing(text, start) {
-  return PASSING_MENTION.test(text.slice(Math.max(0, start - 96), start));
-}
-
-/**
- * Slug of the single theme park this story is about, or null.
+ * Keep the model's parkSlug, with main's allowed-list check.
+ * The only extra step: a story whose title or body names Blizzard Beach,
+ * Typhoon Lagoon, or Disney Springs gets null. Those places have no
+ * live-waits page. Never invent a slug, and never replace one slug
+ * with a different one.
  *
- * The Nov 28, 2026 Blizzard Beach story was stored with parkSlug
- * "magic-kingdom". The story never names Magic Kingdom. Its body starts
- * "Inside the Magic reports Disney's Blizzard Beach...". buildPost used
- * to keep any parkSlug in VALID_PARKS, and magic-kingdom is the first
- * value in that list, so the model's guess was published and the feed
- * linked the water-park story to Magic Kingdom live waits. A substring
- * or token match on "magic" would make the same mistake.
- *
- * Assign a slug only when exactly one supported park is a subject of
- * the text. Water parks, Disney Springs, and resorts have no live-waits
- * page, so a story about one of them gets null even if a theme park is
- * also named. Two theme parks, or a park named only in passing, is null.
+ * Returns undefined when main would delete an invalid slug.
  */
-function inferParkSlug(text) {
-  const input = String(text ?? "");
-  const found = [];
-  for (const place of PLACE_PATTERNS) {
-    const re = new RegExp(place.re.source, place.re.flags);
-    for (const match of input.matchAll(re)) {
-      if (match.index === undefined) continue;
-      found.push({
-        start: match.index,
-        end: match.index + match[0].length,
-        slug: place.slug,
-      });
-    }
-  }
-  found.sort((a, b) => a.start - b.start || b.end - a.end);
-  const kept = [];
-  let cursor = -1;
-  for (const match of found) {
-    if (match.start < cursor) continue;
-    kept.push(match);
-    cursor = match.end;
-  }
-  const subjects = kept.filter((match) => !mentionIsPassing(input, match.start));
-  if (subjects.some((match) => match.slug == null)) return null;
-  const slugs = [...new Set(subjects.map((match) => match.slug))];
-  return slugs.length === 1 ? slugs[0] : null;
+function inferParkSlug(text, modelSlug) {
+  if (NO_LIVE_WAITS_PLACE.test(String(text ?? ""))) return null;
+  if (modelSlug && !VALID_PARKS.includes(modelSlug)) return undefined;
+  return modelSlug;
 }
 
 function buildPost({ claudeResult, etDate, slug, niceDate, rankedVideos }) {
@@ -1088,27 +1009,30 @@ function buildPost({ claudeResult, etDate, slug, niceDate, rankedVideos }) {
       validationWarnings.push(`teaser ${post.teaser.length} chars — truncated to 220`);
       post.teaser = post.teaser.slice(0, 217).replace(/\s+\S*$/, "") + "…";
     }
-    // Section items: the model often fills parkSlug with the first enum
-    // value. Keep a slug only when the story text is about exactly one
-    // live-waits park. See inferParkSlug.
+    // Section items: drop an invalid parkSlug, keep the story.
+    // A water park or Disney Springs has no live-waits page, so null the
+    // slug. Otherwise keep the model's slug. See inferParkSlug.
     for (const [secName, sec] of Object.entries(post.sections ?? {})) {
       if (!Array.isArray(sec)) continue;
       for (const item of sec) {
         if (!item || typeof item !== "object") continue;
-        const inferred = inferParkSlug(`${item.title ?? ""} ${item.body ?? ""}`);
-        const previous = item.parkSlug;
-        if (inferred) {
-          if (previous !== inferred) {
+        const next = inferParkSlug(`${item.title ?? ""} ${item.body ?? ""}`, item.parkSlug);
+        if (next === undefined) {
+          if (item.parkSlug) {
             validationWarnings.push(
-              `${secName}: parkSlug ${JSON.stringify(previous ?? null)} does not match the story — set to ${inferred}`,
+              `${secName}: dropped invalid parkSlug "${item.parkSlug}"`,
             );
-            item.parkSlug = inferred;
+            delete item.parkSlug;
           }
-        } else if (previous) {
-          validationWarnings.push(
-            `${secName}: dropped parkSlug "${previous}" — not exactly one live-waits park`,
-          );
-          delete item.parkSlug;
+          continue;
+        }
+        if (item.parkSlug !== next) {
+          if (item.parkSlug && next === null) {
+            validationWarnings.push(
+              `${secName}: dropped parkSlug "${item.parkSlug}" — water park or Disney Springs`,
+            );
+          }
+          item.parkSlug = next;
         }
       }
     }
