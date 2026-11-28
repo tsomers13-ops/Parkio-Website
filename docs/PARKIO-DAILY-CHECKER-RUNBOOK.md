@@ -307,6 +307,8 @@ askpass=
 cleanup() {
   rm -rf "$tmp"
   if [ -n "${askpass}" ] && [ -f "$askpass" ]; then rm -f "$askpass"; fi
+  unset PARKIO_CHECKER_APP_KEY_B64
+  unset PARKIO_CHECKER_APP_PEM
 }
 trap cleanup EXIT
 
@@ -331,11 +333,9 @@ echo "issue date: pass"
 # update, deletion, and non_fast_forward. Otherwise it exits non-zero
 # and does not push.
 node --input-type=module push-checked.mjs
-unset PARKIO_CHECKER_APP_KEY_B64
-unset PARKIO_CHECKER_APP_PEM
 ```
 
-`push-checked.mjs` is the step below. It is not committed to this repo. The `unset` lines run after Node exits. Show both removals. The shell form, already used on every git command above, is:
+`push-checked.mjs` is the step below. It is not committed to this repo. The EXIT trap unsets `PARKIO_CHECKER_APP_KEY_B64` and `PARKIO_CHECKER_APP_PEM` even when Node fails under `set -euo pipefail`. The shell form of the git removal, already used on every git command above, is:
 
 ```bash
 unset PARKIO_CHECKER_APP_KEY_B64
@@ -344,7 +344,7 @@ env -u PARKIO_CHECKER_APP_KEY_B64 git push
 
 Inside Node, the same removal is `delete process.env.PARKIO_CHECKER_APP_KEY_B64` plus clearing the PEM variable, and the git child gets `gitEnv` only: `PATH`, `HOME`, `GIT_ASKPASS`, `GIT_TERMINAL_PROMPT`, and `PARKIO_GH_TOKEN`.
 
-The hard gate is `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main`. Metadata read is enough. The response must be HTTP 200 and a non-empty JSON array whose rule `type` values include all three of `update`, `deletion`, and `non_fast_forward`. Those are **Restrict updates**, **Restrict deletions**, and **Block force pushes**, the three branch rules `docs/PARKIO-DAILY-CUTOVER.md` step 1 enables. An empty array, a non-array, a non-200 status, or any of those three types missing is a failure: exit non-zero, push nothing, and report that to the Parkio Engineering Chief of Staff. Print `rules gate: pass HTTP 200` or `rules gate: fail HTTP <status>`. Do not print the token or the response body.
+The hard gate is `GET https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main`. Metadata read is enough. The response must be HTTP 200 and a non-empty JSON array whose rule `type` values include all three of `update`, `deletion`, and `non_fast_forward`. Those are **Restrict updates**, **Restrict deletions**, and **Block force pushes**, the three branch rules `docs/PARKIO-DAILY-CUTOVER.md` step 1 enables. An empty array, a non-array, a non-200 status, or any of those three types missing is a failure: exit non-zero, push nothing, and report that to the Parkio Engineering Chief of Staff. Print `rules gate: pass HTTP 200` or `rules gate: fail HTTP <status>`. Invalid or empty JSON prints exactly `rules gate: fail` and exits 1. Do not print the token or the response body.
 
 `GET /repos/tsomers13-ops/Parkio-Website/rulesets` is optional. It confirms a ruleset named `protect-main` with `enforcement` `active`. The App may not be allowed to call it. A 401, 403, or 404 prints `rulesets: skip HTTP <status>` and does not decide the push. The branch-rules call is the hard gate.
 
@@ -423,15 +423,22 @@ const rulesRes = await fetch(
   "https://api.github.com/repos/tsomers13-ops/Parkio-Website/rules/branches/main",
   { headers: { ...headers, Authorization: `Bearer ${token}` } },
 );
-const required = ["update", "deletion", "non_fast_forward"];
-let rulesOk = false;
-if (rulesRes.ok) {
-  const rules = await rulesRes.json();
-  const types = new Set(Array.isArray(rules) ? rules.map((rule) => rule && rule.type) : []);
-  rulesOk = Array.isArray(rules)
-    && rules.length > 0
-    && required.every((type) => types.has(type));
+if (!rulesRes.ok) {
+  console.log(`rules gate: fail HTTP ${rulesRes.status}`);
+  process.exit(1);
 }
+let rules;
+try {
+  rules = JSON.parse(await rulesRes.text());
+} catch {
+  console.log("rules gate: fail");
+  process.exit(1);
+}
+const required = ["update", "deletion", "non_fast_forward"];
+const types = new Set(Array.isArray(rules) ? rules.map((rule) => rule && rule.type) : []);
+const rulesOk = Array.isArray(rules)
+  && rules.length > 0
+  && required.every((type) => types.has(type));
 console.log(`rules gate: ${rulesOk ? "pass" : "fail"} HTTP ${rulesRes.status}`);
 if (!rulesOk) process.exit(1);
 
