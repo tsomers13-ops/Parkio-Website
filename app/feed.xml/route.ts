@@ -173,9 +173,13 @@ function renderItem(post: DailyPost): string {
             tip,
           )}</p>`
         : "";
-      const live = `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
-        s.parkSlug,
-      )}">See live waits →</a></p>`;
+      // A water park, resort, or mixed story has no parkSlug and must
+      // not fall through to the generic /wait-times-today link.
+      const live = s.parkSlug
+        ? `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
+            s.parkSlug,
+          )}">See live waits →</a></p>`
+        : "";
       return (
         `<div style="margin:0 0 18px">` +
         `<p style="margin:0;font-weight:700">${escapeXml(s.title || "")}</p>` +

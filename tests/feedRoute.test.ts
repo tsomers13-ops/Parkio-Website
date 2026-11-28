@@ -164,6 +164,47 @@ describe("buildFeedXml — strict XML validity", () => {
 });
 
 describe("GET /feed.xml", () => {
+  it("does not link the Nov 28 Blizzard Beach story to Magic Kingdom live waits", async () => {
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const raw = readFileSync(
+      path.join(DAILY_DIR, "parkio-daily-2026-11-28.json"),
+      "utf8",
+    );
+    files = { "parkio-daily-2026-11-28.json": raw };
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-28T15:00:00Z"));
+    try {
+      const xml = await GET().text();
+      const doc = parseXml(xml);
+      expect(hasParserError(doc)).toBe(false);
+
+      const item = [...doc.getElementsByTagName("item")].find((node) =>
+        node.getElementsByTagName("guid")[0]?.textContent?.includes("2026-11-28"),
+      );
+      expect(item).toBeTruthy();
+      const guid = item!.getElementsByTagName("guid")[0]?.textContent;
+      const link = item!.getElementsByTagName("link")[0]?.textContent;
+      const pubDate = item!.getElementsByTagName("pubDate")[0]?.textContent;
+      expect(guid).toBe("https://parkio.info/guide/parkio-daily-2026-11-28");
+      expect(link).toBe("https://parkio.info/guide/parkio-daily-2026-11-28");
+      expect(pubDate).toBe("Sat, 28 Nov 2026 10:00:00 GMT");
+      expect(pubDate).toBe(new Date("2026-11-28T10:00:00Z").toUTCString());
+
+      const titleAt = xml.indexOf("Blizzard Beach closure extended through Sunday");
+      expect(titleAt).toBeGreaterThan(-1);
+      const start = xml.lastIndexOf(`<div style="margin:0 0 18px">`, titleAt);
+      const end = xml.indexOf("</div>", titleAt);
+      const blizzard = xml.slice(start, end + "</div>".length);
+      expect(blizzard).not.toContain("magic-kingdom-wait-times-today");
+      expect(blizzard).not.toContain("See live waits");
+      expect(blizzard).not.toContain("/wait-times-today");
+      expect(xml).not.toContain("magic-kingdom-wait-times-today");
+      expect(xml).toContain("https://parkio.info/epcot-wait-times-today");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("serves a well-formed RSS document with the expected content type", async () => {
     files = {
       "parkio-daily-2026-09-27.json": rawPost("2026-09-27"),
