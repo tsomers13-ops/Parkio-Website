@@ -10,7 +10,7 @@ BEAT (3–20s): Inside the Magic reports Disney's Blizzard Beach is now listed a
 TIP (insert ~15s): Water park plans this weekend are likely to fall through. Check Disney's official operating calendar before you go, and consider a theme park day instead.
 PAYOFF (20–30s): We track every closure, opening, and change so you never miss it — Parkio Daily, free at parkio.info.
 ON-SCREEN TEXT: Blizzard Beach closure extended through Sunday  |  parkio.info
-CAPTION: Blizzard Beach closure extended through Sunday #DisneyWorld #DisneyParks #Disney #ParkioDaily #MagicKingdom
+CAPTION: Blizzard Beach closure extended through Sunday #DisneyWorld #DisneyParks #Disney #ParkioDaily
 ```
 
 ## 2. X / Threads
@@ -21,7 +21,7 @@ CAPTION: Blizzard Beach closure extended through Sunday #DisneyWorld #DisneyPark
 • Avengers: Doomsday treats planned for Disneyland Resort
 • Hexed character Billie Doe debuts at the parks
 Full briefing → parkio.info
-#DisneyWorld #MagicKingdom #DisneyCaliforniaAdventure
+#DisneyWorld #DisneyCaliforniaAdventure #HollywoodStudios
 ```
 
 ## 3. Instagram — carousel + caption
@@ -29,7 +29,7 @@ Full briefing → parkio.info
 **Carousel slides**
 ```
 SLIDE 1 (cover): Today at Disney — 2026-11-28
-SLIDE 2: 🏰 Blizzard Beach closure extended through Sunday
+SLIDE 2: 📍 Blizzard Beach closure extended through Sunday
    Inside the Magic reports Disney's Blizzard Beach is now listed as closed all day Sunday, November 29, after an earlier plan to reopen. WDWNT also…
 SLIDE 3: 🎡 Avengers: Doomsday treats planned for Disneyland Resort
    Disney Parks Blog lists new Avengers: Doomsday food at Disneyland Resort, including the Doom Dog and Spiced Doom Cookie. They are listed as…
@@ -48,7 +48,7 @@ EPCOT's Festival of the Holidays opened Friday and runs through Dec. 30, while B
 
 The Disney news that matters, every morning — free at parkio.info. Link in bio.
 
-#MagicKingdom #DisneyCaliforniaAdventure #HollywoodStudios #Disneyland #EPCOT #DisneyWorld #DisneyParks #Disney #ParkioDaily
+#DisneyCaliforniaAdventure #HollywoodStudios #Disneyland #EPCOT #DisneyWorld #DisneyParks #Disney #ParkioDaily
 ```
 
 ## Source stories used (top-ranked by shareability)
