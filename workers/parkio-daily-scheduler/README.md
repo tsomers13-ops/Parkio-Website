@@ -1,13 +1,19 @@
 # parkio-daily-scheduler
 
 A dedicated, minimal, cron-only Cloudflare Worker whose only job is to fire
-`parkio-daily.yml`'s **existing** `workflow_dispatch:` trigger reliably at
-6:45 AM America/New_York — replacing GitHub Actions' own `schedule:`
-trigger, which has shown chronic 5–6+ hour delays (Oct 9: 6h21m, Oct 10:
-5h07m, Oct 11: 5h34m, all against an 11:00 UTC target). It also dispatches
-a second, tiny GitHub Actions workflow at 7:15 AM to confirm the article
-actually went out, using GitHub's own native failure-notification email
-rather than sending email itself.
+`parkio-daily-checked.yml` via `workflow_dispatch` at 6:50 AM
+America/New_York. The Daily POST body is exactly
+`{"ref":"main","inputs":{"publish":true}}` (`publish` is a JSON boolean;
+the workflow declares that input as `type: boolean`, and GitHub accepts
+either `true` or `"true"`). It also dispatches
+`parkio-daily-health-check.yml` at 7:15 AM, body `{"ref":"main"}` with no
+inputs, to confirm the article actually went out, using GitHub's own
+native failure-notification email rather than sending email itself.
+
+Deploy is by hand with wrangler. No workflow deploys this Worker. Do not
+deploy or roll back between 6:00 and 7:30 AM ET. The 6:50 dispatch publishes
+only when `parkio-daily-checked.yml` is on `main` and the repository
+variable `PARKIO_DAILY_NEW_PIPELINE` is `enabled`.
 
 **This PR implements and tests the code only.** Nothing has been deployed,
 no Cloudflare resources have been created, and no credentials have been
@@ -16,29 +22,26 @@ happen, in order, before this does anything in production.
 
 ## What this does NOT change
 
-Everything downstream of the 6:45 AM trigger is the existing, unmodified,
-protected pipeline: `build.mjs`'s idempotency check, the `check` job's
-already-published guard, tooling isolation, baseline resolution and
-revalidation under lock, `productionDeployLock.mjs`'s acquire/deploy/
-release, `validatePublishCandidate.mjs`'s allowlist/schema/author checks.
-`parkio-daily.yml` already supports `workflow_dispatch:` today (it's how
-every manual back-fill and every activation attempt this week was run) —
-this Worker just calls that same, already-tested entry point on a
-reliable clock instead of GitHub's own.
+The health-check dispatch body is still `{"ref":"main"}` with no inputs.
+This Worker still has no `fetch()` handler, still holds no Cloudflare
+credential, and still never calls a Cloudflare API. The secret name is
+still `GITHUB_DISPATCH_TOKEN`.
 
 ## Architecture
 
 ```
 Cloudflare Cron Trigger (4 entries — see "Scheduling" below)
   -> parkio-daily-scheduler Worker, scheduled() handler only
-       - 6:45 AM ET ticks -> DispatchGuard (Durable Object, "dispatch"
-         purpose) -> GitHub workflow_dispatch REST API ->
-         parkio-daily.yml (unchanged)
-       - 7:15 AM ET ticks -> DispatchGuard ("alert" purpose,
-         independent of "dispatch") -> GitHub workflow_dispatch REST API
-         -> parkio-daily-health-check.yml (new, tiny, read-only) -> fails
-         if today's article isn't live -> GitHub's own native
-         failure-notification email
+       - 6:50 AM ET ticks -> time guard (the off-offset cron logs and
+         returns) -> DispatchGuard (Durable Object, "dispatch" purpose)
+         -> GitHub workflow_dispatch REST API ->
+         parkio-daily-checked.yml
+         body {"ref":"main","inputs":{"publish":true}}
+       - 7:15 AM ET ticks -> same time guard -> DispatchGuard ("alert"
+         purpose, independent of "dispatch") -> GitHub workflow_dispatch
+         REST API -> parkio-daily-health-check.yml
+         body {"ref":"main"} -> fails if today's article isn't live ->
+         GitHub's own native failure-notification email
 ```
 
 Both schedules are now the *same* underlying action — "reliably dispatch
@@ -135,23 +138,40 @@ option. Four cron entries are defined, in bracketed EDT/EST pairs:
 
 | Cron (UTC) | Purpose | Matches when |
 |---|---|---|
-| `45 10 * * *` | Parkio Daily dispatch candidate | 6:45 AM **EDT** |
-| `45 11 * * *` | Parkio Daily dispatch candidate | 6:45 AM **EST** |
+| `50 10 * * *` | Parkio Daily dispatch candidate | 6:50 AM **EDT** |
+| `50 11 * * *` | Parkio Daily dispatch candidate | 6:50 AM **EST** |
 | `15 11 * * *` | health-check dispatch candidate | 7:15 AM **EDT** |
 | `15 12 * * *` | health-check dispatch candidate | 7:15 AM **EST** |
 
-The health check runs 30 minutes after the dispatch — enough room for the
-pipeline's own ~5-minute runtime, with margin, before concluding anything
-is actually missing.
+The health check runs at 7:15 AM ET, 25 minutes after the 6:50 dispatch —
+enough room for the pipeline's own ~5-minute runtime, with margin, before
+concluding anything is actually missing.
 
-Every tick fires, but `src/easternTime.ts` computes the REAL
+Every tick fires, but `src/schedule.ts` (`timeGuard`) computes the REAL
 America/New_York wall-clock time for that instant (via
 `Intl.DateTimeFormat` with real IANA tz data, not a hardcoded offset) and
-the handler no-ops unless it's genuinely the target local minute right
-now. Only one of each pair ever actually proceeds on a given day; this
-self-adjusts across the spring-forward/fall-back transitions automatically
-— verified directly in `test/easternTime.test.ts` against the real 2026
-US DST dates (starts Sun Mar 8, ends Sun Nov 1).
+the handler no-ops, and logs, unless it's genuinely the target local
+minute right now. Only one of each pair ever actually proceeds on a given
+day; this self-adjusts across the spring-forward/fall-back transitions
+automatically — verified in `test/easternTime.test.ts` and
+`test/scheduleGuard.test.ts`, including the 2027 transition dates
+(spring-forward Sun Mar 14, fall-back Sun Nov 7). 6:50 AM and 7:15 AM are
+outside the 2:00 AM transition, so each happens once that day.
+
+### Dispatch body
+
+`publish` on `parkio-daily-checked.yml` is `type: boolean` (default
+`false`). GitHub's workflow_dispatch API accepts a JSON boolean `true` or
+the string `"true"` for that input. This worker sends the JSON boolean.
+The Daily body is exactly:
+
+```json
+{"ref":"main","inputs":{"publish":true}}
+```
+
+The `inputs` context keeps that boolean as a boolean. `github.event.inputs.publish`
+is the string `"true"`. The health-check body stays `{"ref":"main"}` with
+no `inputs` key, so `test_date_override` stays blank.
 
 ## Duplicate-dispatch prevention and concurrent invocations
 
@@ -341,12 +361,16 @@ one safe test-only input above, and your own notification settings — no
 new infrastructure, no new credential, nothing deployed beyond the one
 workflow file, and no modification of any content or commit, ever.
 
-## Parallel validation period
+## Cutover
 
-Per the approved plan, GitHub's native `schedule:` trigger on
-`parkio-daily.yml` stays in place, unmodified, for **7 consecutive days**
-after this is deployed. Removing the native schedule afterward is its own
-small, separate, reviewed change — not part of this PR.
+The 6:45 crons (`45 10 * * *`, `45 11 * * *`) are removed in the same
+deploy that adds `50 10 * * *` and `50 11 * * *`. Do not leave 6:45 armed
+while 6:50 is added. Do not deploy or roll back between 6:00 and 7:30 AM
+ET. This deploy publishes only together with `parkio-daily-checked.yml`
+on `main` and repository variable `PARKIO_DAILY_NEW_PIPELINE=enabled`.
+Otherwise the 6:50 dispatch fails or the workflow writes nothing, and no
+issue publishes. See the pull request description for the pre-deploy
+check and the rollback.
 
 ## Buttondown polling
 
@@ -361,11 +385,12 @@ separately from the health-check notification covered by this PR.
 
 ## Tests
 
-52 tests, all passing (`npm test` from this directory):
+72 tests, all passing (`npm test` from this directory):
 
 | File | Covers |
 |---|---|
-| `test/easternTime.test.ts` | EDT, EST, both DST transition boundaries, the dual-cron-bracket matching logic |
+| `test/easternTime.test.ts` | EDT, EST, both DST transition boundaries, including 2027-03-14 and 2027-11-07, the dual-cron-bracket matching logic |
+| `test/scheduleGuard.test.ts` | wrangler crons/vars, the exact Daily and health-check bodies, workflow file and ref, and the time guard across EST, EDT, and the 2027 DST dates |
 | `test/dispatchGuard.test.ts` | Duplicate claims, release-on-confirmed-failure, concurrent invocations (via a harness that models the real DO serialization guarantee — and a companion test showing the *un*-serialized bare class is NOT safe, so the serialized test is proven to be doing real work), the `"dispatch"`/`"alert"` purposes being fully independent, and the HTTP entrypoint rejecting a missing/invalid purpose |
 | `test/githubDispatch.test.ts` | Request shape, the no-retry design (exactly one HTTP attempt, always), confirmed-vs-ambiguous classification (4xx/5xx are confirmed; network throws are ambiguous), token redaction |
 | `test/duplicateDispatchPrevention.test.ts` | End-to-end through `handleDispatchTick`: an ambiguous outcome never retries, a confirmed failure does, success never double-dispatches, a new date always gets its own attempt |
@@ -409,10 +434,13 @@ this PR deliberately does not take.
 5. `npx wrangler deploy --config wrangler.jsonc` — the real deploy. Only
    at this point does the Durable Object namespace actually get
    provisioned and the cron triggers start firing.
-6. Watch the next 6:45 AM ET tick: confirm via `wrangler tail` or the
-   dashboard that exactly one dispatch call fires and `parkio-daily.yml`
-   starts. Then watch the 7:15 AM tick the same way for
-   `parkio-daily-health-check.yml`.
+6. Watch the next 6:50 AM ET tick: confirm via `wrangler tail` or the
+   dashboard that exactly one dispatch call fires and
+   `parkio-daily-checked.yml` starts with `publish` true. Then watch the
+   7:15 AM tick the same way for `parkio-daily-health-check.yml`. Do not
+   deploy this between 6:00 and 7:30 AM ET. The checked workflow has to
+   be on `main`, and `PARKIO_DAILY_NEW_PIPELINE` has to be `enabled`, or
+   the 6:50 dispatch does not publish.
 7. Run the controlled notification test above at least once.
 8. Begin the 7-day parallel validation period (GitHub's `schedule:` stays
    untouched throughout).

@@ -35,10 +35,10 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     GITHUB_OWNER: "tsomers13-ops",
     GITHUB_REPO: "Parkio-Website",
     GITHUB_REF: "main",
-    GITHUB_WORKFLOW_FILE: "parkio-daily.yml",
+    GITHUB_WORKFLOW_FILE: "parkio-daily-checked.yml",
     HEALTH_CHECK_WORKFLOW_FILE: "parkio-daily-health-check.yml",
     TARGET_HOUR_ET: "6",
-    TARGET_MINUTE_ET: "45",
+    TARGET_MINUTE_ET: "50",
     HEALTH_CHECK_HOUR_ET: "7",
     HEALTH_CHECK_MINUTE_ET: "15",
     ...overrides,
@@ -63,12 +63,12 @@ describe("credential handling — the GitHub token never appears outside the one
       return { ok: true, status: 204, text: async () => "" } as Response;
     }) as unknown as typeof fetch;
 
-    // 2026-07-15T10:45:00Z = 6:45 AM EDT — the real dispatch moment.
-    await handleDispatchTick(new Date("2026-07-15T10:45:00Z"), makeEnv());
+    // 2026-07-15T10:50:00Z = 6:50 AM EDT — the real dispatch moment.
+    await handleDispatchTick(new Date("2026-07-15T10:50:00Z"), makeEnv());
 
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(
-      "https://api.github.com/repos/tsomers13-ops/Parkio-Website/actions/workflows/parkio-daily.yml/dispatches"
+      "https://api.github.com/repos/tsomers13-ops/Parkio-Website/actions/workflows/parkio-daily-checked.yml/dispatches"
     );
     expect(calls[0].headers.Authorization).toBe(`Bearer ${SECRET_TOKEN}`);
 
@@ -87,7 +87,7 @@ describe("credential handling — the GitHub token never appears outside the one
       return { ok: false, status: 401, text: async () => `token ${SECRET_TOKEN} rejected` } as Response;
     }) as unknown as typeof fetch;
 
-    await handleDispatchTick(new Date("2026-07-15T10:45:00Z"), makeEnv());
+    await handleDispatchTick(new Date("2026-07-15T10:50:00Z"), makeEnv());
 
     for (const spy of consoleSpies) {
       for (const call of spy.mock.calls) {
@@ -101,7 +101,7 @@ describe("credential handling — the GitHub token never appears outside the one
       throw new Error(`connection reset, token=${SECRET_TOKEN}`);
     }) as unknown as typeof fetch;
 
-    await handleDispatchTick(new Date("2026-07-15T10:45:00Z"), makeEnv());
+    await handleDispatchTick(new Date("2026-07-15T10:50:00Z"), makeEnv());
 
     for (const spy of consoleSpies) {
       for (const call of spy.mock.calls) {
@@ -114,7 +114,7 @@ describe("credential handling — the GitHub token never appears outside the one
     const fetchSpy = vi.fn();
     globalThis.fetch = fetchSpy as unknown as typeof fetch;
 
-    // 6:00 PM UTC on a July day is nowhere near 6:45 AM Eastern.
+    // 6:00 PM UTC on a July day is nowhere near 6:50 AM Eastern.
     await handleDispatchTick(new Date("2026-07-15T18:00:00Z"), makeEnv());
 
     expect(fetchSpy).not.toHaveBeenCalled();

@@ -10,14 +10,15 @@
   "compatibility_date": "2026-10-11",
   "workers_dev": false,
 
-  // Bracketed EDT/EST pairs — see src/easternTime.ts for why two entries
-  // per real target time are enough to track DST with zero manual edits.
-  //   45 10 * * * -> 6:45 AM EDT (UTC-4)
-  //   45 11 * * * -> 6:45 AM EST (UTC-5)
+  // Bracketed EDT/EST pairs — see src/schedule.ts. Two entries per real
+  // target time track DST with zero manual edits. Only the entry that is
+  // the target minute in America/New_York dispatches; the other no-ops.
+  //   50 10 * * * -> 6:50 AM EDT (UTC-4) publish dispatch
+  //   50 11 * * * -> 6:50 AM EST (UTC-5) publish dispatch
   //   15 11 * * * -> 7:15 AM EDT health-check dispatch
   //   15 12 * * * -> 7:15 AM EST health-check dispatch
   "triggers": {
-    "crons": ["45 10 * * *", "45 11 * * *", "15 11 * * *", "15 12 * * *"]
+    "crons": ["50 10 * * *", "50 11 * * *", "15 11 * * *", "15 12 * * *"]
   },
 
   // Durable, concurrency-safe "has today already been dispatched" guard.
@@ -52,10 +53,10 @@
     "GITHUB_OWNER": "tsomers13-ops",
     "GITHUB_REPO": "Parkio-Website",
     "GITHUB_REF": "main",
-    "GITHUB_WORKFLOW_FILE": "parkio-daily.yml",
+    "GITHUB_WORKFLOW_FILE": "parkio-daily-checked.yml",
     "HEALTH_CHECK_WORKFLOW_FILE": "parkio-daily-health-check.yml",
     "TARGET_HOUR_ET": "6",
-    "TARGET_MINUTE_ET": "45",
+    "TARGET_MINUTE_ET": "50",
     "HEALTH_CHECK_HOUR_ET": "7",
     "HEALTH_CHECK_MINUTE_ET": "15"
   }
