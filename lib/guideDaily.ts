@@ -272,6 +272,14 @@ export function listDailyPosts(): DailyPost[] {
 
 /* ──────────────────────── Display helpers ──────────────────────── */
 
+/**
+ * Advice labels. Tips and ride picks may be opinion. These words mark
+ * them as advice on the guide page and in the RSS item. They are not
+ * written into the checked doc.
+ */
+export const RIDE_PICK_ADVICE_LABEL = "Our pick";
+export const TIP_ADVICE_LABEL = "Parkio tip";
+
 /** ISO "YYYY-MM-DD" → "Sunday, April 26, 2026". Stable across viewer timezones. */
 export function formatBriefingDate(isoDate: string): string {
   const ts = Date.parse(isoDate);

@@ -23,7 +23,7 @@ The only Drive doc observed so far was created at 6:25:22 AM ET on 2026-11-28. T
 
 1. Read the Google Doc titled `Parkio Daily YYYY-MM-DD` in the Drive folder **Parkio Daily drafts**. `YYYY-MM-DD` is today's date in `America/New_York`.
 2. Fact-check every sentence against an official, primary, or allowed fan-site source.
-3. Write the two files below. The title line stays the long date. Do not invent a headline. Do not invent a What to do line.
+3. Write the two files below in the Nov 20 shape. The title is `Parkio Daily for Month D, YYYY`. Tips and ride picks may be opinion. Labeling is done by the site, not by words you add.
 4. Run the validator. If it exits non-zero, stop.
 5. Make one commit on `daily-checked/YYYY-MM-DD`, based on `origin/main`, and push it by 6:45 AM ET.
 
@@ -42,43 +42,110 @@ The tip commit's diff against its parent may contain only those two paths. `asse
 
 ## Checked copy
 
+Reference issue: `parkio-daily-2026-11-20`, file `content/guide/daily/parkio-daily-2026-11-20.json`, added in commit `ec854b802da85d03a4583b62ffb320bde23c1840`. Live page: `https://parkio.info/guide/parkio-daily-2026-11-20/`.
+
 The first non-empty line is the title. It must match:
 
 ```text
-Parkio Daily, Weekday, Month D, YYYY
+Parkio Daily for Month D, YYYY
 ```
 
-`Weekday` is the English weekday of that calendar date. `Month` is the English month name. `D` has no leading zero. The weekday is checked with `weekdayForIssueDate`, which formats `YYYY-MM-DDT00:00:00Z` in UTC. A title that is only `Parkio Daily: some headline` fails. There is no headline field and no What to do field. Do not add either.
+`Month` is the English month name. `D` has no leading zero. There is no weekday in the title. `Parkio Daily, Weekday, Month D, YYYY`, `Parkio Daily for Weekday, Month D, YYYY`, and `Parkio Daily: some headline` all fail. February 31 fails.
 
-Then one lede paragraph. Then numbered stories, `1.` through `N.`, with no gaps and no duplicate headlines. Each story is a headline line, one or more body lines, and a final `Source:` line. An empty body or a missing `Source:` fails. Text after the stories fails.
+The page prints `Daily briefing` and then the weekday date, for example `Friday, November 20, 2026`, from the issue date. Do not write that line. The page ends with the existing `Parkio for iPhone` footer. Do not write that either. Do not mention Parkio, the app, a download, or the App Store anywhere in the checked copy.
 
-`Source:` is `Source: ` plus an `http` or `https` URL. A markdown link `[label](url)` is accepted, and the URL is taken from the parentheses. Angle brackets around the URL are stripped. `www.` and a trailing slash do not make two URLs different. A URL with a username or password is rejected. Drive backslash escapes (`1\.`, `https\://`) are accepted.
+Then one teaser paragraph. A wrapped paragraph is fine. A second paragraph fails.
 
-The RSS `<title>` will be this date title. The lede will be the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item. This bot still writes the bodies. It does not write `parkioInsight` or a What to do line.
+Then these sections, in this order. Top stories and ICYMI may be omitted. The others are required.
+
+1. `## Best rides right now` with exactly three picks: `- Ride name | park code | one-line reason`. Park codes are `MK`, `EP`, `HS`, `AK`, `DL`, and `DCA`.
+2. `## Breaking news`
+3. `## Big news`
+4. `## Top stories` (optional)
+5. `## ICYMI` (optional)
+6. `## Spotlight`
+
+A copy that has only Big news, Top stories, and ICYMI fails. Numbered stories fail.
+
+Each story starts with `### headline`, then the body, then the lines below. Headlines are unique. Breaking news, Big news, Top stories, and Spotlight each need:
+
+```text
+What this means for your day: the tip
+Category: Opportunity
+Park: EP
+Source: Disney Parks Blog https://disneyparksblog.com/example
+```
+
+`Park:` is optional. Use it when the story is about one park. Category is `Avoid / Risk`, `Timing Advantage`, `Opportunity`, or `Crowd Impact`. ICYMI has a body and a `Source:` line and no `What this means for your day` line.
+
+`Source:` is a label plus an `http` or `https` URL, or a URL alone. A markdown link `[label](url)` is accepted. Angle brackets around the URL are stripped. `www.` and a trailing slash do not make two URLs different. A URL with a username or password is rejected. Drive backslash escapes (`\#\#`, `https\://`) are accepted.
+
+The guide page shows `Source: Label ↗` because the Nov 20 page does. The RSS item does not include the source line.
+
+The RSS `<title>` is this title. The teaser is the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item.
+
+The Nov 20 page also has a Most watched videos block. Those videos are in the old JSON from a YouTube fetch. This bot does not write videos.
+
+### Advice labels
+
+Tom, 3:53 PM ET: "Allow opinion-style tips and ride picks as clearly labeled advice; fact-check only the factual claims."
+
+The site adds the labels. You do not type them. On the page and in the RSS item, each ride pick is labeled `Our pick` and each tip is labeled `Parkio tip`. The page still says `What this means for your day` above the tip, with the category chip, as on Nov 20.
+
+A tip or a ride reason may be opinion. Opinion needs no source. A factual claim inside a tip or a ride reason must appear in the confirmed copy:
+
+- A tip is checked against that story's headline, body, and source label.
+- A ride reason is checked against every story's headline, body, and source label.
+
+`unsourcedFactualTokens` in `scripts/parkio-daily/ingestCheckedDaily.mjs` flags a token it does not find there. The tokens it knows are dollar amounts, clock times (`9 AM`, `9:00 p.m.`), month names, `Month D`, years, weekdays, closure and opening words (`close`, `closes`, `closed`, `closing`, `closure`, `reopen`, `reopens`, `reopening`, `shutdown`, `shut down`, `opening`, `opens`), and wait-time numbers (`45 minutes`, `45 min`, `wait 40`).
+
+Limits: a synonym does not count (`shut down` does not cover `closed`). Bare `open` is not flagged. Ride names are not flagged. Advice with none of those tokens is not flagged. The URL path is not a confirmed fact. The checker does not decide whether an opinion is good advice.
+
+There is no strict/permissive switch. Those checks always run.
 
 ### Minimal valid copy
 
 This is the committed fixture `fixtures/parkio-daily-checked/sample.md`. It is a format example. It is not a new issue to publish.
 
 ```markdown
-Parkio Daily, Saturday, November 28, 2026
+Parkio Daily for November 28, 2026
 
 Jollywood Nights and the EPCOT festival lead a holiday Saturday.
 
-1. Today's Walt Disney World hours
+## Best rides right now
+
+- Space Mountain | MK | A strong choice while the park is still filling in.
+- Remy's Ratatouille Adventure | EP | Worth a look if you are already in this part of the park.
+- Slinky Dog Dash | HS | A good fit once you are over this way.
+
+## Breaking news
+
+### Today's Walt Disney World hours
 Magic Kingdom is open 9 AM to 11 PM, EPCOT 9 AM to 9 PM, Disney's Hollywood Studios 9 AM to 7 PM, and Disney's Animal Kingdom 8 AM to 6 PM.
+What this means for your day: Worth a look if this is on your list.
+Category: Opportunity
 Source: https://www.themeparks.wiki
 
-2. EPCOT Festival of the Holidays
+## Big news
+
+### EPCOT Festival of the Holidays
 The festival is open at EPCOT through December 30.
+What this means for your day: The festival is open at EPCOT through December 30.
+Category: Opportunity
 Source: https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/
 
-3. Bucky Barnes and Yelena Belova
+### Bucky Barnes and Yelena Belova
 Bucky Barnes and Yelena Belova meet guests at Avengers Campus.
+What this means for your day: Worth a look if this is on your list.
+Category: Opportunity
 Source: https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/
 
-4. Jollywood Nights tickets
+## Spotlight
+
+### Jollywood Nights tickets
 Jollywood Nights returns to Disney's Hollywood Studios.
+What this means for your day: Worth a look if this is on your list.
+Category: Opportunity
 Source: https://disneyworld.disney.go.com/entertainment/hollywood-studios/jollywood-nights/
 ```
 
@@ -110,7 +177,7 @@ Each story entry:
 | `sentencesCut` | yes | Array of strings. Each must be absent from the surviving lede and stories. |
 | `note` | yes | Non-empty string. |
 
-There is no optional What to do field and no headline field beyond `headline`.
+The tip and the ride reason live in the markdown. The log has no separate tip field. `headline` is the story's `###` line.
 
 ### Source tiers
 
@@ -128,7 +195,7 @@ Any other host fails. `sourceTier` that does not match the URL fails.
 
 `SECONDARY_COUNTS_TOWARD_MINIMUM` is `false`. `LEAD_MAY_BE_SECONDARY` is `false`. Tom kept both.
 
-A secondary pass is allowed only when the story headline plus body matches `/\b(reports?|reported|according to)\b/i`. An unlabeled fan-site claim fails the whole issue. Secondary passes do not count toward the minimum. The first story in the copy is the lead. Its source must be official or primary. The lede source must be official or primary.
+A secondary pass is allowed only when the story headline plus body matches `/\b(reports?|reported|according to)\b/i`. An unlabeled fan-site claim fails the whole issue. Secondary passes do not count toward the minimum. The lead is the first Breaking news story, or the first Big news story if Breaking news is empty, or the first Top story if both are empty. Its source must be official or primary. The lede source must be official or primary.
 
 The minimum is `MIN_PASSING_STORIES`, which is **4**. Those four must be official or primary, present in the copy, and `verdict: "pass"`. Fewer than four fails. A cut story that is still in the copy fails. A passing log headline that is missing from the copy fails. A copy story with no passing log entry fails.
 

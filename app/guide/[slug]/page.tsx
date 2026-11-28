@@ -29,6 +29,8 @@ import {
   SECTION_ORDER,
   formatBriefingDate,
   getDailyPost,
+  RIDE_PICK_ADVICE_LABEL,
+  TIP_ADVICE_LABEL,
   hasItems,
   listDailySlugs,
   sectionEyebrow,
@@ -93,7 +95,7 @@ function dailyMetadata(post: DailyPost): Metadata {
   };
 }
 
-function DailyBriefing({ post }: { post: DailyPost }) {
+export function DailyBriefing({ post }: { post: DailyPost }) {
   // Determine which sections actually have content (n8n omits empty
   // ones). We render in fixed SECTION_ORDER, then drop conversion
   // blocks at editorially-meaningful positions.
@@ -291,6 +293,9 @@ function RightNowCard({ ride }: { ride: DailyRightNowRide }) {
       href={ride.parkSlug ? `/parks/${ride.parkSlug}` : "/parks"}
       className="group flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-4 shadow-soft transition hover:border-ink-200 hover:shadow-lift"
     >
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-400">
+        {RIDE_PICK_ADVICE_LABEL}
+      </p>
       <p className="text-base font-semibold tracking-tight text-ink-900 group-hover:text-accent-800">
         {ride.name}
       </p>
@@ -568,6 +573,9 @@ function ParkioInsightCallout({
       <div className="flex items-center gap-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">
           What this means for your day
+        </span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-400">
+          {TIP_ADVICE_LABEL}
         </span>
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${style.chipBg} ${style.chipText}`}

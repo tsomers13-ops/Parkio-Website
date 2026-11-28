@@ -3,9 +3,10 @@
  * ingestCheckedDaily.mjs — validate a fact-checked Parkio Daily and, only
  * when asked, write the DailyPost JSON the site and RSS already consume.
  *
- * Input is the Google Doc shape documented in
- * docs/PARKIO-DAILY-NEW-PIPELINE.md (title line, one lede, numbered
- * stories, each ending in `Source:`) plus a sibling fact-check log.
+ * Input is the Nov 20 Daily shape documented in
+ * docs/PARKIO-DAILY-CHECKER-RUNBOOK.md (title "Parkio Daily for Month D,
+ * YYYY", one teaser, three Best rides right now picks, Breaking news,
+ * Big news, and Spotlight) plus a sibling fact-check log.
  * This script does not read Drive, does not call a model, does not
  * commit, and does not deploy.
  *
@@ -106,8 +107,70 @@ const MONTH_INDEX = {
   november: 11,
   december: 12,
 };
-const TITLE_RE =
-  /^Parkio Daily, (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), (January|February|March|April|May|June|July|August|September|October|November|December) ([1-9]|[12]\d|3[01]), (\d{4})$/;
+const MONTH_NAME =
+  "January|February|March|April|May|June|July|August|September|October|November|December";
+const WEEKDAY_NAME = "Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday";
+const TITLE_RE = new RegExp(`^Parkio Daily for (${MONTH_NAME}) ([1-9]|[12]\\d|3[01]), (\\d{4})$`);
+const OLD_COMMA_TITLE_RE = /^Parkio Daily,/;
+const OLD_WEEKDAY_TITLE_RE = new RegExp(`^Parkio Daily for (${WEEKDAY_NAME}),`);
+const OLD_COLON_TITLE_RE = /^Parkio Daily:/;
+const OLD_COMMA_MESSAGE =
+  'old format: the title is a date line ("Parkio Daily, Weekday, Month D, YYYY") with no Nov 20 structure and no "What this means for your day" line. The title must be "Parkio Daily for Month D, YYYY".';
+const OLD_WEEKDAY_MESSAGE =
+  'old format: the title is "Parkio Daily for Weekday, Month D, YYYY". The Nov 20 title has no weekday, for example "Parkio Daily for November 20, 2026".';
+const OLD_COLON_MESSAGE =
+  'old format: a "Parkio Daily:" headline is not the Nov 20 title. Use "Parkio Daily for Month D, YYYY".';
+const OLD_NUMBERED_MESSAGE =
+  'old format: numbered stories have no section headings and no "What this means for your day" line. Use Best rides right now, Breaking news, Big news, and Spotlight.';
+const OLD_LAYOUT_MESSAGE =
+  'old format: this is the Big news / Top stories / ICYMI layout. The Nov 20 issue also requires Best rides right now (exactly 3 picks), Breaking news, and Spotlight, and each of those stories needs a "What this means for your day" line.';
+
+const CANONICAL_SECTIONS = [
+  ["rightNow", "Best rides right now"],
+  ["breaking", "Breaking news"],
+  ["bignews", "Big news"],
+  ["topstories", "Top stories"],
+  ["icymi", "ICYMI"],
+  ["spotlight", "Spotlight"],
+];
+const REQUIRED_SECTIONS = ["rightNow", "breaking", "bignews", "spotlight"];
+const INSIGHT_SECTIONS = new Set(["breaking", "bignews", "topstories", "spotlight"]);
+const INSIGHT_CATEGORIES = new Map([
+  ["crowd-impact", "crowd-impact"],
+  ["crowd impact", "crowd-impact"],
+  ["timing-advantage", "timing-advantage"],
+  ["timing advantage", "timing-advantage"],
+  ["opportunity", "opportunity"],
+  ["avoid-risk", "avoid-risk"],
+  ["avoid / risk", "avoid-risk"],
+  ["avoid/risk", "avoid-risk"],
+]);
+const PARK_CODE_TO_SLUG = {
+  mk: "magic-kingdom",
+  ep: "epcot",
+  hs: "hollywood-studios",
+  ak: "animal-kingdom",
+  dl: "disneyland",
+  dca: "california-adventure",
+  "magic-kingdom": "magic-kingdom",
+  epcot: "epcot",
+  "hollywood-studios": "hollywood-studios",
+  "animal-kingdom": "animal-kingdom",
+  disneyland: "disneyland",
+  "california-adventure": "california-adventure",
+};
+const APP_FEATURE_RE = /\b(?:parkio|the app|download|app store|in-app|in app)\b/i;
+const FACTUAL_TOKEN_SOURCES = [
+  /\$\s?\d[\d,]*(?:\.\d+)?/gi,
+  /\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)\b/gi,
+  new RegExp(`\\b(?:${MONTH_NAME})\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,\\s*\\d{4})?\\b`, "gi"),
+  /\b(?:19|20)\d{2}\b/g,
+  new RegExp(`\\b(?:${MONTH_NAME})\\b`, "gi"),
+  new RegExp(`\\b(?:${WEEKDAY_NAME})\\b`, "gi"),
+  /\b(?:clos(?:e|es|ed|ing|ure)|reopen(?:s|ed|ing)?|shutdown|shut down|opening|opens)\b/gi,
+  /\b\d+\s*(?:-|\s)?(?:minute|min)s?\b/gi,
+  /\bwaits?\s+(?:of\s+|around\s+|about\s+)?\d+\b/gi,
+];
 
 const PARK_PATTERNS = [
   ["magic-kingdom", /\bmagic kingdom\b/i],
@@ -339,48 +402,108 @@ export function sourceLabel(raw) {
 function parseTitle(line) {
   const match = TITLE_RE.exec(line);
   if (!match) return null;
-  const weekday = match[1];
-  const monthName = match[2];
-  const day = Number(match[3]);
-  const year = Number(match[4]);
+  const monthName = match[1];
+  const day = Number(match[2]);
+  const year = Number(match[3]);
   const month = MONTH_INDEX[monthName.toLowerCase()];
   const date = isoDateFromParts(year, month, day);
-  if (!date) return { invalidCalendar: true, weekday, monthName, day, year };
-  return { weekday, monthName, day, year, date };
+  if (!date) return { invalidCalendar: true, monthName, day, year };
+  return { monthName, day, year, date };
 }
 
 function parseSourceLine(line) {
   const match = /^Source:\s+(\S.*?)\s*$/.exec(line);
   if (!match) return null;
   let raw = match[1].trim();
+  let label = "";
   const linked = /^\[([^\]]*)\]\(([^)]+)\)$/.exec(raw);
-  if (linked) raw = linked[2].trim();
+  if (linked) {
+    label = linked[1].trim();
+    raw = linked[2].trim();
+  }
   raw = raw.replace(/^<|>$/g, "");
-  return raw;
+  const urlMatch = /https?:\/\/\S+/.exec(raw);
+  if (!urlMatch) return { url: raw, label };
+  const url = urlMatch[0].replace(/[)>.,]+$/, "");
+  if (!label) label = raw.slice(0, urlMatch.index).trim();
+  return { url, label };
+}
+
+function parkSlugFromToken(token) {
+  if (!token) return undefined;
+  return PARK_CODE_TO_SLUG[token.trim().toLowerCase()] ?? null;
+}
+
+function appFeatureMention(text) {
+  const match = APP_FEATURE_RE.exec(String(text ?? ""));
+  return match ? match[0] : null;
+}
+
+function factualTokens(text) {
+  const found = [];
+  const seen = new Set();
+  for (const pattern of FACTUAL_TOKEN_SOURCES) {
+    const hits = String(text ?? "").match(new RegExp(pattern.source, pattern.flags)) || [];
+    for (const hit of hits) {
+      const key = hit.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push(hit);
+    }
+  }
+  return found;
+}
+
+/**
+ * Dates, prices, clock times, closure words, and wait-time numbers in
+ * advice must appear in the confirmed text. Opinion with none of those
+ * tokens is allowed. This does not judge whether the opinion is good.
+ *
+ * @param {string} advice
+ * @param {string} confirmed
+ */
+export function unsourcedFactualTokens(advice, confirmed) {
+  const hay = String(confirmed ?? "").toLowerCase();
+  return factualTokens(advice).filter((token) => !hay.includes(token.toLowerCase()));
 }
 
 /**
  * @typedef {object} CheckedStory
  * @property {number} n
+ * @property {string} section
  * @property {string} headline
  * @property {string} body
  * @property {string|null} sourceUrl
+ * @property {string} sourceLabel
+ * @property {string} whatThisMeans
+ * @property {string} category
+ * @property {string|undefined} parkSlug
+ *
+ * @typedef {object} CheckedRide
+ * @property {string} name
+ * @property {string} parkSlug
+ * @property {string} note
  *
  * @typedef {object} CheckedDraft
  * @property {string} titleLine
- * @property {string} weekday
  * @property {string} monthName
  * @property {number} day
  * @property {number} year
  * @property {string} date
  * @property {string} lede
  * @property {CheckedStory[]} stories
+ * @property {CheckedRide[]} rides
  */
 
 /**
  * @param {string} raw
  * @returns {{ ok: boolean, problems: string[], draft: CheckedDraft|null }}
  */
+function sectionKeyForHeading(line) {
+  const heading = line.replace(/^##\s+/, "").trim().toLowerCase();
+  return CANONICAL_SECTIONS.find(([, name]) => name.toLowerCase() === heading)?.[0] ?? null;
+}
+
 export function parseDriveDraft(raw) {
   const problems = [];
   const text = normalizeDriveMarkdown(raw);
@@ -393,80 +516,220 @@ export function parseDriveDraft(raw) {
 
   const titleLine = lines[i].trim();
   i += 1;
+  if (OLD_COMMA_TITLE_RE.test(titleLine)) {
+    return { ok: false, problems: [OLD_COMMA_MESSAGE], draft: null };
+  }
+  if (OLD_WEEKDAY_TITLE_RE.test(titleLine)) {
+    return { ok: false, problems: [OLD_WEEKDAY_MESSAGE], draft: null };
+  }
+  if (OLD_COLON_TITLE_RE.test(titleLine)) {
+    return { ok: false, problems: [OLD_COLON_MESSAGE], draft: null };
+  }
   const title = parseTitle(titleLine);
   if (!title) {
     problems.push(
-      `title must be "Parkio Daily, Weekday, Month D, YYYY" with a real calendar date (got: ${JSON.stringify(titleLine)})`,
+      `title must be "Parkio Daily for Month D, YYYY" with a real calendar date (got: ${JSON.stringify(titleLine)})`,
     );
   } else if (title.invalidCalendar) {
     problems.push(`title date ${title.monthName} ${title.day}, ${title.year} is not a real calendar date`);
-  } else if (weekdayForIssueDate(title.date) !== title.weekday || !WEEKDAYS.includes(title.weekday)) {
-    problems.push(
-      `title weekday ${title.weekday} does not match ${title.date} (that date is ${weekdayForIssueDate(title.date)})`,
-    );
   }
 
-  const ledeLines = [];
+  const teaserParts = [];
+  let teaserLines = [];
+  while (i < lines.length && !/^##\s+/.test(lines[i]) && !/^\d+\.\s+\S/.test(lines[i].trim())) {
+    if (lines[i].trim() === "") {
+      if (teaserLines.length) {
+        teaserParts.push(collapseWs(teaserLines.join(" ")));
+        teaserLines = [];
+      }
+    } else {
+      teaserLines.push(lines[i].trim());
+    }
+    i += 1;
+  }
+  if (teaserLines.length) teaserParts.push(collapseWs(teaserLines.join(" ")));
+  if (i < lines.length && /^\d+\.\s+\S/.test(lines[i].trim())) {
+    return { ok: false, problems: [OLD_NUMBERED_MESSAGE], draft: null };
+  }
+  const lede = teaserParts[0] ?? "";
+  if (teaserParts.length === 0) problems.push("checked copy has no teaser");
+  else if (teaserParts.length > 1) problems.push("the teaser must be one paragraph");
+
   const stories = [];
+  const rides = [];
+  const seenSections = [];
+  let section = null;
+  let story = null;
+
+  const finishStory = () => {
+    if (!story) return;
+    const body = collapseWs(story.bodyLines.join(" "));
+    const headline = story.headline;
+    if (!headline) problems.push("a story has an empty headline");
+    if (!body) problems.push(`story ${JSON.stringify(headline)} has an empty body`);
+    if (story.whatToDo) {
+      problems.push(
+        `old format: story ${JSON.stringify(headline)} has a "What to do" line. The Nov 20 label is "What this means for your day".`,
+      );
+    }
+    if (section === "icymi" && story.whatThisMeans) {
+      problems.push(
+        `story ${JSON.stringify(headline)} has a "What this means for your day" line. ICYMI items on the Nov 20 issue do not.`,
+      );
+    }
+    if (INSIGHT_SECTIONS.has(section) && !story.whatThisMeans) {
+      problems.push(
+        `story ${JSON.stringify(headline)} is missing a "What this means for your day" line`,
+      );
+    }
+    let category = "";
+    if (story.categoryRaw) {
+      category = INSIGHT_CATEGORIES.get(story.categoryRaw.toLowerCase()) ?? "";
+      if (!category) {
+        problems.push(
+          `story ${JSON.stringify(headline)} category ${JSON.stringify(story.categoryRaw)} is not Avoid / Risk, Timing Advantage, Opportunity, or Crowd Impact`,
+        );
+      }
+    } else if (INSIGHT_SECTIONS.has(section) && story.whatThisMeans) {
+      problems.push(`story ${JSON.stringify(headline)} is missing a Category line`);
+    }
+    let parkSlug;
+    if (story.parkRaw) {
+      parkSlug = parkSlugFromToken(story.parkRaw);
+      if (!parkSlug) problems.push(`story ${JSON.stringify(headline)} park ${JSON.stringify(story.parkRaw)} is not a park code`);
+    }
+    if (!story.sourceUrl) problems.push(`story ${JSON.stringify(headline)} has no Source: URL`);
+    else if (!canonicalSourceUrl(story.sourceUrl)) {
+      problems.push(`story ${JSON.stringify(headline)} Source: is not an http(s) URL`);
+    }
+    stories.push({
+      n: stories.length + 1,
+      section,
+      headline,
+      body,
+      sourceUrl: story.sourceUrl,
+      sourceLabel: story.sourceLabel,
+      whatThisMeans: story.whatThisMeans,
+      category,
+      parkSlug: parkSlug || undefined,
+    });
+    story = null;
+  };
+
   while (i < lines.length) {
     const line = lines[i].trim();
-    if (line === "") {
-      i += 1;
-      continue;
-    }
-    const head = /^(\d+)\.\s+(\S.*)$/.exec(line);
-    if (!head) {
-      if (stories.length > 0) {
-        problems.push(`unexpected text after stories: ${JSON.stringify(line)}`);
-        i += 1;
-        continue;
-      }
-      ledeLines.push(line);
-      i += 1;
-      continue;
-    }
-
-    const n = Number(head[1]);
-    const headline = collapseWs(head[2]);
     i += 1;
-    const bodyLines = [];
-    let sourceUrl = null;
-    while (i < lines.length) {
-      const next = lines[i].trim();
-      if (next === "") {
-        i += 1;
+    if (line === "") continue;
+    if (/^##\s+/.test(line)) {
+      finishStory();
+      const key = sectionKeyForHeading(line);
+      if (!key) {
+        problems.push(`unknown section ${JSON.stringify(line)}`);
+        section = null;
         continue;
       }
-      if (/^(\d+)\.\s+\S/.test(next)) break;
-      if (/^Source:\s+\S/.test(next)) {
-        sourceUrl = parseSourceLine(next);
-        i += 1;
-        break;
+      if (seenSections.includes(key)) problems.push(`section ${JSON.stringify(line)} is repeated`);
+      const previous = seenSections.length ? CANONICAL_SECTIONS.findIndex(([id]) => id === seenSections[seenSections.length - 1]) : -1;
+      const index = CANONICAL_SECTIONS.findIndex(([id]) => id === key);
+      if (index < previous) {
+        problems.push(
+          `section ${JSON.stringify(CANONICAL_SECTIONS[index][1])} is out of the Nov 20 order (Best rides right now, Breaking news, Big news, Top stories, ICYMI, Spotlight)`,
+        );
       }
-      bodyLines.push(next);
-      i += 1;
+      seenSections.push(key);
+      section = key;
+      continue;
     }
-    const body = collapseWs(bodyLines.join(" "));
-    if (!sourceUrl) problems.push(`story ${n} (${headline}) has no Source: URL`);
-    else if (!canonicalSourceUrl(sourceUrl)) problems.push(`story ${n} (${headline}) Source: is not an http(s) URL`);
-    if (!headline) problems.push(`story ${n} has an empty headline`);
-    if (!body) problems.push(`story ${n} (${headline}) has an empty body`);
-    stories.push({ n, headline, body, sourceUrl });
+    if (!section) {
+      problems.push(`unexpected text before the first section: ${JSON.stringify(line)}`);
+      continue;
+    }
+    if (section === "rightNow") {
+      const parts = line.replace(/^-\s+/, "").split("|").map((part) => part.trim());
+      if (!line.startsWith("- ") || parts.length !== 3 || parts.some((part) => part === "")) {
+        problems.push(`ride pick must be "- Name | park code | one-line reason" (got: ${JSON.stringify(line)})`);
+        continue;
+      }
+      const parkSlug = parkSlugFromToken(parts[1]);
+      if (!parkSlug) problems.push(`ride pick ${JSON.stringify(parts[0])} park ${JSON.stringify(parts[1])} is not a park code`);
+      rides.push({ name: parts[0], parkSlug: parkSlug || "", note: parts[2] });
+      continue;
+    }
+    if (/^###\s+/.test(line)) {
+      finishStory();
+      story = {
+        headline: collapseWs(line.replace(/^###\s+/, "")),
+        bodyLines: [],
+        whatThisMeans: "",
+        whatToDo: false,
+        categoryRaw: "",
+        parkRaw: "",
+        sourceUrl: null,
+        sourceLabel: "",
+      };
+      continue;
+    }
+    if (!story) {
+      problems.push(`unexpected text in ${section}: ${JSON.stringify(line)}`);
+      continue;
+    }
+    if (/^What to do:/i.test(line)) {
+      story.whatToDo = true;
+      continue;
+    }
+    const means = /^What this means for your day:\s*(\S.*)$/i.exec(line);
+    if (means) {
+      story.whatThisMeans = collapseWs(means[1]);
+      continue;
+    }
+    const category = /^Category:\s*(\S.*)$/i.exec(line);
+    if (category) {
+      story.categoryRaw = collapseWs(category[1]);
+      continue;
+    }
+    const park = /^Park:\s*(\S.*)$/i.exec(line);
+    if (park) {
+      story.parkRaw = collapseWs(park[1]);
+      continue;
+    }
+    if (/^Source:\s+\S/.test(line)) {
+      const parsed = parseSourceLine(line);
+      story.sourceUrl = parsed?.url ?? null;
+      story.sourceLabel = parsed?.label ?? "";
+      continue;
+    }
+    story.bodyLines.push(line);
   }
+  finishStory();
 
-  const lede = collapseWs(ledeLines.join(" "));
-  if (!lede) problems.push("checked copy has no lede paragraph");
-
-  const numbers = stories.map((s) => s.n);
-  const expectedNumbers = stories.map((_, idx) => idx + 1);
-  if (stories.length > 0 && numbers.some((n, idx) => n !== expectedNumbers[idx])) {
-    problems.push(`story numbers must be 1..${stories.length} with no gaps (got ${numbers.join(", ")})`);
+  const present = new Set(seenSections);
+  const onlyOldTrio = present.size > 0 && [...present].every((key) => key === "bignews" || key === "topstories" || key === "icymi");
+  if (onlyOldTrio) problems.push(OLD_LAYOUT_MESSAGE);
+  else {
+    for (const key of REQUIRED_SECTIONS) {
+      if (!present.has(key)) {
+        const heading = CANONICAL_SECTIONS.find(([id]) => id === key)[1];
+        problems.push(`missing section "${heading}"`);
+      }
+    }
   }
-  const headlines = stories.map((s) => s.headline);
+  if (present.has("rightNow") && rides.length !== 3) {
+    problems.push(`Best rides right now must have exactly 3 picks (got ${rides.length})`);
+  }
+  const headlines = stories.map((item) => item.headline);
   if (new Set(headlines).size !== headlines.length) problems.push("two stories share a headline");
 
   const draft = title && !title.invalidCalendar
-    ? { titleLine, weekday: title.weekday, monthName: title.monthName, day: title.day, year: title.year, date: title.date, lede, stories }
+    ? {
+      titleLine,
+      monthName: title.monthName,
+      day: title.day,
+      year: title.year,
+      date: title.date,
+      lede,
+      stories,
+      rides,
+    }
     : null;
   return { ok: problems.length === 0, problems, draft };
 }
@@ -617,7 +880,9 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
       );
     }
   }
-  const lead = markdownStories[0];
+  const lead = markdownStories.find((story) =>
+    story.section === "breaking" || story.section === "bignews" || story.section === "topstories",
+  );
   if (lead && !LEAD_MAY_BE_SECONDARY) {
     const leadLog = passes.find((entry) => entry.headline === lead.headline);
     if (leadLog && leadLog.sourceTier === "secondary") {
@@ -635,7 +900,11 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
     }
   }
 
-  const survivingText = [draft?.lede ?? "", ...markdownStories.map((story) => `${story.headline} ${story.body}`)];
+  const survivingText = [
+    draft?.lede ?? "",
+    ...markdownStories.map((story) => `${story.headline} ${story.body} ${story.whatThisMeans}`),
+    ...(draft?.rides ?? []).map((ride) => `${ride.name} ${ride.note}`),
+  ];
   for (const sentence of ledeSentences) {
     if (sentenceStillPresent(sentence, ...survivingText)) {
       problems.push("a sentence the lede fact-check cut is still in the checked copy");
@@ -646,6 +915,46 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
       if (sentenceStillPresent(sentence, ...survivingText)) {
         problems.push(`a sentence cut from ${JSON.stringify(entry.headline)} is still in the checked copy`);
       }
+    }
+  }
+
+  for (const story of markdownStories) {
+    const where = `story ${JSON.stringify(story.headline)}`;
+    for (const [field, text] of [
+      ["headline", story.headline],
+      ["body", story.body],
+      ["What this means for your day", story.whatThisMeans],
+    ]) {
+      const app = appFeatureMention(text);
+      if (app) {
+        problems.push(
+          `${where} ${field} mentions an app feature (${JSON.stringify(app)}). The Parkio for iPhone footer is template text and is not written in the checked copy.`,
+        );
+      }
+    }
+    if (story.whatThisMeans) {
+      const confirmed = `${story.headline} ${story.body} ${story.sourceLabel}`;
+      for (const token of unsourcedFactualTokens(story.whatThisMeans, confirmed)) {
+        problems.push(
+          `${where} What this means mentions ${JSON.stringify(token)}, which is not in that story's confirmed headline, body, or source`,
+        );
+      }
+    }
+  }
+  const confirmedIssue = markdownStories
+    .map((story) => `${story.headline} ${story.body} ${story.sourceLabel}`)
+    .join(" ");
+  for (const ride of draft?.rides ?? []) {
+    const app = appFeatureMention(`${ride.name} ${ride.note}`);
+    if (app) {
+      problems.push(
+        `ride pick ${JSON.stringify(ride.name)} mentions an app feature (${JSON.stringify(app)}). The Parkio for iPhone footer is template text and is not written in the checked copy.`,
+      );
+    }
+    for (const token of unsourcedFactualTokens(ride.note, confirmedIssue)) {
+      problems.push(
+        `ride pick ${JSON.stringify(ride.name)} mentions ${JSON.stringify(token)}, which is not in the checked copy's confirmed facts`,
+      );
     }
   }
 
@@ -688,47 +997,57 @@ function teaserFromLede(lede) {
 }
 
 /**
- * DailyPost JSON. Slug and date are the only fields the feed uses for
- * guid, link, and pubDate. No rightNow block: the draft has no live
- * ride list, and the accuracy note says not to invent one.
+ * DailyPost JSON in the Nov 20 shape. Slug and date are the only fields
+ * the feed uses for guid, link, and pubDate.
  *
  * @param {CheckedDraft} draft
- * @param {{ headline: string, sourceUrl: string }[]} passes
+ * @param {{ headline: string, sourceUrl: string, sourceTier?: string }[]} passes
  * @param {{ passed: number, cut: number }} counts
  */
 export function buildDailyPost(draft, passes, counts) {
-  const items = draft.stories.map((story) => {
+  const sections = {
+    breaking: [],
+    bignews: [],
+    topstories: [],
+    icymi: [],
+    spotlight: [],
+  };
+  for (const story of draft.stories) {
     const logged = passes.find((entry) => entry.headline === story.headline);
     const item = {
       title: story.headline,
       body: story.body,
       source: {
-        label: sourceLabel(story.sourceUrl),
+        label: story.sourceLabel || sourceLabel(story.sourceUrl),
         url: story.sourceUrl,
         tier: logged?.sourceTier,
       },
     };
-    const parkSlug = inferParkSlug(`${story.headline} ${story.body}`);
+    const parkSlug = story.parkSlug || inferParkSlug(`${story.headline} ${story.body}`);
     if (parkSlug) item.parkSlug = parkSlug;
-    return item;
-  });
-  const [lead, ...rest] = items;
+    if (story.whatThisMeans) {
+      item.parkioInsight = { category: story.category, text: story.whatThisMeans };
+    }
+    sections[story.section].push(item);
+  }
   return {
     title: draft.titleLine,
     slug: `parkio-daily-${draft.date}`,
     date: draft.date,
     teaser: teaserFromLede(draft.lede),
-    sections: {
-      breaking: [],
-      bignews: lead ? [lead] : [],
-      topstories: rest,
-      icymi: [],
-      spotlight: [],
+    rightNow: {
+      headline: "Best rides right now",
+      rides: draft.rides.map((ride) => ({
+        name: ride.name,
+        parkSlug: ride.parkSlug,
+        note: ride.note,
+      })),
     },
+    sections,
     type: "daily-briefing",
     meta: {
       aiGenerated: true,
-      sources: [...new Set(items.map((item) => item.source.label))],
+      sources: [...new Set(draft.stories.map((story) => story.sourceLabel || sourceLabel(story.sourceUrl)))],
       pipeline: "checked-draft",
       factcheck: {
         checker: "grok",

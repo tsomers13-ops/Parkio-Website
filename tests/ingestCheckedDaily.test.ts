@@ -57,11 +57,22 @@ const PASSING = [
   },
 ];
 
-function markdownFor(stories: typeof PASSING, title = "Parkio Daily, Saturday, November 28, 2026") {
-  const blocks = stories.map(
-    (story, index) => `${index + 1}. ${story.headline}\n${story.body}\nSource: ${story.sourceUrl}`,
-  );
-  return `${title}\n\nJollywood Nights and the EPCOT festival lead a holiday Saturday.\n\n${blocks.join("\n\n")}\n`;
+const OPINION = "Worth a look if this is on your list.";
+
+function storyBlock(story: (typeof PASSING)[number] & { what?: string; category?: string; park?: string }) {
+  const means = story.what ?? OPINION;
+  const category = story.category ?? "Opportunity";
+  const park = story.park ? `\nPark: ${story.park}` : "";
+  return `### ${story.headline}\n${story.body}\nWhat this means for your day: ${means}\nCategory: ${category}${park}\nSource: ${story.sourceUrl}`;
+}
+
+function markdownFor(stories: typeof PASSING, title = "Parkio Daily for November 28, 2026") {
+  const blocks = stories.map((story) => storyBlock(story));
+  const breaking = blocks[0] ? `## Breaking news\n\n${blocks[0]}\n` : "";
+  const spotlight = blocks.length >= 3 ? `## Spotlight\n\n${blocks[blocks.length - 1]}\n` : "";
+  const middle = blocks.slice(1, blocks.length >= 3 ? -1 : undefined);
+  const big = middle.length ? `## Big news\n\n${middle.join("\n\n")}\n` : "";
+  return `${title}\n\nJollywood Nights and the EPCOT festival lead a holiday Saturday.\n\n## Best rides right now\n\n- Space Mountain | MK | A strong choice while the park is still filling in.\n- Remy's Ratatouille Adventure | EP | Worth a look if you are already in this part of the park.\n- Slinky Dog Dash | HS | A good fit once you are over this way.\n\n${breaking}\n${big}\n${spotlight}`;
 }
 
 function logFor(stories: typeof PASSING, extra: Record<string, unknown>[] = []) {
@@ -106,30 +117,111 @@ describe("Drive draft parsing", () => {
     expect(clean.draft?.stories).toHaveLength(4);
 
     const escaped = markdownFor(PASSING)
-      .replace(/^(\d+)\. /gm, "$1\\. ")
+      .replaceAll("###", "\\#\\#\\#")
+      .replaceAll("##", "\\#\\#")
       .replaceAll("https://", "https\\://");
     const parsed = parseDriveDraft(escaped);
     expect(parsed.ok).toBe(true);
     expect(parsed.draft?.stories[0]?.sourceUrl).toBe(HOURS);
   });
 
-  it("rejects a weekday that does not match the calendar date", () => {
+  it("rejects the old comma date title", () => {
     const result = validateCheckedIssue({
       markdown: markdownFor(PASSING, "Parkio Daily, Friday, November 28, 2026"),
       log: logFor(PASSING),
       expectedDate: DATE,
     });
     expect(result.ok).toBe(false);
-    expect(result.problems.join(" ")).toMatch(/Friday/);
-    expect(result.problems.join(" ")).toMatch(/Saturday/);
+    expect(result.problems.join(" ")).toMatch(/old format: the title is a date line/);
   });
 
   it("rejects a title that is not a real calendar date", () => {
     const result = parseDriveDraft(
-      markdownFor(PASSING, "Parkio Daily, Saturday, February 31, 2026"),
+      markdownFor(PASSING, "Parkio Daily for February 31, 2026"),
     );
     expect(result.ok).toBe(false);
     expect(result.problems.join(" ")).toMatch(/not a real calendar date/);
+  });
+
+  it("rejects a weekday inside the title and the Big news / Top stories / ICYMI layout", () => {
+    const weekday = validateCheckedIssue({
+      markdown: markdownFor(PASSING, "Parkio Daily for Saturday, November 28, 2026"),
+      log: logFor(PASSING),
+      expectedDate: DATE,
+    });
+    expect(weekday.ok).toBe(false);
+    expect(weekday.problems.join(" ")).toMatch(/old format: the title is "Parkio Daily for Weekday/);
+
+    const trio = `Parkio Daily for November 28, 2026
+
+Jollywood Nights and the EPCOT festival lead a holiday Saturday.
+
+## Big news
+
+### EPCOT Festival of the Holidays
+The festival is open at EPCOT through December 30.
+What this means for your day: ${OPINION}
+Category: Opportunity
+Source: ${FESTIVAL}
+
+## Top stories
+
+### Bucky Barnes and Yelena Belova
+Bucky Barnes and Yelena Belova meet guests at Avengers Campus.
+What this means for your day: ${OPINION}
+Category: Opportunity
+Source: ${HEROES}
+
+## ICYMI
+
+### Jollywood Nights tickets
+Jollywood Nights returns to Disney's Hollywood Studios.
+Source: ${JOLLYWOOD}
+`;
+    const layout = validateCheckedIssue({
+      markdown: trio,
+      log: logFor(PASSING.slice(1)),
+      expectedDate: DATE,
+    });
+    expect(layout.ok).toBe(false);
+    expect(layout.problems.join(" ")).toMatch(/old format: this is the Big news \/ Top stories \/ ICYMI layout/);
+  });
+});
+
+describe("advice labels stay opinion unless the fact is in the story", () => {
+  function withTip(headline: string, what: string) {
+    const stories = PASSING.map((story) => (story.headline === headline ? { ...story, what } : story));
+    return validateCheckedIssue({
+      markdown: markdownFor(stories),
+      log: logFor(stories),
+      expectedDate: DATE,
+    });
+  }
+
+  it("rejects an unsourced date in a tip and accepts the same date when the story states it", () => {
+    const unsourced = withTip("EPCOT Festival of the Holidays", "The festival closes December 31.");
+    expect(unsourced.ok).toBe(false);
+    expect(unsourced.problems.join(" ")).toMatch(/December 31/);
+    expect(unsourced.problems.join(" ")).toMatch(/not in that story's confirmed headline, body, or source/);
+
+    const sourced = withTip(
+      "EPCOT Festival of the Holidays",
+      "The festival is open at EPCOT through December 30.",
+    );
+    expect(sourced.ok).toBe(true);
+    expect(sourced.post?.sections?.bignews?.[0]?.parkioInsight?.text).toBe(
+      "The festival is open at EPCOT through December 30.",
+    );
+  });
+
+  it("accepts a pure-opinion tip and rejects an app-feature mention", () => {
+    const opinion = withTip("EPCOT Festival of the Holidays", OPINION);
+    expect(opinion.ok).toBe(true);
+
+    const app = withTip("EPCOT Festival of the Holidays", "Download the Parkio app for a reminder.");
+    expect(app.ok).toBe(false);
+    expect(app.problems.join(" ")).toMatch(/app feature/);
+    expect(app.problems.join(" ")).toMatch(/Parkio/);
   });
 });
 
@@ -148,16 +240,27 @@ describe("fact-check log gate", () => {
     expect(result.ok).toBe(true);
     expect(result.post?.slug).toBe("parkio-daily-2026-11-28");
     expect(result.post?.date).toBe(DATE);
-    expect(result.post?.title).toBe("Parkio Daily, Saturday, November 28, 2026");
-    expect(JSON.stringify(result.post)).not.toContain("parkioInsight");
-    expect(result.post && "rightNow" in result.post).toBe(false);
-    expect(result.post?.sections?.bignews?.map((item: { title: string }) => item.title)).toEqual([
+    expect(result.post?.title).toBe("Parkio Daily for November 28, 2026");
+    expect(result.post?.sections?.breaking?.[0]?.parkioInsight?.category).toBe("opportunity");
+    expect(result.post?.rightNow?.rides).toHaveLength(3);
+    expect(result.post?.rightNow?.rides?.map((ride: { parkSlug?: string }) => ride.parkSlug)).toEqual([
+      "magic-kingdom",
+      "epcot",
+      "hollywood-studios",
+    ]);
+    expect(result.post?.sections?.breaking?.map((item: { title: string }) => item.title)).toEqual([
       "Today's Walt Disney World hours",
     ]);
-    expect(result.post?.sections?.topstories).toHaveLength(3);
+    expect(result.post?.sections?.bignews?.map((item: { title: string }) => item.title)).toEqual([
+      "EPCOT Festival of the Holidays",
+      "Bucky Barnes and Yelena Belova",
+    ]);
+    expect(result.post?.sections?.spotlight?.map((item: { title: string }) => item.title)).toEqual([
+      "Jollywood Nights tickets",
+    ]);
     expect(JSON.stringify(result.post)).not.toContain("Unconfirmed parade rumor");
-    expect(result.post?.sections?.bignews?.[0]?.parkSlug).toBeUndefined();
-    expect(result.post?.sections?.topstories?.[0]?.parkSlug).toBe("epcot");
+    expect(result.post?.sections?.breaking?.[0]?.parkSlug).toBeUndefined();
+    expect(result.post?.sections?.bignews?.[0]?.parkSlug).toBe("epcot");
     const identity = feedIdentity(result.post!);
     expect(identity.guid).toBe("https://parkio.info/guide/parkio-daily-2026-11-28");
     expect(identity.link).toBe(identity.guid);
@@ -388,7 +491,7 @@ describe("checker commit", () => {
     expect(written.date).toBe(DATE);
     expect(written.updatedAt).toBe(CHECKED_AT);
     expect(written.meta.generatedAt).toBe(CHECKED_AT);
-    expect(written.rightNow).toBeUndefined();
+    expect(written.rightNow?.rides).toHaveLength(3);
 
     let failed = false;
     try {

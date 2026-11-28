@@ -9,7 +9,7 @@
  * so this is a fully static endpoint — no per-request compute.
  */
 
-import { listDailyPosts, type DailyPost } from "@/lib/guideDaily";
+import { listDailyPosts, RIDE_PICK_ADVICE_LABEL, TIP_ADVICE_LABEL, type DailyPost } from "@/lib/guideDaily";
 
 const SITE_URL = "https://parkio.info";
 
@@ -155,7 +155,7 @@ function renderItem(post: DailyPost): string {
         .slice(0, 3)
         .map(
           (r) =>
-            `<li>${escapeXml(r.name || "")}${
+            `<li><strong>${RIDE_PICK_ADVICE_LABEL}:</strong> ${escapeXml(r.name || "")}${
               r.note ? ` — ${escapeXml(r.note)}` : ""
             }</li>`,
         )
@@ -169,7 +169,7 @@ function renderItem(post: DailyPost): string {
     .map((s) => {
       const tip = s.parkioInsight?.text?.trim();
       const tipHtml = tip
-        ? `<p style="margin:2px 0 0;font-size:14px"><strong>What to do:</strong> ${escapeXml(
+        ? `<p style="margin:2px 0 0;font-size:14px"><strong>${TIP_ADVICE_LABEL}:</strong> ${escapeXml(
             tip,
           )}</p>`
         : "";

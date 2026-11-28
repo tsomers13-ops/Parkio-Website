@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DailyPost } from "@/lib/guideDaily";
+import { validateCheckedIssue } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
 
 const DAILY_DIR = path.join(process.cwd(), "content", "guide", "daily");
 
@@ -194,13 +195,68 @@ describe("email parity with the current Daily", () => {
     };
     const xml = await GET().text();
     expect(xml).toContain("Parkio Daily: A real headline");
-    expect(xml).toContain("<strong>What to do:</strong> Go early.");
+    expect(xml).toContain("<strong>Parkio tip:</strong> Go early.");
+    expect(xml).not.toContain("What to do:");
     expect(xml).toContain("epcot-wait-times-today");
     expect(xml).toContain("See live waits");
     expect(xml.match(/See live waits/g)).toHaveLength(1);
     expect(xml).not.toContain("parkio.info/wait-times-today");
     expect(xml).toContain("fresh every morning at 6:50 AM ET");
     expect(xml).not.toContain("fresh every morning at 6 AM ET");
+  });
+});
+
+describe("checked issue RSS matches the Nov 20 item", () => {
+  const markers = [
+    "Best rides right now",
+    "<strong>Our pick:</strong>",
+    "<strong>Parkio tip:</strong>",
+    "Read the full briefing on Parkio Daily",
+    "Crowd patterns can change",
+    "fresh every morning at 6:50 AM ET",
+  ];
+
+  it("renders the fixture with the same blocks as the Nov 20 issue", async () => {
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const markdown = readFileSync("fixtures/parkio-daily-checked/sample.md", "utf8");
+    const log = JSON.parse(readFileSync("fixtures/parkio-daily-checked/sample.factcheck.json", "utf8"));
+    const checked = validateCheckedIssue({
+      markdown,
+      log,
+      expectedDate: "2026-11-28",
+    });
+    expect(checked.ok, checked.problems?.join("\n")).toBe(true);
+    expect(checked.post?.title).toMatch(/^Parkio Daily for [A-Z][a-z]+ \d{1,2}, \d{4}$/);
+
+    const fixtureXml = await feedAt(new Date("2026-11-28T15:00:00Z"), [checked.post as DailyPost]);
+    const reference = JSON.parse(
+      readFileSync(path.join(DAILY_DIR, "parkio-daily-2026-11-20.json"), "utf8"),
+    ) as DailyPost;
+    const referenceXml = await feedAt(new Date("2026-11-20T15:00:00Z"), [reference]);
+
+    expect(hasParserError(parseXml(fixtureXml))).toBe(false);
+    expect(hasParserError(parseXml(referenceXml))).toBe(false);
+    const fixtureTitle = parseXml(fixtureXml).getElementsByTagName("item")[0]
+      ?.getElementsByTagName("title")[0]?.textContent;
+    const referenceTitle = parseXml(referenceXml).getElementsByTagName("item")[0]
+      ?.getElementsByTagName("title")[0]?.textContent;
+    expect(fixtureTitle).toBe("Parkio Daily for November 28, 2026");
+    expect(referenceTitle).toBe("Parkio Daily for November 20, 2026");
+    expect(fixtureXml.match(/<strong>Our pick:<\/strong>/g)).toHaveLength(3);
+    expect(referenceXml.match(/<strong>Our pick:<\/strong>/g)).toHaveLength(3);
+    expect(fixtureXml).not.toContain("What to do:");
+    expect(fixtureXml).not.toContain("parkio.info/wait-times-today");
+
+    const indexes = (xml: string) => {
+      const item = xml.slice(xml.indexOf("<item>"));
+      return markers.map((marker) => item.indexOf(marker));
+    };
+    const fixtureAt = indexes(fixtureXml);
+    const referenceAt = indexes(referenceXml);
+    expect(fixtureAt.every((n) => n >= 0)).toBe(true);
+    expect(referenceAt.every((n) => n >= 0)).toBe(true);
+    expect([...fixtureAt].sort((a, b) => a - b)).toEqual(fixtureAt);
+    expect([...referenceAt].sort((a, b) => a - b)).toEqual(referenceAt);
   });
 });
 

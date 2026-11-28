@@ -13,7 +13,7 @@ The first new send waits for Tom's yes, after the old generators are off. Until 
 
 ## Threshold: 4 passing stories
 
-Drafts are written as 10 numbered stories. The old writer target is 6–10, and the old hold (in shadow today) stops an issue when 3 or more items are cut (`docs/PARKIO-DAILY-ACCURACY.md`, `scripts/parkio-daily/verify.mjs` lines 23–24). Three remaining stories is already the size that rule treats as too damaged to send.
+The Drive doc may still arrive as about 10 numbered stories. The checked copy the bot commits is the Nov 20 shape in the runbook, not that numbered list. The old writer target is 6–10, and the old hold (in shadow today) stops an issue when 3 or more items are cut (`docs/PARKIO-DAILY-ACCURACY.md`, `scripts/parkio-daily/verify.mjs` lines 23–24). Three remaining stories is already the size that rule treats as too damaged to send.
 
 Four is the floor for the new path:
 
@@ -21,7 +21,7 @@ Four is the floor for the new path:
 - Three or fewer is a stub. Buttondown would still email it, because any new feed item sends.
 - Zero is the missing-doc case. The 6:50 job finds no `daily-checked/YYYY-MM-DD` branch and exits before a commit. That is the same outcome as being under the floor: no file, no deploy, no email.
 
-**Fan-site rules, kept.** Tom kept them as they are. A fan-site URL may pass only when the story text labels it as reporting (`reports`, `reported`, or `according to`). An unlabeled fan-site claim fails the issue. Those passes do **not** count toward the 4. The first story, the lead, may not be secondary-only. The lede's source has to be official or primary. Both switches stay `SECONDARY_COUNTS_TOWARD_MINIMUM = false` and `LEAD_MAY_BE_SECONDARY = false` in `ingestCheckedDaily.mjs`.
+**Fan-site rules, kept.** Tom kept them as they are. A fan-site URL may pass only when the story text labels it as reporting (`reports`, `reported`, or `according to`). An unlabeled fan-site claim fails the issue. Those passes do **not** count toward the 4. The lead is the first Breaking news story (else the first Big news story, else the first Top story). It may not be secondary-only. The lede's source has to be official or primary. Both switches stay `SECONDARY_COUNTS_TOWARD_MINIMUM = false` and `LEAD_MAY_BE_SECONDARY = false` in `ingestCheckedDaily.mjs`.
 
 The lede has to pass as well, on a source URL that also belongs to one of the passing stories. The lede is the RSS description.
 
@@ -157,29 +157,11 @@ Parkio Research (`0 7 * * 1-5`) stays as it is.
 
 ## 3. Checked-copy format and validation
 
-The checked copy is the Drive draft **after** cuts, not a new frontmatter schema. Drive's Markdown export is accepted: backslash-escaped periods and colons (`1\.`, `https\://`) and trailing double-spaces. A cleaned copy is accepted too.
+The checked copy is the Nov 20 shape, after cuts. The full rules and the example are in `docs/PARKIO-DAILY-CHECKER-RUNBOOK.md`. Drive's Markdown export is accepted: backslash-escaped hashes and colons (`\#\#`, `https\://`) and trailing double-spaces. A cleaned copy is accepted too.
 
-```
-Parkio Daily, Saturday, November 28, 2026
+The title is `Parkio Daily for Month D, YYYY`, with no weekday. Then one teaser paragraph. Then `## Best rides right now` (exactly three picks), `## Breaking news`, `## Big news`, optional `## Top stories`, optional `## ICYMI`, and `## Spotlight`. Breaking news, Big news, Top stories, and Spotlight stories have a `###` headline, a body, `What this means for your day`, a category, and a `Source:` line. ICYMI has no tip. A comma date title, a weekday in the title, a `Parkio Daily:` headline, numbered stories, and a Big news / Top stories / ICYMI copy with no rides, Breaking news, or Spotlight all fail.
 
-Jollywood Nights and the EPCOT festival lead a holiday Saturday.
-
-1. Today's Walt Disney World hours
-Magic Kingdom is open 9 AM to 11 PM, EPCOT 9 AM to 9 PM, Disney's Hollywood Studios 9 AM to 7 PM, and Disney's Animal Kingdom 8 AM to 6 PM.
-Source: https://www.themeparks.wiki
-
-2. EPCOT Festival of the Holidays
-The festival is open at EPCOT through December 30.
-Source: https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/
-```
-
-Rules for the markdown:
-
-- First non-empty line is `Parkio Daily, Weekday, Month D, YYYY`. The weekday must be the real weekday of that calendar date. February 31 fails. The date must equal the branch date.
-- One unnumbered lede. It must not contain a line that starts a numbered story.
-- Stories numbered `1..N` with no gaps. After a cut, renumber. A hole is a refusal.
-- Each story is a headline line, one or more body lines, and a final `Source:` URL. Empty body or missing Source fails.
-- Cut stories are absent. They live only in the log.
+Tips and ride reasons may be opinion. The page and the RSS item label ride picks `Our pick` and tips `Parkio tip`. A date, price, clock time, closure or opening word, or wait-time number inside a tip or ride reason must appear in the confirmed story text. App-feature words (`Parkio`, `the app`, `download`) fail in the checked copy. The `Parkio for iPhone` footer is the page template. Cut stories are absent from the markdown and live only in the log.
 
 The log is `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` on the same commit:
 
@@ -243,13 +225,13 @@ Official or primary hosts (the host itself or a subdomain): `disneyparksblog.com
 
 `www` and a trailing slash do not make two URLs different. Userinfo in the URL is rejected.
 
-The JSON handed to the site is the existing DailyPost shape: the Drive title line as `title`, `slug` `parkio-daily-YYYY-MM-DD`, `date`, the lede as `teaser` (truncated at 220 characters, same cap as `build.mjs`), first surviving story in `bignews`, the rest in `topstories`, `source` copied from the passing URL. No `rightNow` block. No invented "what this means" line. `meta.pipeline` is `checked-draft`. `meta.generatedAt` is `checkedAt`, not the deploy clock, so a re-run does not churn the file. `social.mjs` then builds the social draft from that JSON. Guid, link, and pubDate stay on the slug and the date, as in the feed route. This script does not edit `app/feed.xml/route.ts`.
+The JSON handed to the site is the existing DailyPost shape: the title as `title`, `slug` `parkio-daily-YYYY-MM-DD`, `date`, the teaser (truncated at 220 characters, same cap as `build.mjs`), `rightNow` with the three picks, and the stories in their sections with `source` and `parkioInsight`. `meta.pipeline` is `checked-draft`. `meta.generatedAt` is `checkedAt`, not the deploy clock, so a re-run does not churn the file. `social.mjs` then builds the social draft from that JSON. Guid, link, and pubDate stay on the slug and the date, as in the feed route.
 
 ## Email parity
 
-The feed still renders a `What to do` line when `parkioInsight.text` is present, and the RSS `<title>` is `post.title`. A story with `parkSlug` gets that park's live-waits link. A story with no park does not get the generic waits link. The item footer and the channel description say **6:50 AM ET**. `pubDate` stays `date` at 10:00 UTC so the guid does not move.
+The RSS `<title>` is `post.title`, which is `Parkio Daily for Month D, YYYY`. Ride picks are labeled `Our pick`. Tips are labeled `Parkio tip`. A story with `parkSlug` gets that park's live-waits link. A story with no park does not get the generic waits link. The item footer and the channel description say **6:50 AM ET**. `pubDate` stays `date` at 10:00 UTC so the guid does not move.
 
-Tom decided to ship with the Drive date title and no What to do lines. The checked Google Doc has no separate headline and no "what to do" line. This pipeline does not invent either.
+Tom's 3:46 PM ET decision is to match the Nov 20 issue. The 3:53 PM ET decision allows opinion-style tips and ride picks when they are labeled, and fact-checks only the factual claims inside them.
 
 ## This pull request
 
@@ -275,7 +257,7 @@ These are design answers. They are not a go-ahead to cut over.
 4. The n8n Parkio Daily workflow is off. No cutover step.
 5. No supervised first send. The evening before arms the 6:50 schedule. The evening validate workflow is dispatch-only and does not deploy.
 6. Close PR #52 unmerged at cutover. This pull request does not close it.
-7. Ship with the Drive date title as the RSS title. No separate headline, and no What to do lines.
+7. Match the Nov 20 issue: title `Parkio Daily for Month D, YYYY`, three Best rides right now picks, Breaking news, Big news, and Spotlight, with `What this means for your day` on those stories. Tips and ride picks may be opinion and are labeled `Our pick` and `Parkio tip`. Factual claims inside them must be in the confirmed copy.
 8. The Drive doc is due by 6:10 AM ET. The checker starts at about 6:10.
 9. Checker GitHub access is a GitHub App limited to this repository.
 
