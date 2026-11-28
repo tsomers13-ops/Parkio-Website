@@ -17,7 +17,7 @@ import {
  */
 const SECRET_PLACEHOLDER = "not-a-credential";
 
-const DAILY_BODY = '{"ref":"main","inputs":{"publish":true}}';
+const DAILY_BODY = '{"ref":"main","inputs":{"publish":"true"}}';
 const HEALTH_BODY = '{"ref":"main"}';
 
 class FakeStorage implements DurableObjectStorageLike {
@@ -241,8 +241,8 @@ describe("time guard and dispatch routing", () => {
         "https://api.github.com/repos/tsomers13-ops/Parkio-Website/actions/workflows/parkio-daily-checked.yml/dispatches"
       );
       expect(fired[0].body).toBe(DAILY_BODY);
-      expect(JSON.parse(fired[0].body).inputs.publish).toBe(true);
-      expect(typeof JSON.parse(fired[0].body).inputs.publish).toBe("boolean");
+      expect(JSON.parse(fired[0].body).inputs.publish).toBe("true");
+      expect(typeof JSON.parse(fired[0].body).inputs.publish).toBe("string");
       expect(fired[0].body).not.toContain(SECRET_PLACEHOLDER);
       expect(fired[0].authorization).toBe(`Bearer ${SECRET_PLACEHOLDER}`);
       expect(loggedText()).not.toContain("No dispatch");

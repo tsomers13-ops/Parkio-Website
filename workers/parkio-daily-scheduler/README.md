@@ -3,9 +3,8 @@
 A dedicated, minimal, cron-only Cloudflare Worker whose only job is to fire
 `parkio-daily-checked.yml` via `workflow_dispatch` at 6:50 AM
 America/New_York. The Daily POST body is exactly
-`{"ref":"main","inputs":{"publish":true}}` (`publish` is a JSON boolean;
-the workflow declares that input as `type: boolean`, and GitHub accepts
-either `true` or `"true"`). It also dispatches
+`{"ref":"main","inputs":{"publish":"true"}}` (`publish` is the string
+`"true"`, the documented safe form for a `type: boolean` input). It also dispatches
 `parkio-daily-health-check.yml` at 7:15 AM, body `{"ref":"main"}` with no
 inputs, to confirm the article actually went out, using GitHub's own
 native failure-notification email rather than sending email itself.
@@ -36,7 +35,7 @@ Cloudflare Cron Trigger (4 entries — see "Scheduling" below)
          returns) -> DispatchGuard (Durable Object, "dispatch" purpose)
          -> GitHub workflow_dispatch REST API ->
          parkio-daily-checked.yml
-         body {"ref":"main","inputs":{"publish":true}}
+         body {"ref":"main","inputs":{"publish":"true"}}
        - 7:15 AM ET ticks -> same time guard -> DispatchGuard ("alert"
          purpose, independent of "dispatch") -> GitHub workflow_dispatch
          REST API -> parkio-daily-health-check.yml
@@ -161,17 +160,17 @@ outside the 2:00 AM transition, so each happens once that day.
 ### Dispatch body
 
 `publish` on `parkio-daily-checked.yml` is `type: boolean` (default
-`false`). GitHub's workflow_dispatch API accepts a JSON boolean `true` or
-the string `"true"` for that input. This worker sends the JSON boolean.
+`false`). This worker sends the string `"true"`, which is the documented
+safe form (the Actions UI and `gh workflow run -f publish=true` send a
+string; a JSON boolean has been rejected by the dispatch API with 422).
 The Daily body is exactly:
 
 ```json
-{"ref":"main","inputs":{"publish":true}}
+{"ref":"main","inputs":{"publish":"true"}}
 ```
 
-The `inputs` context keeps that boolean as a boolean. `github.event.inputs.publish`
-is the string `"true"`. The health-check body stays `{"ref":"main"}` with
-no `inputs` key, so `test_date_override` stays blank.
+The health-check body stays `{"ref":"main"}` with no `inputs` key, so
+`test_date_override` stays blank.
 
 ## Duplicate-dispatch prevention and concurrent invocations
 
@@ -363,14 +362,19 @@ workflow file, and no modification of any content or commit, ever.
 
 ## Cutover
 
-The 6:45 crons (`45 10 * * *`, `45 11 * * *`) are removed in the same
-deploy that adds `50 10 * * *` and `50 11 * * *`. Do not leave 6:45 armed
-while 6:50 is added. Do not deploy or roll back between 6:00 and 7:30 AM
-ET. This deploy publishes only together with `parkio-daily-checked.yml`
-on `main` and repository variable `PARKIO_DAILY_NEW_PIPELINE=enabled`.
+The evening procedure is `docs/PARKIO-DAILY-CUTOVER.md` on draft PR #57
+(`cursor/daily-checked-pipeline-365c`). That file is not on `main`.
+
+Merge this pull request, then `wrangler deploy` that merged commit the
+same evening as the #57 cutover. Do not redeploy the scheduler between
+the merge and that cutover. The 6:45 crons (`45 10 * * *`, `45 11 * * *`)
+come off in that same deploy that adds `50 10 * * *` and `50 11 * * *`.
+Do not deploy or roll back between 6:00 and 7:30 AM ET. `wrangler rollback`
+does not restore cron triggers; the rollback deploy is commit `ec854b8`.
+This deploy publishes only together with `parkio-daily-checked.yml` on
+`main` and repository variable `PARKIO_DAILY_NEW_PIPELINE=enabled`.
 Otherwise the 6:50 dispatch fails or the workflow writes nothing, and no
-issue publishes. See the pull request description for the pre-deploy
-check and the rollback.
+issue publishes.
 
 ## Buttondown polling
 
@@ -442,25 +446,22 @@ this PR deliberately does not take.
    be on `main`, and `PARKIO_DAILY_NEW_PIPELINE` has to be `enabled`, or
    the 6:50 dispatch does not publish.
 7. Run the controlled notification test above at least once.
-8. Begin the 7-day parallel validation period (GitHub's `schedule:` stays
-   untouched throughout).
-9. After 7 clean days, in a separate PR: remove the `schedule:` block from
-   `parkio-daily.yml`.
+8. Cutover order, the evening deploy, and rollback are in
+   `docs/PARKIO-DAILY-CUTOVER.md`. That file is on draft PR #57
+   (`cursor/daily-checked-pipeline-365c`). It is not on `main`.
+   Merge this worker, then `wrangler deploy` that merged commit the same
+   evening as the #57 cutover. Do not redeploy the scheduler between the
+   merge and that cutover.
 
 ## Rollback
 
-- **During the trial (GitHub's `schedule:` still active):** delete or
-  pause the Cron Triggers (via the dashboard, instantly, or
-  `triggers.crons: []` + redeploy). GitHub's native schedule continues
-  exactly as before — worst case is today's known (delayed but
-  functional) status quo, zero new risk introduced.
-- **After GitHub's `schedule:` has been removed:** revert that one-line
-  removal in its own PR to restore the native cron immediately.
-- **At any point:** revoke the fine-grained PAT from GitHub's side. It has
-  no permission beyond `Actions: Read and write` on this one repo, so
-  revoking it breaks nothing else, anywhere.
-- No data migration, no D1/ratings/content involvement anywhere in this
-  design — rollback risk is effectively zero at every stage.
+`wrangler rollback` does not restore cron triggers. Roll back by deploying
+the pre-#58 worker from commit `ec854b8` (`workers/parkio-daily-scheduler`
+on `main` before this branch), then confirm the crons are `45 10 * * *`,
+`45 11 * * *`, `15 11 * * *`, and `15 12 * * *` and the old vars are back
+(`GITHUB_WORKFLOW_FILE=parkio-daily.yml`, `TARGET_MINUTE_ET=45`). The
+exact commands are in the pull request description. The full evening
+procedure is in `docs/PARKIO-DAILY-CUTOVER.md` on PR #57's branch.
 
 ## Costs
 
@@ -470,8 +471,6 @@ this PR deliberately does not take.
   design.**
 - **GitHub Actions:** the real `parkio-daily.yml` run cost is unchanged
   (~5 minutes/day) — only the trigger source changes. The new health
-  check adds well under a minute of CI time once a day. During the 7-day
-  parallel period, an occasional redundant run (if both triggers fire) is
-  a cheap, idempotent no-op per the duplicate-prevention design above.
+  check adds well under a minute of CI time once a day.
 - **Net:** effectively free, to build and to run, on the Free plan
   permanently.

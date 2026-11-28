@@ -39,21 +39,21 @@ describe("Daily dispatch body", () => {
     inputs: DAILY_PUBLISH_INPUTS,
   };
 
-  it("posts exactly {ref:main, inputs:{publish:true}} with publish as a JSON boolean", () => {
+  it('posts exactly {"ref":"main","inputs":{"publish":"true"}} with publish as a string', () => {
     const { url, init } = buildDispatchRequest(daily);
     expect(url).toBe(
       "https://api.github.com/repos/tsomers13-ops/Parkio-Website/actions/workflows/parkio-daily-checked.yml/dispatches"
     );
-    expect(init.body).toBe('{"ref":"main","inputs":{"publish":true}}');
+    expect(init.body).toBe('{"ref":"main","inputs":{"publish":"true"}}');
     const parsed = JSON.parse(init.body as string) as { ref: string; inputs: { publish: unknown } };
     expect(parsed.ref).toBe("main");
-    expect(parsed.inputs.publish).toBe(true);
-    expect(typeof parsed.inputs.publish).toBe("boolean");
+    expect(parsed.inputs.publish).toBe("true");
+    expect(typeof parsed.inputs.publish).toBe("string");
   });
 
   it("buildDispatchBody omits inputs entirely when the health check passes none", () => {
     expect(buildDispatchBody("main")).toBe('{"ref":"main"}');
-    expect(buildDispatchBody("main", DAILY_PUBLISH_INPUTS)).toBe('{"ref":"main","inputs":{"publish":true}}');
+    expect(buildDispatchBody("main", DAILY_PUBLISH_INPUTS)).toBe('{"ref":"main","inputs":{"publish":"true"}}');
   });
 });
 

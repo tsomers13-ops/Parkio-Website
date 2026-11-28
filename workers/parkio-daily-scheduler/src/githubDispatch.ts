@@ -3,11 +3,11 @@
  *
  * The Daily tick dispatches `parkio-daily-checked.yml` (the workflow file
  * name comes from `GITHUB_WORKFLOW_FILE`) with a body of exactly
- * `{"ref":"main","inputs":{"publish":true}}`. That workflow declares
- * `publish` as `type: boolean` (default false). GitHub's workflow_dispatch
- * API accepts either a JSON boolean `true` or the string `"true"` for a
- * boolean input; this worker sends the JSON boolean so the body matches
- * the declared type. See `DAILY_PUBLISH_INPUTS`.
+ * `{"ref":"main","inputs":{"publish":"true"}}`. That workflow declares
+ * `publish` as `type: boolean` (default false). The documented safe wire
+ * value is the string `"true"` — the form the Actions UI and
+ * `gh workflow run -f publish=true` send. A JSON boolean has been rejected
+ * by this API with 422. See `DAILY_PUBLISH_INPUTS`.
  *
  * The health-check tick dispatches `parkio-daily-health-check.yml` with
  * `{"ref":"main"}` and no `inputs` key. That workflow's optional
@@ -26,14 +26,11 @@
  */
 
 /**
- * `publish` for parkio-daily-checked.yml. JSON boolean, not the string
- * "true". GitHub accepts both on the wire for a `type: boolean` input
- * (the Actions UI and `gh workflow run -f publish=true` send the string).
- * The `inputs` context keeps a boolean as a boolean; `github.event.inputs`
- * stringifies it to `"true"`. Sending the boolean makes the POST body
- * exactly `{"ref":"main","inputs":{"publish":true}}` when ref is main.
+ * `publish` for parkio-daily-checked.yml, as the string "true".
+ * Sending this string makes the POST body exactly
+ * `{"ref":"main","inputs":{"publish":"true"}}` when ref is main.
  */
-export const DAILY_PUBLISH_INPUTS: { readonly publish: true } = { publish: true };
+export const DAILY_PUBLISH_INPUTS: { readonly publish: "true" } = { publish: "true" };
 
 export interface DispatchConfig {
   owner: string;
@@ -43,10 +40,10 @@ export interface DispatchConfig {
   token: string;
   /**
    * workflow_dispatch inputs. Omit entirely for the health check so the
-   * body stays `{"ref":"<ref>"}` with no inputs key. Boolean values are
-   * serialized as JSON booleans.
+   * body stays `{"ref":"<ref>"}` with no inputs key. `publish` is the
+   * string "true", not a JSON boolean.
    */
-  inputs?: { readonly publish: true };
+  inputs?: { readonly publish: "true" };
 }
 
 export interface DispatchOutcome {
@@ -72,7 +69,7 @@ export interface DispatchOutcome {
 
 /**
  * Daily body, when ref is `main` and inputs is `DAILY_PUBLISH_INPUTS`:
- * `{"ref":"main","inputs":{"publish":true}}`.
+ * `{"ref":"main","inputs":{"publish":"true"}}`.
  * Health-check body, when inputs is omitted: `{"ref":"main"}`.
  */
 export function buildDispatchBody(ref: string, inputs?: DispatchConfig["inputs"]): string {
