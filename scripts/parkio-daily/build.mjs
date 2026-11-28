@@ -875,16 +875,25 @@ const VALID_PARKS = [
 const NO_LIVE_WAITS_PLACE = /\b(?:blizzard beach|typhoon lagoon|disney springs)\b/i;
 
 /**
+ * Whole theme-park names. "Inside the Magic" does not match Magic Kingdom.
+ * "Disneyland Resort" does not count as Disneyland: the resort name is the
+ * complex, and the live-waits page is Disneyland Park. "Disneyland" and
+ * "Disneyland Park" still count.
+ */
+const THEME_PARK_NAME =
+  /\b(?:magic kingdom|epcot|hollywood studios|animal kingdom|(?:disney\s+)?california adventure)\b|\bdisneyland\b(?!\s+resort)/i;
+
+/**
  * Keep the model's parkSlug, with main's allowed-list check.
- * The only extra step: a story whose title or body names Blizzard Beach,
- * Typhoon Lagoon, or Disney Springs gets null. Those places have no
- * live-waits page. Never invent a slug, and never replace one slug
- * with a different one.
+ * Null it only when the title and body name a water park or Disney Springs
+ * and do not name a theme park. Never invent a slug, and never replace
+ * one slug with a different one.
  *
  * Returns undefined when main would delete an invalid slug.
  */
 function inferParkSlug(text, modelSlug) {
-  if (NO_LIVE_WAITS_PLACE.test(String(text ?? ""))) return null;
+  const story = String(text ?? "");
+  if (NO_LIVE_WAITS_PLACE.test(story) && !THEME_PARK_NAME.test(story)) return null;
   if (modelSlug && !VALID_PARKS.includes(modelSlug)) return undefined;
   return modelSlug;
 }
@@ -1010,8 +1019,8 @@ function buildPost({ claudeResult, etDate, slug, niceDate, rankedVideos }) {
       post.teaser = post.teaser.slice(0, 217).replace(/\s+\S*$/, "") + "…";
     }
     // Section items: drop an invalid parkSlug, keep the story.
-    // A water park or Disney Springs has no live-waits page, so null the
-    // slug. Otherwise keep the model's slug. See inferParkSlug.
+    // Null the slug only when the story names a water park or Disney
+    // Springs and names no theme park. See inferParkSlug.
     for (const [secName, sec] of Object.entries(post.sections ?? {})) {
       if (!Array.isArray(sec)) continue;
       for (const item of sec) {
