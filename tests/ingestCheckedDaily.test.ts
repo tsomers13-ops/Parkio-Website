@@ -1,0 +1,430 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import YAML from "yaml";
+import { isAllowedPath } from "../scripts/parkio-daily/validatePublishCandidate.mjs";
+import {
+  CHECKER_AUTHOR_EMAIL,
+  CHECKER_AUTHOR_NAME,
+  MIN_PASSING_STORIES,
+  assertCheckedCommit,
+  canonicalSourceUrl,
+  feedIdentity,
+  isOfficialOrPrimaryUrl,
+  parseDriveDraft,
+  validateCheckedIssue,
+  writeDailyPost,
+} from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
+
+const DATE = "2026-11-28";
+const CHECKED_AT = "2026-11-28T12:10:00-05:00";
+const FESTIVAL = "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/";
+const HOURS = "https://www.themeparks.wiki";
+const HEROES = "https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/";
+const JOLLYWOOD = "https://disneyworld.disney.go.com/entertainment/hollywood-studios/jollywood-nights/";
+const FAN = "https://www.laughingplace.com/w/news/unconfirmed-parade/";
+
+const PASSING = [
+  {
+    headline: "Today's Walt Disney World hours",
+    body: "Magic Kingdom is open 9 AM to 11 PM, EPCOT 9 AM to 9 PM, Disney's Hollywood Studios 9 AM to 7 PM, and Disney's Animal Kingdom 8 AM to 6 PM.",
+    sourceUrl: HOURS,
+  },
+  {
+    headline: "EPCOT Festival of the Holidays",
+    body: "The festival is open at EPCOT through December 30.",
+    sourceUrl: FESTIVAL,
+  },
+  {
+    headline: "Bucky Barnes and Yelena Belova",
+    body: "Bucky Barnes and Yelena Belova meet guests at Avengers Campus.",
+    sourceUrl: HEROES,
+  },
+  {
+    headline: "Jollywood Nights tickets",
+    body: "Jollywood Nights returns to Disney's Hollywood Studios.",
+    sourceUrl: JOLLYWOOD,
+  },
+];
+
+function markdownFor(stories: typeof PASSING, title = "Parkio Daily, Saturday, November 28, 2026") {
+  const blocks = stories.map(
+    (story, index) => `${index + 1}. ${story.headline}\n${story.body}\nSource: ${story.sourceUrl}`,
+  );
+  return `${title}\n\nJollywood Nights and the EPCOT festival lead a holiday Saturday.\n\n${blocks.join("\n\n")}\n`;
+}
+
+function logFor(stories: typeof PASSING, extra: Record<string, unknown>[] = []) {
+  return {
+    date: DATE,
+    draftTitle: `Parkio Daily ${DATE}`,
+    checkedAt: CHECKED_AT,
+    checker: "grok",
+    lede: {
+      verdict: "pass",
+      sourceUrl: FESTIVAL,
+      sentencesCut: [],
+      note: "The lede only names the festival story, which passed.",
+    },
+    stories: [
+      ...stories.map((story) => ({
+        headline: story.headline,
+        verdict: "pass",
+        sourceUrl: story.sourceUrl,
+        sentencesCut: [] as string[],
+        note: "Confirmed on the cited page.",
+      })),
+      ...extra,
+    ],
+  };
+}
+
+function issue(stories = PASSING, extra: Record<string, unknown>[] = []) {
+  return validateCheckedIssue({
+    markdown: markdownFor(stories),
+    log: logFor(stories, extra),
+    expectedDate: DATE,
+  });
+}
+
+describe("Drive draft parsing", () => {
+  it("accepts the unescaped draft and a Drive export that escapes periods and URLs", () => {
+    const clean = parseDriveDraft(markdownFor(PASSING));
+    expect(clean.ok).toBe(true);
+    expect(clean.draft?.stories).toHaveLength(4);
+
+    const escaped = markdownFor(PASSING)
+      .replace(/^(\d+)\. /gm, "$1\\. ")
+      .replaceAll("https://", "https\\://");
+    const parsed = parseDriveDraft(escaped);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.draft?.stories[0]?.sourceUrl).toBe(HOURS);
+  });
+
+  it("rejects a weekday that does not match the calendar date", () => {
+    const result = validateCheckedIssue({
+      markdown: markdownFor(PASSING, "Parkio Daily, Friday, November 28, 2026"),
+      log: logFor(PASSING),
+      expectedDate: DATE,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/Friday/);
+    expect(result.problems.join(" ")).toMatch(/Saturday/);
+  });
+
+  it("rejects a title that is not a real calendar date", () => {
+    const result = parseDriveDraft(
+      markdownFor(PASSING, "Parkio Daily, Saturday, February 31, 2026"),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/not a real calendar date/);
+  });
+});
+
+describe("fact-check log gate", () => {
+  it("publishes four passing stories and keeps the feed identity on the slug and date", () => {
+    const result = issue(PASSING, [
+      {
+        headline: "Unconfirmed parade rumor",
+        verdict: "cut",
+        sourceUrl: FAN,
+        sentencesCut: [],
+        note: "Laughing Place is not an official or primary source, and no official page confirmed the parade.",
+      },
+    ]);
+    expect(result.ok).toBe(true);
+    expect(result.post?.slug).toBe("parkio-daily-2026-11-28");
+    expect(result.post?.date).toBe(DATE);
+    expect(result.post?.title).toBe("Parkio Daily, Saturday, November 28, 2026");
+    expect(result.post && "rightNow" in result.post).toBe(false);
+    expect(result.post?.sections?.bignews?.map((item: { title: string }) => item.title)).toEqual([
+      "Today's Walt Disney World hours",
+    ]);
+    expect(result.post?.sections?.topstories).toHaveLength(3);
+    expect(JSON.stringify(result.post)).not.toContain("Unconfirmed parade rumor");
+    expect(result.post?.sections?.bignews?.[0]?.parkSlug).toBeUndefined();
+    expect(result.post?.sections?.topstories?.[0]?.parkSlug).toBe("epcot");
+    const identity = feedIdentity(result.post!);
+    expect(identity.guid).toBe("https://parkio.info/guide/parkio-daily-2026-11-28");
+    expect(identity.link).toBe(identity.guid);
+    expect(identity.guidIsPermaLink).toBe(true);
+    expect(identity.pubDate).toBe(new Date("2026-11-28T10:00:00Z").toUTCString());
+  });
+
+  it("refuses when the log is not paired with a source URL", () => {
+    const log = logFor(PASSING);
+    delete (log.stories[1] as { sourceUrl?: string }).sourceUrl;
+    const result = validateCheckedIssue({
+      markdown: markdownFor(PASSING),
+      log,
+      expectedDate: DATE,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/missing a source URL/);
+    expect(result.post).toBeNull();
+  });
+
+  it("refuses a passing story cited only to a fan site", () => {
+    const stories = PASSING.map((story, index) =>
+      index === 3 ? { ...story, sourceUrl: FAN } : story,
+    );
+    const result = issue(stories);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/not official or primary/);
+    expect(isOfficialOrPrimaryUrl(FAN)).toBe(false);
+    expect(isOfficialOrPrimaryUrl(HOURS)).toBe(true);
+    expect(isOfficialOrPrimaryUrl(JOLLYWOOD)).toBe(true);
+    expect(canonicalSourceUrl(`${HOURS}/`)).toBe(canonicalSourceUrl("https://themeparks.wiki"));
+  });
+
+  it("refuses when a cut story is still in the copy", () => {
+    const stories = [
+      ...PASSING,
+      {
+        headline: "Unconfirmed parade rumor",
+        body: "A new parade starts tonight.",
+        sourceUrl: FAN,
+      },
+    ];
+    const result = issue(stories, [
+      {
+        headline: "Unconfirmed parade rumor",
+        verdict: "cut",
+        sourceUrl: FAN,
+        sentencesCut: [],
+        note: "The core claim is not on an official page.",
+      },
+    ]);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/was cut but is still in the checked copy/);
+  });
+
+  it("refuses when a cut sentence is still in the story", () => {
+    const stories = PASSING.map((story, index) =>
+      index === 0
+        ? {
+            ...story,
+            body: `${story.body} Early Entry starts 30 minutes before opening.`,
+          }
+        : story,
+    );
+    const log = logFor(stories);
+    log.stories[0]!.sentencesCut = ["Early Entry starts 30 minutes before opening."];
+    const result = validateCheckedIssue({
+      markdown: markdownFor(stories),
+      log,
+      expectedDate: DATE,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/still in the checked copy/);
+  });
+
+  it("refuses when fewer than four stories pass", () => {
+    const stories = PASSING.slice(0, 3);
+    const result = issue(stories, [
+      {
+        headline: "Jollywood Nights tickets",
+        verdict: "cut",
+        sourceUrl: JOLLYWOOD,
+        sentencesCut: [],
+        note: "The date on the official page did not match the draft.",
+      },
+    ]);
+    expect(result.ok).toBe(false);
+    expect(result.passed).toBe(3);
+    expect(result.problems.join(" ")).toMatch(new RegExp(`minimum is ${MIN_PASSING_STORIES}`));
+    expect(MIN_PASSING_STORIES).toBe(4);
+  });
+
+  it("refuses a checkedAt timestamp from the previous Eastern day", () => {
+    const log = logFor(PASSING);
+    log.checkedAt = "2026-11-27T12:10:00-05:00";
+    const result = validateCheckedIssue({
+      markdown: markdownFor(PASSING),
+      log,
+      expectedDate: DATE,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(" ")).toMatch(/America\/New_York/);
+  });
+});
+
+describe("publish paths and an existing Daily", () => {
+  it("does not allow the checked copy or the log onto the no-approval publish commit", () => {
+    expect(isAllowedPath("content/daily-checked/parkio-daily-2026-11-28.md")).toBe(false);
+    expect(isAllowedPath("content/daily-checked/parkio-daily-2026-11-28.factcheck.json")).toBe(false);
+    expect(isAllowedPath("content/guide/daily/parkio-daily-2026-11-28.json")).toBe(true);
+    expect(isAllowedPath("content/social/parkio-daily-2026-11-28.md")).toBe(true);
+  });
+
+  it("refuses to overwrite a Daily that is already in the repo", () => {
+    const result = issue();
+    const root = mkdtempSync(path.join(os.tmpdir(), "parkio-daily-ingest-"));
+    mkdirSync(path.join(root, "content/guide/daily"), { recursive: true });
+    writeFileSync(path.join(root, "content/guide/daily/parkio-daily-2026-11-28.json"), "{}\n");
+    const written = writeDailyPost({ root, post: result.post });
+    expect(written.ok).toBe(false);
+    expect(written.problems.join(" ")).toMatch(/already in the repo/);
+    expect(readFileSync(path.join(root, "content/guide/daily/parkio-daily-2026-11-28.json"), "utf8")).toBe("{}\n");
+  });
+
+  it("keeps the route's guid, link, and pubDate formula", () => {
+    const route = readFileSync(path.join(process.cwd(), "app/feed.xml/route.ts"), "utf8");
+    expect(route).toContain("const url = `${SITE_URL}/guide/${post.slug}`;");
+    expect(route).toContain('const pubDate = new Date(`${post.date}T10:00:00Z`).toUTCString();');
+    expect(route).toContain('<guid isPermaLink="true">${url}</guid>');
+    expect(route).toContain("<link>${url}</link>");
+  });
+});
+
+describe("checker commit", () => {
+  it("accepts a checker commit that touches only the two checked-copy files", () => {
+    const shape = assertCheckedCommit({
+      rev: "abc",
+      date: DATE,
+      authorName: CHECKER_AUTHOR_NAME,
+      authorEmail: CHECKER_AUTHOR_EMAIL,
+      changedPaths: [
+        "content/daily-checked/parkio-daily-2026-11-28.factcheck.json",
+        "content/daily-checked/parkio-daily-2026-11-28.md",
+      ],
+    });
+    expect(shape.ok).toBe(true);
+
+    const widened = assertCheckedCommit({
+      rev: "abc",
+      date: DATE,
+      authorName: CHECKER_AUTHOR_NAME,
+      authorEmail: CHECKER_AUTHOR_EMAIL,
+      changedPaths: [
+        "content/daily-checked/parkio-daily-2026-11-28.md",
+        "content/daily-checked/parkio-daily-2026-11-28.factcheck.json",
+        ".github/workflows/parkio-daily.yml",
+      ],
+    });
+    expect(widened.ok).toBe(false);
+  });
+
+  it("checks a real commit and writes the JSON only from that commit", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "parkio-daily-commit-"));
+    const git = (args: string[]) =>
+      execFileSync("git", args, {
+        cwd: root,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: CHECKER_AUTHOR_NAME,
+          GIT_AUTHOR_EMAIL: CHECKER_AUTHOR_EMAIL,
+          GIT_COMMITTER_NAME: CHECKER_AUTHOR_NAME,
+          GIT_COMMITTER_EMAIL: CHECKER_AUTHOR_EMAIL,
+        },
+      });
+    git(["init", "-b", "main"]);
+    writeFileSync(path.join(root, "README"), "base\n");
+    git(["add", "README"]);
+    git(["commit", "-m", "base"]);
+
+    const relMd = "content/daily-checked/parkio-daily-2026-11-28.md";
+    const relLog = "content/daily-checked/parkio-daily-2026-11-28.factcheck.json";
+    mkdirSync(path.dirname(path.join(root, relMd)), { recursive: true });
+    writeFileSync(path.join(root, relMd), markdownFor(PASSING));
+    writeFileSync(path.join(root, relLog), `${JSON.stringify(logFor(PASSING))}\n`);
+    git(["add", relMd, relLog]);
+    git(["commit", "-m", "check 2026-11-28"]);
+
+    const check = execFileSync(
+      process.execPath,
+      [
+        path.join(process.cwd(), "scripts/parkio-daily/ingestCheckedDaily.mjs"),
+        "--check",
+        "--date",
+        DATE,
+        "--root",
+        root,
+        "--read-from-commit",
+        "HEAD",
+      ],
+      { encoding: "utf8" },
+    );
+    expect(check).toContain("guid=https://parkio.info/guide/parkio-daily-2026-11-28");
+
+    execFileSync(
+      process.execPath,
+      [
+        path.join(process.cwd(), "scripts/parkio-daily/ingestCheckedDaily.mjs"),
+        "--write",
+        "--date",
+        DATE,
+        "--root",
+        root,
+        "--read-from-commit",
+        "HEAD",
+      ],
+      { encoding: "utf8" },
+    );
+    const written = JSON.parse(
+      readFileSync(path.join(root, "content/guide/daily/parkio-daily-2026-11-28.json"), "utf8"),
+    );
+    expect(written.slug).toBe("parkio-daily-2026-11-28");
+    expect(written.date).toBe(DATE);
+    expect(written.updatedAt).toBe(CHECKED_AT);
+    expect(written.meta.generatedAt).toBe(CHECKED_AT);
+    expect(written.rightNow).toBeUndefined();
+
+    let failed = false;
+    try {
+      execFileSync(
+        process.execPath,
+        [
+          path.join(process.cwd(), "scripts/parkio-daily/ingestCheckedDaily.mjs"),
+          "--write",
+          "--date",
+          DATE,
+          "--root",
+          root,
+          "--read-from-commit",
+          "HEAD",
+        ],
+        { encoding: "utf8" },
+      );
+    } catch (err) {
+      failed = true;
+      const stderr = (err as { stderr?: Buffer | string }).stderr?.toString() ?? "";
+      expect(`${(err as Error).message}\n${stderr}`).toMatch(/already in the repo/);
+    }
+    expect(failed).toBe(true);
+    expect(existsSync(path.join(root, "content/guide/daily/parkio-daily-2026-11-28.json"))).toBe(true);
+  });
+});
+
+describe("the new workflow cannot send by being merged", () => {
+  const workflowPath = path.join(process.cwd(), ".github/workflows/parkio-daily-checked.yml");
+  const doc = YAML.parse(readFileSync(workflowPath, "utf8"));
+
+  it("is workflow_dispatch only, with publish defaulting off", () => {
+    expect(Object.keys(doc.on)).toEqual(["workflow_dispatch"]);
+    expect(doc.on.schedule).toBeUndefined();
+    expect(doc.on.workflow_dispatch.inputs.publish.default).toBe(false);
+    expect(doc.on.workflow_dispatch.inputs.publish.type).toBe("boolean");
+  });
+
+  it("commits and publishes only on main, with the explicit input and the enable variable", () => {
+    expect(doc.jobs.commit.if).toContain("refs/heads/main");
+    expect(doc.jobs.commit.if).toContain("inputs.publish == 'true'");
+    expect(doc.jobs.commit.if).toContain("PARKIO_DAILY_NEW_PIPELINE");
+    expect(doc.jobs.commit.if).toContain("enabled");
+    expect(doc.jobs.publish.secrets.CLOUDFLARE_API_TOKEN).toBe("${{ secrets.CLOUDFLARE_API_TOKEN }}");
+    expect(doc.jobs.publish.secrets.CLOUDFLARE_ACCOUNT_ID).toBe("${{ secrets.CLOUDFLARE_ACCOUNT_ID }}");
+    expect(doc.jobs.publish.secrets.NEXT_PUBLIC_CARTO_API_KEY).toBe(
+      "${{ secrets.NEXT_PUBLIC_CARTO_API_KEY }}",
+    );
+    expect(doc.jobs.publish.permissions.contents).toBe("write");
+    expect(doc.jobs.publish.uses).toBe("./.github/workflows/parkio-daily-publish.yml");
+  });
+
+  it("does not change the existing Daily cron", () => {
+    const current = readFileSync(path.join(process.cwd(), ".github/workflows/parkio-daily.yml"), "utf8");
+    expect(current).toContain('cron: "0 11 * * *"');
+  });
+});
