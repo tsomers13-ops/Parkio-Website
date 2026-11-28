@@ -10,16 +10,23 @@ import {
   CHECKER_AUTHOR_NAME,
   MIN_PASSING_STORIES,
   assertCheckedCommit,
+  LEAD_MAY_BE_SECONDARY,
+  SECONDARY_COUNTS_TOWARD_MINIMUM,
+  assertArrivedByDeadline,
+  assertPublishWindow,
   canonicalSourceUrl,
   feedIdentity,
+  hasSecondaryAttribution,
   isOfficialOrPrimaryUrl,
   parseDriveDraft,
+  sourceTierForUrl,
   validateCheckedIssue,
   writeDailyPost,
 } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
 
 const DATE = "2026-11-28";
-const CHECKED_AT = "2026-11-28T12:10:00-05:00";
+const CHECKED_AT = "2026-11-28T06:30:00-05:00";
+const PUBLISH_NOW = "2026-11-28T11:50:00Z";
 const FESTIVAL = "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/";
 const HOURS = "https://www.themeparks.wiki";
 const HEROES = "https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/";
@@ -65,6 +72,7 @@ function logFor(stories: typeof PASSING, extra: Record<string, unknown>[] = []) 
     lede: {
       verdict: "pass",
       sourceUrl: FESTIVAL,
+      sourceTier: "official",
       sentencesCut: [],
       note: "The lede only names the festival story, which passed.",
     },
@@ -73,6 +81,7 @@ function logFor(stories: typeof PASSING, extra: Record<string, unknown>[] = []) 
         headline: story.headline,
         verdict: "pass",
         sourceUrl: story.sourceUrl,
+        sourceTier: sourceTierForUrl(story.sourceUrl),
         sentencesCut: [] as string[],
         note: "Confirmed on the cited page.",
       })),
@@ -130,6 +139,7 @@ describe("fact-check log gate", () => {
         headline: "Unconfirmed parade rumor",
         verdict: "cut",
         sourceUrl: FAN,
+        sourceTier: "secondary",
         sentencesCut: [],
         note: "Laughing Place is not an official or primary source, and no official page confirmed the parade.",
       },
@@ -172,7 +182,7 @@ describe("fact-check log gate", () => {
     );
     const result = issue(stories);
     expect(result.ok).toBe(false);
-    expect(result.problems.join(" ")).toMatch(/not official or primary/);
+    expect(result.problems.join(" ")).toMatch(/not labeled as secondary reporting/);
     expect(isOfficialOrPrimaryUrl(FAN)).toBe(false);
     expect(isOfficialOrPrimaryUrl(HOURS)).toBe(true);
     expect(isOfficialOrPrimaryUrl(JOLLYWOOD)).toBe(true);
@@ -193,6 +203,7 @@ describe("fact-check log gate", () => {
         headline: "Unconfirmed parade rumor",
         verdict: "cut",
         sourceUrl: FAN,
+        sourceTier: "secondary",
         sentencesCut: [],
         note: "The core claim is not on an official page.",
       },
@@ -228,6 +239,7 @@ describe("fact-check log gate", () => {
         headline: "Jollywood Nights tickets",
         verdict: "cut",
         sourceUrl: JOLLYWOOD,
+        sourceTier: "official",
         sentencesCut: [],
         note: "The date on the official page did not match the draft.",
       },
@@ -318,6 +330,8 @@ describe("checker commit", () => {
           GIT_AUTHOR_EMAIL: CHECKER_AUTHOR_EMAIL,
           GIT_COMMITTER_NAME: CHECKER_AUTHOR_NAME,
           GIT_COMMITTER_EMAIL: CHECKER_AUTHOR_EMAIL,
+          GIT_AUTHOR_DATE: CHECKED_AT,
+          GIT_COMMITTER_DATE: CHECKED_AT,
         },
       });
     git(["init", "-b", "main"]);
@@ -360,6 +374,8 @@ describe("checker commit", () => {
         root,
         "--read-from-commit",
         "HEAD",
+        "--now",
+        PUBLISH_NOW,
       ],
       { encoding: "utf8" },
     );
@@ -385,6 +401,8 @@ describe("checker commit", () => {
           root,
           "--read-from-commit",
           "HEAD",
+          "--now",
+          PUBLISH_NOW,
         ],
         { encoding: "utf8" },
       );
@@ -395,6 +413,47 @@ describe("checker commit", () => {
     }
     expect(failed).toBe(true);
     expect(existsSync(path.join(root, "content/guide/daily/parkio-daily-2026-11-28.json"))).toBe(true);
+  });
+});
+
+describe("secondary sources and the 6:50 AM window", () => {
+  it("keeps the conservative defaults", () => {
+    expect(SECONDARY_COUNTS_TOWARD_MINIMUM).toBe(false);
+    expect(LEAD_MAY_BE_SECONDARY).toBe(false);
+    expect(hasSecondaryAttribution("WDWNT reports a new popcorn bucket")).toBe(true);
+    expect(hasSecondaryAttribution("reported by Laughing Place")).toBe(true);
+    expect(hasSecondaryAttribution("A new parade starts tonight.")).toBe(false);
+  });
+
+  it("publishes a labeled fan-site story and does not let it fill the floor or the lead", () => {
+    const labeled = {
+      headline: "A popcorn bucket sighting",
+      body: "WDWNT reports a new Doctor Doom popcorn bucket at a Hollywood Studios stand.",
+      sourceUrl: "https://www.wdwnt.com/2026/11/doom-bucket/",
+    };
+    const withLabeled = issue([...PASSING, labeled], []);
+    expect(withLabeled.ok).toBe(true);
+    expect(withLabeled.passed).toBe(4);
+    expect(JSON.stringify(withLabeled.post)).toContain("WDWNT reports");
+
+    const threeOfficial = PASSING.slice(0, 3);
+    const short = issue([...threeOfficial, labeled]);
+    expect(short.ok).toBe(false);
+    expect(short.problems.join(" ")).toMatch(/secondary stories do not count/);
+    expect(short.problems.join(" ")).toMatch(/minimum is 4/);
+
+    const lead = issue([labeled, ...PASSING]);
+    expect(lead.ok).toBe(false);
+    expect(lead.problems.join(" ")).toMatch(/lead story is secondary-only/);
+  });
+
+  it("accepts 6:50 AM in both EST and EDT and rejects the other UTC bracket", () => {
+    expect(assertPublishWindow(new Date("2026-11-28T11:50:00Z"), DATE).ok).toBe(true);
+    expect(assertPublishWindow(new Date("2026-07-15T10:50:00Z"), "2026-07-15").ok).toBe(true);
+    expect(assertPublishWindow(new Date("2026-11-28T10:50:00Z"), DATE).ok).toBe(false);
+    expect(assertPublishWindow(new Date("2026-07-15T11:50:00Z"), "2026-07-15").ok).toBe(false);
+    expect(assertArrivedByDeadline(CHECKED_AT, DATE, "the checker").ok).toBe(true);
+    expect(assertArrivedByDeadline("2026-11-28T06:46:00-05:00", DATE, "the checker").ok).toBe(false);
   });
 });
 
@@ -421,6 +480,22 @@ describe("the new workflow cannot send by being merged", () => {
     );
     expect(doc.jobs.publish.permissions.contents).toBe("write");
     expect(doc.jobs.publish.uses).toBe("./.github/workflows/parkio-daily-publish.yml");
+    const runs = JSON.stringify(doc.jobs);
+    expect(runs).not.toContain("--now");
+  });
+
+  it("keeps the evening check from deploying", () => {
+    const validatePath = path.join(process.cwd(), ".github/workflows/parkio-daily-checked-validate.yml");
+    const validate = YAML.parse(readFileSync(validatePath, "utf8"));
+    const text = readFileSync(validatePath, "utf8");
+    expect(Object.keys(validate.on)).toEqual(["workflow_dispatch"]);
+    expect(validate.on.schedule).toBeUndefined();
+    const runs = JSON.stringify(validate.jobs);
+    expect(runs).not.toContain("parkio-daily-publish.yml");
+    expect(runs).not.toContain("wrangler deploy");
+    expect(runs).not.toContain("--write");
+    expect(runs).not.toContain("--now");
+    expect(text).toContain("--check");
   });
 
   it("does not change the existing Daily cron", () => {

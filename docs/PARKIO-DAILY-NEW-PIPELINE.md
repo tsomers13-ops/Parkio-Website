@@ -6,10 +6,10 @@ The first new send waits for Tom's yes, after the old generators are off. Until 
 
 ## Target
 
-1. Before 7:00 AM ET, Claude (outside this repo) saves a Google Doc titled `Parkio Daily YYYY-MM-DD` in the Drive folder **Parkio Daily drafts**. The first observed write was 2026-11-28 at 6:25 AM ET. The folder is not shared today.
-2. A Grok bot fact-checks every story against official or primary sources. A sentence it cannot confirm is removed. A story whose core it cannot confirm is removed. It keeps a log entry per story with the source URL and `pass` or `cut`.
-3. Around 7:30 AM ET the checked copy is turned into the Daily JSON this site already renders, committed, and published to parkio.info. Buttondown emails from `https://parkio.info/feed.xml`. That is the only send.
-4. If the doc never arrives, or fewer than **4** stories pass, nothing publishes.
+1. By **6:25 AM ET**, Claude (outside this repo) saves a Google Doc titled `Parkio Daily YYYY-MM-DD` in the Drive folder **Parkio Daily drafts**. The only observed write was 2026-11-28 at 6:25 AM ET. A standing note that the doc lands "before 7 AM" is later than the 6:50 publish. See the timing flag in `docs/PARKIO-DAILY-CUTOVER.md`.
+2. The Parkio Engineering Chief of Staff bot, a Grok bot that already has Drive access, fact-checks every story. No new Drive share. A sentence it cannot confirm is removed. A story whose core it cannot confirm is removed. It keeps a log entry per story with the source URL, the tier (`official`, `primary`, or `secondary`), and `pass` or `cut`.
+3. At **6:50 AM ET** the checked copy is turned into the Daily JSON this site already renders, committed, and published to parkio.info. Buttondown emails from `https://parkio.info/feed.xml`. That is the only send.
+4. If the branch is missing at 6:50, or fewer than **4** official or primary stories pass, nothing publishes.
 
 ## Threshold: 4 passing stories
 
@@ -19,9 +19,11 @@ Four is the floor for the new path:
 
 - A quiet day can honestly confirm four official stories. Requiring six would skip those days or push the checker to keep thin ones. The accuracy change stopped telling the writer to fill.
 - Three or fewer is a stub. Buttondown would still email it, because any new feed item sends.
-- Zero is the missing-doc case. The 7:30 job finds no `daily-checked/YYYY-MM-DD` branch and exits before a commit. That is the same outcome as being under the floor: no file, no deploy, no email.
+- Zero is the missing-doc case. The 6:50 job finds no `daily-checked/YYYY-MM-DD` branch and exits before a commit. That is the same outcome as being under the floor: no file, no deploy, no email.
 
-The lede has to pass as well, on a source URL that also belongs to one of those passing stories. The lede becomes the RSS description, so an unsourced lede would be the email preview.
+**Secondary sources, conservative default, still Tom's decision.** A fan-site URL may pass only when the story text labels it as reporting (`reports`, `reported`, or `according to`). An unlabeled fan-site claim fails the issue. Those passes do **not** count toward the 4. The first story, the lead, may not be secondary-only. The lede's source has to be official or primary. Both switches are `SECONDARY_COUNTS_TOWARD_MINIMUM = false` and `LEAD_MAY_BE_SECONDARY = false` in `ingestCheckedDaily.mjs`. Changing either is a one-line decision from Tom, with the tests updated in the same commit.
+
+The lede has to pass as well, on a source URL that also belongs to one of the passing stories. The lede is the RSS description.
 
 ## 1. Inventory
 
@@ -46,7 +48,7 @@ Every path below can create a Daily, publish one, or is close enough that cutove
 | --- | --- | --- |
 | Tagged production release | `.github/workflows/workers-production.yml` lines 36–38 (`production-release-*`), line 52 (`workflow_dispatch`), lines 39–51 (`workflow_call`). Nothing in `.github/workflows` calls it today. The comment at lines 8–12 is stale. `docs/PRODUCTION-DEPLOYMENT-PLAN.md` lines 827–838 shows the old call and is not what `parkio-daily.yml` does. | Deploys the whole tree of the tagged commit, including Daily JSON already on that commit. The feed then includes today and yesterday (`app/feed.xml/route.ts` lines 33–42 and 220–226). A tag can add a feed item Buttondown has not sent. It does not write a new issue. Standing rule: no tag between 6:30 and 7:30 AM ET. |
 | Buttondown RSS | Not in the repo. `docs/AUTOMATION.md` lines 359–369. Feed: `app/feed.xml/route.ts` lines 147–206. | The only email. One observed send: Nov 13 at 7:20 AM ET. Poll interval is unconfirmed. Dedup is by guid. |
-| Health check | `.github/workflows/parkio-daily-health-check.yml` lines 28–29 (`workflow_dispatch` only) and lines 60–82. Scheduler crons `15 11 * * *` and `15 12 * * *` (`wrangler.jsonc` lines 19–20, target 7:15 at lines 59–60). | Does not create or publish. Fails if today's article is not live. Observed Nov 22 at 7:15 AM ET (run 45018895404). A 7:15 check against a 7:30 publish would false-alarm. |
+| Health check | `.github/workflows/parkio-daily-health-check.yml` lines 28–29 (`workflow_dispatch` only) and lines 60–82. Scheduler crons `15 11 * * *` and `15 12 * * *` (`wrangler.jsonc` lines 19–20, target 7:15 at lines 59–60). | Does not create or publish. Fails if today's article is not live. Observed Nov 22 at 7:15 AM ET (run 45018895404). The new clock keeps 7:15, which is 25 minutes after a 6:50 publish. |
 
 ### Repo artifacts that are not a confirmed live send
 
@@ -59,7 +61,7 @@ Every path below can create a Daily, publish one, or is close enough that cutove
 
 ### Feed identity (do not change)
 
-`app/feed.xml/route.ts` line 148 sets the link to `https://parkio.info/guide/${post.slug}`. Lines 198–206 set `<guid>` to that same URL with `isPermaLink="true"`, and `<pubDate>` to `` `${post.date}T10:00:00Z` ``. The 7:30 publish must keep producing `slug` `parkio-daily-YYYY-MM-DD` and `date` `YYYY-MM-DD`. It must not add a second pubDate. Buttondown's one-send-per-issue rule depends on that guid staying stable if the same day is deployed twice.
+`app/feed.xml/route.ts` line 148 sets the link to `https://parkio.info/guide/${post.slug}`. Lines 198–206 set `<guid>` to that same URL with `isPermaLink="true"`, and `<pubDate>` to `` `${post.date}T10:00:00Z` ``. The 6:50 publish must keep producing `slug` `parkio-daily-YYYY-MM-DD` and `date` `YYYY-MM-DD`. It must not add a second pubDate. Buttondown's one-send-per-issue rule depends on that guid staying stable if the same day is deployed twice.
 
 ## 2. Design
 
@@ -71,16 +73,16 @@ The repo then refuses a copy whose log is missing, whose stories lack a source U
 
 | Option | Why it is or isn't the recommendation |
 | --- | --- |
-| **Grok bot commits the checked markdown and the log to `daily-checked/YYYY-MM-DD`.** The 7:30 workflow on `main` validates that commit and writes the JSON. | **Recommended.** The bot never holds Cloudflare credentials and never calls `parkio-daily-publish.yml`. A bad log cannot ship, because the validator runs in Actions on `main` before the publish commit exists. The branch is not merged, so a mistaken extra file on it never lands on `main`. |
+| **The Chief of Staff bot commits the checked markdown and the log to `daily-checked/YYYY-MM-DD`.** The 6:50 AM workflow on `main` validates that commit and writes the JSON. | **Recommended.** The bot never holds Cloudflare credentials and never calls `parkio-daily-publish.yml`. A bad log cannot ship, because the validator runs in Actions on `main` before the publish commit exists. The branch is not merged, so a mistaken extra file on it never lands on `main`. |
 | Bot writes the Daily JSON to `main` as `parkio-daily-bot`. | The allowlist would treat that commit as authorized. The log would not be enforced by a separate step. A checker bug would be indistinguishable from the old generator. |
 | Bot commits the checked files straight to `main`. | Those paths fail `validatePublishCandidate.mjs` (wrong paths, and the checker identity is not `parkio-daily-bot`), so something on `main` would still have to make a second commit. Giving the bot push access to `main` also lets it change workflows. The date branch avoids that if `main` blocks the app. |
 | A GitHub Action reads Drive and fact-checks. | Puts a Drive credential and a model key next to the publish job. The fact-check is the bot's job, outside this repo. |
-| Tom merges a pull request each morning. | Misses 7:30. |
+| Tom merges a pull request each morning. | Misses 6:50. |
 | Reuse PR #52's `factcheck.mjs` as the checker. | It gates the old Claude JSON. It does not read the Google Doc. See 2d. |
 
 ### (b) How the checked copy reaches the repo, and what publishes it
 
-**Publish runs at about 7:30 AM ET, by dispatching the new workflow on `main`. It does not run on push.**
+**Publish runs at 6:50 AM ET, by dispatching the new workflow on `main`. It does not run on push.** The two UTC crons and the Eastern guard are in `docs/PARKIO-DAILY-CUTOVER.md`. This pull request does not add them to a workflow file.
 
 Checker commit:
 
@@ -106,12 +108,12 @@ The checked-copy paths are not on that allowlist. A checker commit cannot be the
 
 Why a clock, not a push of the checked file:
 
-- The cutoff is a time. No branch at 7:30 means skip, including a doc that shows up at 7:45. A push trigger would publish whenever the bot finished.
-- Claude's doc landed at 6:25 AM. The check needs the time between that and 7:30. Publishing on the bot's push could send at 6:40, before the draft is finished, or at 4:00 PM.
+- The cutoff is a time. No branch by 6:45 AM ET means the 6:50 job fails and writes nothing, including a doc that shows up at 6:55. A push trigger would publish whenever the bot finished.
+- The only observed doc was created at 6:25 AM ET. The checker has until 6:45. Publishing on the bot's push could send before that deadline or at 4:00 PM. `--write` only succeeds from 6:50 AM ET up to 7:00 AM ET.
 - The 11:00 UTC cron has already fired at 3:59 PM. A push trigger living next to that cron is how a day gets two runs. This workflow has neither a push trigger nor a cron.
-- `githubDispatch.ts` line 64 sends `{ ref }` and no inputs. Pointing the current scheduler at the new workflow would still not publish: `publish` defaults to false, and the enable variable is unset.
+- `githubDispatch.ts` line 64 sends `{ ref }` and no inputs. Pointing the current scheduler at the new workflow would still not publish: `publish` defaults to false, and the enable variable is unset. The cutover deploy has to send `inputs.publish=true`. That worker change is not in this pull request.
 
-The 7:30 schedule is **not** in this pull request. Cutover adds it on the scheduler (two UTC crons, same pattern as 6:45): `30 11 * * *` is 7:30 AM EDT, `30 12 * * *` is 7:30 AM EST. Do not add a GitHub `schedule:` on the new workflow. The 11:00 UTC cron is the unreliable clock this design is leaving.
+The 6:50 schedule is **not** in this pull request. Cutover adds it on the scheduler. Do not add a GitHub `schedule:` on the new workflow. The 11:00 UTC cron is the unreliable clock this design is leaving.
 
 ### (c) Access
 
@@ -120,9 +122,8 @@ No new secret is added to GitHub Actions or to the `daily-publish` environment b
 | Piece | Access | Placeholder | Not granted |
 | --- | --- | --- | --- |
 | Claude, writing the Doc | Already writing into Tom's Drive. Folder is unshared (`shared: false`). No repo change. | none in this repo | Repo write, Cloudflare |
-| Grok checker, Drive | Read the **Parkio Daily drafts** folder. Scope `https://www.googleapis.com/auth/drive.readonly`. Tom shares the folder with the checker's Google identity. The doc exports as Markdown; the parser accepts that export. | `PARKIO_DAILY_DRIVE_READER` in the bot host | Drive write, Gmail, any other folder |
-| Grok checker, GitHub | **GitHub App** on `tsomers13-ops/Parkio-Website` only. Contents: Read and write, so it can push `daily-checked/YYYY-MM-DD`. Metadata: Read. | `PARKIO_DAILY_CHECK_APP_ID`, `PARKIO_DAILY_CHECK_APP_PRIVATE_KEY` in the bot host | Actions, Administration, Secrets, Workflows, Pull requests. No Cloudflare token. No bypass to push `main` (confirm the ruleset; see open questions). |
-| Fine-grained PAT, only if an App is impossible | Contents: Read and write on this one repo. No account permissions. Short expiry. A user token is the worse option. | `PARKIO_DAILY_CHECK_PAT` | Everything else |
+| Checker, Drive | The Parkio Engineering Chief of Staff bot already has Drive access. No new share and no new Drive secret. | none | Drive write |
+| Checker, GitHub | **GitHub App** on this repo only. Contents: Read and write. Metadata: Read. After the `protect-main` ruleset in the cutover doc, the app is not on the bypass list, so it cannot push `main`. A fine-grained PAT on Tom's user is wider, because Tom is on that bypass list and the PAT could push `main`. | App id and private key, typed into the bot's secret form by Tom. Never into chat or the repo. | Actions, Administration, Secrets, Workflows, Pull requests, Cloudflare |
 | New workflow | `GITHUB_TOKEN` contents: read on the check job, contents: write on the commit and publish jobs. Publish forwards the three secrets `parkio-daily-publish.yml` already declares: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `NEXT_PUBLIC_CARTO_API_KEY`. They resolve from `daily-publish` when that job runs. | existing names, unchanged | `ANTHROPIC_API_KEY`, `YOUTUBE_API_KEY`, Drive |
 | Scheduler, at cutover | Same token it has now: Actions Read and write on this repo, so it can dispatch a workflow. `workers/parkio-daily-scheduler/README.md` lines 89–94. The dispatch body has to gain `inputs.publish=true`. That is a later change. | existing `GITHUB_DISPATCH_TOKEN` on the worker | Contents, secrets, Cloudflare on the production worker |
 
@@ -142,17 +143,7 @@ Close #52 without merging at cutover, when the old build job is no longer the se
 
 Readers get two issues in a day if two different dates become newly eligible in the feed window (today and yesterday), or if two pipelines write two slugs. They do not get two emails for one slug as long as guid, link, and pubDate stay on `parkio-daily-YYYY-MM-DD` and `date` at 10:00 UTC. Both pipelines would share that slug. The failure mode to prevent is the old path writing a Claude issue at 6:45 (or at 3:59 PM) and the new path either overwriting it after the email went out, or skipping while the Claude issue is the one that sent. This pull request's writer refuses to overwrite an existing Daily JSON or social file.
 
-**Order. Old paths off before the first new send.** Do this the evening before, not at 7:25 AM. None of it is in this pull request.
-
-1. Confirm the n8n workflow `XWPcRzW8r2chhoRt` Active toggle is off. Unconfirmed, so look. Do not re-import `n8n/parkio-daily.json`.
-2. Confirm a push to `main` does not itself deploy parkio.info (Pages comment versus the Oct RCA). If Pages is still connected, disconnect it or this cutover is not one send.
-3. Stop the **deployed** scheduler's 6:45 AM dispatch and its 7:15 AM health-check dispatch. Editing `wrangler.jsonc` in git does nothing until that worker is deployed. Confirm with the next morning's tick, or by a tail, that `parkio-daily.yml` was not dispatched.
-4. Remove the `schedule:` block (`0 11 * * *`) from `parkio-daily.yml` in a cutover pull request and merge it to `main`. GitHub only schedules the default branch. Then cancel any queued or in-progress "Parkio Daily" run, so a cron that already slipped (the 3:59 PM case) cannot still start.
-5. Leave `workflow_dispatch` on `parkio-daily.yml` for rollback. Do not dispatch it on a cutover morning.
-6. No `production-release-*` tag from that evening until the new issue is either live or the day is an intentional skip. A tag deploys every Daily JSON in the commit. The feed will email today and yesterday if those items were not already live. The standing 6:30–7:30 AM ban is not enough on cutover day, because a tag at 9:00 AM can still add a second date.
-7. Only then set the repository variable `PARKIO_DAILY_NEW_PIPELINE` to `enabled`.
-8. First send: dispatch **Parkio Daily checked copy** on `main` with `publish` true, for that day's date, once the checker's branch exists. Watch one issue, one guid, one Buttondown mail.
-9. After that send looks right, deploy the scheduler onto the new workflow at 7:30 ET (`30 11 * * *` and `30 12 * * *`), with the dispatch body setting `publish` to true, and move the health check to 8:00 ET (`0 12 * * *` and `0 13 * * *`). The current dispatch body cannot set the input. Until that deploy, the variable alone does not create a schedule.
+The ordered steps, who clicks, and the rollback for each one are in `docs/PARKIO-DAILY-CUTOVER.md`. Tom's answers are recorded there: publish at 6:50 AM ET with no supervised first send, n8n is already off, and PR #52 is closed unmerged at cutover. None of those steps are in this pull request.
 
 Parkio Research (`0 7 * * 1-5`) stays as it is.
 
@@ -201,6 +192,7 @@ The log is `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` on the
   "lede": {
     "verdict": "pass",
     "sourceUrl": "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/",
+    "sourceTier": "official",
     "sentencesCut": [],
     "note": "The lede only names the festival story, which passed."
   },
@@ -209,6 +201,7 @@ The log is `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` on the
       "headline": "Today's Walt Disney World hours",
       "verdict": "pass",
       "sourceUrl": "https://www.themeparks.wiki",
+      "sourceTier": "primary",
       "sentencesCut": ["Early Entry starts 30 minutes before opening."],
       "note": "Hours match ThemeParks.wiki. The Early Entry sentence was not on that page, so it was cut."
     },
@@ -216,6 +209,7 @@ The log is `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` on the
       "headline": "Unconfirmed parade rumor",
       "verdict": "cut",
       "sourceUrl": "https://www.laughingplace.com/w/news/unconfirmed-parade/",
+      "sourceTier": "secondary",
       "sentencesCut": [],
       "note": "The core claim is not on an official or primary page."
     }
@@ -232,17 +226,20 @@ Validation (`scripts/parkio-daily/ingestCheckedDaily.mjs`), all required, or the
 | `checkedAt` is not on the issue date in America/New_York | Yes |
 | Title date, log date, and `--date` disagree | Yes |
 | Any log entry (lede, pass, or cut) lacks an http(s) source URL or a note | Yes |
-| A `pass` URL's host is not official or primary | Yes. The story is not quietly downgraded. |
+| A `pass` or `cut` entry has no `sourceTier`, or the tier does not match the URL | Yes |
+| A secondary `pass` whose text does not say `reports`, `reported`, or `according to` | Yes. The claim is unlabeled. |
+| The lead story, or the lede, is secondary-only | Yes. Conservative default. Tom can change `LEAD_MAY_BE_SECONDARY`. |
 | Lede verdict is not `pass`, or its URL is not also a passing story's URL | Yes |
 | A passing headline is missing from the copy, or a copy headline has no passing log entry | Yes |
 | A `cut` headline is still in the copy | Yes |
 | A `sentencesCut` string is still in the lede or any surviving story | Yes |
-| Passing stories &lt; 4 | Yes |
+| Official or primary passes &lt; 4 | Yes. Labeled secondary stories do not count. Tom can change `SECONDARY_COUNTS_TOWARD_MINIMUM`. |
+| `--write` outside 6:50–7:00 AM ET, or a checker timestamp or commit after 6:45 AM ET | Yes. `--check` does not apply this clock, so the evening validate job can run at night. |
 | `content/guide/daily/parkio-daily-YYYY-MM-DD.json` or the social file already exists | Yes. No overwrite, so a day the old path already wrote is not replaced after the email. |
 
 Official or primary hosts (the host itself or a subdomain): `disneyparksblog.com`, `disney.go.com`, `disneyexperiences.com`, `thewaltdisneycompany.com`, `d23.com`, `news.disney.com`, `disneyworld.com`, `disneyland.com`, `disneyparks.com`, `themeparks.wiki`.
 
-`themeparks.wiki` is included because the current checker uses it for hours and schedules, and the Nov 28 draft cites it for park hours. Fan sites are not on the list, including Laughing Place, WDWNT, AllEars, Disney Food Blog, Disney Tourist Blog, and Inside the Magic. A cut may cite the fan URL that failed. A pass may not.
+`themeparks.wiki` is `primary` (hours and schedules). Disney hosts above are `official`. Fan sites are `secondary`: `wdwnt.com`, `allears.net`, `disneyfoodblog.com`, `disneytouristblog.com`, `laughingplace.com`, `insidethemagic.net`, `blogmickey.com`. A secondary pass has to be labeled in the story text. Anything else fails.
 
 `www` and a trailing slash do not make two URLs different. Userinfo in the URL is rejected.
 
@@ -250,7 +247,7 @@ The JSON handed to the site is the existing DailyPost shape: the Drive title lin
 
 ## This pull request
 
-`.github/workflows/parkio-daily-checked.yml` is `workflow_dispatch` only (lines 18–19). There is no `schedule` and no `push`.
+`.github/workflows/parkio-daily-checked.yml` is `workflow_dispatch` only. There is no `schedule` and no `push`. `--write` refuses anything outside 6:50–7:00 AM ET, and the workflow does not pass a fake clock. `.github/workflows/parkio-daily-checked-validate.yml` is the evening-before check: `workflow_dispatch` only, no deploy.
 
 The commit job runs only when all three are true (lines 86–89), and the step repeats the check before it writes:
 
@@ -262,14 +259,15 @@ That variable is not created here. A merge, and a casual dispatch, validate at m
 
 `parkio-daily.yml` line 19 is still `cron: "0 11 * * *"`. The scheduler files are untouched, so the deployed 6:45 AM dispatch keeps running after this merges. That is deliberate.
 
-## Open questions for Tom
+## Tom's answers, recorded here
 
-1. Share **Parkio Daily drafts** with the checker's Google identity. It is unshared today. Which identity?
-2. Does `main` block a GitHub App from pushing, while still letting GitHub Actions push? The checker should not be able to push `main`.
-3. Is n8n workflow `XWPcRzW8r2chhoRt` actually off?
-4. Who can deploy `parkio-daily-scheduler`, and is that the worker that fired the Nov 24 6:46 AM dispatch? Cutover has to change the deployed crons, not only the git file.
-5. Is Cloudflare Pages still building `main`? `workers-preview.yml` lines 5–6 say yes. The Daily RCA says a push alone does not refresh parkio.info.
-6. Buttondown: the one observed send was 7:20 AM ET on Nov 13, and the poll interval is unknown. A 7:30 publish misses a 7:20 poll and waits for the next one. Is 7:30 still the right clock?
-7. Is the host list right, in particular `themeparks.wiki` for hours, and the exclusion of Disney Food Blog and the other fan sites? Today's live Nov 28 issue cites Disney Food Blog. Under this rule that story does not pass unless an official page confirms it.
-8. First send: one manual dispatch with `publish` true, then the scheduler deploy the next day? That is the order in section 2e unless you want the scheduler armed the same night.
-9. Close PR #52 without merging once the old build job is no longer the sender?
+These are design answers. They are not a go-ahead to cut over.
+
+1. Publish at 6:50 AM ET. The crons and the guard are in `docs/PARKIO-DAILY-CUTOVER.md`.
+2. Fan sites are allowed when the copy labels them as secondary reporting. Unlabeled fan-site claims fail. Secondary stories do not count toward the 4, and the lead may not be secondary-only, until Tom says otherwise.
+3. The checker is the Parkio Engineering Chief of Staff bot. It already has Drive access. No new share.
+4. The n8n Parkio Daily workflow is off. No cutover step.
+5. No supervised first send. The evening before arms the 6:50 schedule. The evening validate workflow is dispatch-only and does not deploy.
+6. Close PR #52 unmerged at cutover. This pull request does not close it.
+
+Still open, and not blocking the design: Buttondown's poll interval was observed once at 7:20 AM ET on Nov 13. A 6:50 publish is before that observation. Whether Pages' production branch is still connected is answered from GitHub checks in the 2026-11-28 read-only note: pushes to `main` did not get a Pages check, and the live site is the OpenNext Worker.

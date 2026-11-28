@@ -1,0 +1,90 @@
+name: Parkio Daily checked copy validate
+
+# Evening-before check. It validates the checked-copy schema, the
+# four-story rule, and the feed guid/link/pubDate shape. It never writes
+# a Daily file and never calls parkio-daily-publish.yml.
+#
+# workflow_dispatch only. There is no schedule, so merging this file
+# does not run it. The evening before the first new morning, dispatch it
+# by hand. See docs/PARKIO-DAILY-CUTOVER.md. Do not add a schedule in
+# this pull request. This job must stay read-only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional YYYY-MM-DD. When set, also check branch daily-checked/that date if it exists. The fixture is always checked."
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Validate schema, threshold, and feed identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install
+        run: npm ci
+
+      - name: Run the checked-copy tests
+        run: npx vitest run tests/ingestCheckedDaily.test.ts
+
+      - name: Check the committed fixture
+        run: |
+          node scripts/parkio-daily/ingestCheckedDaily.mjs --check \
+            --date 2026-11-28 \
+            --markdown fixtures/parkio-daily-checked/sample.md \
+            --log fixtures/parkio-daily-checked/sample.factcheck.json
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { validateCheckedIssue, feedIdentity } from './scripts/parkio-daily/ingestCheckedDaily.mjs';
+            const markdown = readFileSync('fixtures/parkio-daily-checked/sample.md', 'utf8');
+            const log = JSON.parse(readFileSync('fixtures/parkio-daily-checked/sample.factcheck.json', 'utf8'));
+            const result = validateCheckedIssue({ markdown, log, expectedDate: '2026-11-28' });
+            if (!result.ok) {
+              console.error(result.problems.join('\n'));
+              process.exit(1);
+            }
+            const id = feedIdentity(result.post);
+            if (id.guid !== 'https://parkio.info/guide/parkio-daily-2026-11-28') process.exit(1);
+            if (id.link !== id.guid || id.guidIsPermaLink !== true) process.exit(1);
+            if (id.pubDate !== new Date('2026-11-28T10:00:00Z').toUTCString()) process.exit(1);
+            console.log('fixture feed identity ok', id.guid, id.pubDate);
+          "
+
+      - name: Check tomorrow's branch when it already exists
+        env:
+          DATE_INPUT: ${{ inputs.date }}
+        run: |
+          if [ -n "$DATE_INPUT" ]; then
+            date="$DATE_INPUT"
+          else
+            date=$(TZ=America/New_York date -d 'tomorrow' +%Y-%m-%d)
+          fi
+          if ! [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::date must be YYYY-MM-DD (got: ${date})."
+            exit 1
+          fi
+          if git fetch --no-tags origin "refs/heads/daily-checked/${date}:refs/remotes/origin/daily-checked/${date}"; then
+            echo "Branch daily-checked/${date} exists. Checking it. This does not publish."
+            node scripts/parkio-daily/ingestCheckedDaily.mjs --check --date "$date" \
+              --read-from-commit "origin/daily-checked/${date}"
+          else
+            echo "No branch daily-checked/${date}. That is expected the evening before the doc exists. Fixture check already ran."
+          fi

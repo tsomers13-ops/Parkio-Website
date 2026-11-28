@@ -28,20 +28,36 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** Fewest passing stories that still count as a Daily. See the plan. */
+/** Fewest official or primary stories that still count as a Daily. See the plan. */
 export const MIN_PASSING_STORIES = 4;
+
+/**
+ * Conservative defaults, pending Tom's confirmation.
+ * Secondary-only stories may be published when the copy labels them as
+ * reporting, and they do not fill the four-story floor. The first story
+ * (the lead) has to be official or primary.
+ */
+export const SECONDARY_COUNTS_TOWARD_MINIMUM = false;
+export const LEAD_MAY_BE_SECONDARY = false;
+
+/** Drive doc must exist by this time. The repo does not read Drive. */
+export const DOC_DEADLINE_ET = { hour: 6, minute: 25 };
+/** Checker must finish, and the branch must be pushed, by this time. */
+export const BRANCH_ARRIVAL_ET = { hour: 6, minute: 45 };
+/** Scheduler fires here. --write allows this minute through the one below. */
+export const PUBLISH_ET = { hour: 6, minute: 50 };
+/** Minutes after 6:50 during which a slightly late dispatch may still write. */
+export const PUBLISH_GRACE_MINUTES = 10;
+/** Confirm the article is live. Does not publish. */
+export const HEALTH_CHECK_ET = { hour: 7, minute: 15 };
 
 export const CHECKER_AUTHOR_NAME = "parkio-daily-check";
 export const CHECKER_AUTHOR_EMAIL = "parkio-daily-check@users.noreply.github.com";
 
 export const FEED_SITE = "https://parkio.info";
 
-/**
- * Hosts a passing story may cite. Subdomains count (`disneyworld.disney.go.com`).
- * ThemeParks.wiki is the primary hours and schedule source the current
- * checker already uses; fan blogs are not on this list.
- */
-export const OFFICIAL_OR_PRIMARY_SUFFIXES = [
+/** Disney's own sites. Subdomains count (`disneyworld.disney.go.com`). */
+export const OFFICIAL_SUFFIXES = [
   "disneyparksblog.com",
   "disney.go.com",
   "disneyexperiences.com",
@@ -51,8 +67,29 @@ export const OFFICIAL_OR_PRIMARY_SUFFIXES = [
   "disneyworld.com",
   "disneyland.com",
   "disneyparks.com",
-  "themeparks.wiki",
 ];
+
+/** Hours and schedules. Not a fan blog, and not Disney's own copy. */
+export const PRIMARY_SUFFIXES = ["themeparks.wiki"];
+
+/**
+ * Fan sites. A pass is allowed only when the story text labels the claim
+ * as secondary reporting. An unlabeled claim fails.
+ */
+export const SECONDARY_SUFFIXES = [
+  "wdwnt.com",
+  "allears.net",
+  "disneyfoodblog.com",
+  "disneytouristblog.com",
+  "laughingplace.com",
+  "insidethemagic.net",
+  "blogmickey.com",
+];
+
+export const OFFICIAL_OR_PRIMARY_SUFFIXES = [...OFFICIAL_SUFFIXES, ...PRIMARY_SUFFIXES];
+
+/** "WDWNT reports", "reported by Laughing Place", "according to". */
+export const SECONDARY_ATTRIBUTION = /\b(reports?|reported|according to)\b/i;
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH_INDEX = {
@@ -178,11 +215,110 @@ export function canonicalSourceUrl(raw) {
   return `${url.protocol}//${host}${pathName}${url.search}`;
 }
 
-export function isOfficialOrPrimaryUrl(raw) {
+function hostMatches(host, suffixes) {
+  return suffixes.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
+/** @returns {"official"|"primary"|"secondary"|null} */
+export function sourceTierForUrl(raw) {
   const canonical = canonicalSourceUrl(raw);
-  if (!canonical) return false;
+  if (!canonical) return null;
   const host = new URL(canonical).hostname;
-  return OFFICIAL_OR_PRIMARY_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+  if (hostMatches(host, OFFICIAL_SUFFIXES)) return "official";
+  if (hostMatches(host, PRIMARY_SUFFIXES)) return "primary";
+  if (hostMatches(host, SECONDARY_SUFFIXES)) return "secondary";
+  return null;
+}
+
+export function isOfficialOrPrimaryUrl(raw) {
+  const tier = sourceTierForUrl(raw);
+  return tier === "official" || tier === "primary";
+}
+
+export function hasSecondaryAttribution(text) {
+  return SECONDARY_ATTRIBUTION.test(String(text ?? ""));
+}
+
+export function countsTowardMinimum(tier) {
+  if (tier === "official" || tier === "primary") return true;
+  if (tier === "secondary") return SECONDARY_COUNTS_TOWARD_MINIMUM;
+  return false;
+}
+
+export function etParts(instant) {
+  const date = instant instanceof Date ? instant : new Date(instant);
+  if (Number.isNaN(date.getTime())) return null;
+  const bag = {};
+  for (const part of new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date)) {
+    bag[part.type] = part.value;
+  }
+  let hour = Number(bag.hour);
+  if (hour === 24) hour = 0;
+  return {
+    date: `${bag.year}-${bag.month}-${bag.day}`,
+    minutes: hour * 60 + Number(bag.minute),
+  };
+}
+
+function clockMinutes(clock) {
+  return clock.hour * 60 + clock.minute;
+}
+
+function formatClock(clock) {
+  const hour = clock.hour % 12 || 12;
+  const suffix = clock.hour < 12 ? "AM" : "PM";
+  return `${hour}:${String(clock.minute).padStart(2, "0")} ${suffix} ET`;
+}
+
+/** Checker finish and branch push both have to land by 6:45 AM ET that day. */
+export function assertArrivedByDeadline(instant, issueDate, what) {
+  const parts = etParts(instant);
+  if (!parts || parts.date !== issueDate) {
+    return { ok: false, problems: [`${what} must fall on ${issueDate} in America/New_York`] };
+  }
+  if (parts.minutes > clockMinutes(BRANCH_ARRIVAL_ET)) {
+    return {
+      ok: false,
+      problems: [`${what} is after ${formatClock(BRANCH_ARRIVAL_ET)}; refusing to publish`],
+    };
+  }
+  return { ok: true, problems: [] };
+}
+
+/**
+ * --write is allowed from 6:50 AM ET up to, and not including, 7:00 AM ET
+ * on the issue date. One of the two UTC crons (10:50 UTC in EDT, 11:50 UTC
+ * in EST) is that local minute. The other is not, and the zone guard is
+ * this function. Outside the window the job fails and writes nothing.
+ */
+export function assertPublishWindow(now, issueDate) {
+  const parts = etParts(now);
+  if (!parts) return { ok: false, problems: ["publish clock is not a valid time"] };
+  if (parts.date !== issueDate) {
+    return {
+      ok: false,
+      problems: [`publish window is ${formatClock(PUBLISH_ET)} on ${issueDate}; the clock is on ${parts.date}`],
+    };
+  }
+  const start = clockMinutes(PUBLISH_ET);
+  const end = start + PUBLISH_GRACE_MINUTES;
+  if (parts.minutes < start || parts.minutes >= end) {
+    return {
+      ok: false,
+      problems: [
+        `publish window is ${formatClock(PUBLISH_ET)} through 7:00 AM ET; refusing to publish outside it`,
+      ],
+    };
+  }
+  return { ok: true, problems: [] };
 }
 
 export function sourceLabel(raw) {
@@ -407,7 +543,14 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
   } else {
     if (lede.verdict !== "pass") problems.push("lede did not pass fact-check");
     if (!canonicalSourceUrl(lede.sourceUrl)) problems.push("lede is missing a source URL");
-    else if (!isOfficialOrPrimaryUrl(lede.sourceUrl)) problems.push("lede source URL is not an official or primary source");
+    else if (sourceTierForUrl(lede.sourceUrl) !== "official" && sourceTierForUrl(lede.sourceUrl) !== "primary") {
+      problems.push("lede source must be official or primary");
+    }
+    if (lede.sourceTier !== "official" && lede.sourceTier !== "primary") {
+      problems.push('lede sourceTier must be "official" or "primary"');
+    } else if (canonicalSourceUrl(lede.sourceUrl) && lede.sourceTier !== sourceTierForUrl(lede.sourceUrl)) {
+      problems.push("lede sourceTier does not match its source URL");
+    }
     requireNote(lede.note, "lede", problems);
     ledeSentences.push(...requireSentencesCut(lede.sentencesCut, "lede", problems));
   }
@@ -434,9 +577,24 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
       problems.push(`${label} (${headline}) verdict must be "pass" or "cut"`);
     }
     if (!canonicalSourceUrl(story.sourceUrl)) problems.push(`${label} (${headline}) is missing a source URL`);
+    const derivedTier = sourceTierForUrl(story.sourceUrl);
+    if (story.sourceTier !== "official" && story.sourceTier !== "primary" && story.sourceTier !== "secondary") {
+      problems.push(`${label} (${headline}) sourceTier must be "official", "primary", or "secondary"`);
+    } else if (derivedTier && story.sourceTier !== derivedTier) {
+      problems.push(`${label} (${headline}) sourceTier ${story.sourceTier} does not match the source URL (${derivedTier})`);
+    } else if (canonicalSourceUrl(story.sourceUrl) && !derivedTier) {
+      problems.push(`${label} (${headline}) source URL is not a known official, primary, or secondary host`);
+    }
     requireNote(story.note, `${label} (${headline})`, problems);
     const sentences = requireSentencesCut(story.sentencesCut, `${label} (${headline})`, problems);
-    const entry = { headline, verdict: story.verdict, sourceUrl: story.sourceUrl, sentencesCut: sentences, note: story.note };
+    const entry = {
+      headline,
+      verdict: story.verdict,
+      sourceUrl: story.sourceUrl,
+      sourceTier: story.sourceTier,
+      sentencesCut: sentences,
+      note: story.note,
+    };
     if (story.verdict === "pass") passes.push(entry);
     else if (story.verdict === "cut") cuts.push(entry);
   }
@@ -453,8 +611,17 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
     if (canonicalSourceUrl(story.sourceUrl) !== canonicalSourceUrl(logged.sourceUrl)) {
       problems.push(`story ${JSON.stringify(story.headline)} Source: URL does not match the fact-check log`);
     }
-    if (!isOfficialOrPrimaryUrl(logged.sourceUrl)) {
-      problems.push(`story ${JSON.stringify(story.headline)} passed with a source that is not official or primary`);
+    if (logged.sourceTier === "secondary" && !hasSecondaryAttribution(`${story.headline} ${story.body}`)) {
+      problems.push(
+        `story ${JSON.stringify(story.headline)} is backed only by a fan site and is not labeled as secondary reporting`,
+      );
+    }
+  }
+  const lead = markdownStories[0];
+  if (lead && !LEAD_MAY_BE_SECONDARY) {
+    const leadLog = passes.find((entry) => entry.headline === lead.headline);
+    if (leadLog && leadLog.sourceTier === "secondary") {
+      problems.push("the lead story is secondary-only; it must be official or primary");
     }
   }
   for (const entry of passes) {
@@ -488,12 +655,18 @@ export function validateCheckedIssue({ markdown, log, expectedDate }) {
     if (!grounded) problems.push("lede source URL must be the source URL of a story that passed");
   }
 
-  if (passes.length < MIN_PASSING_STORIES) {
-    problems.push(`only ${passes.length} ${passes.length === 1 ? "story" : "stories"} passed; minimum is ${MIN_PASSING_STORIES}`);
+  const qualifying = passes.filter(
+    (entry) => byHeadline.has(entry.headline) && countsTowardMinimum(entry.sourceTier),
+  );
+  if (qualifying.length < MIN_PASSING_STORIES) {
+    const noun = qualifying.length === 1 ? "story" : "stories";
+    problems.push(
+      `only ${qualifying.length} official or primary ${noun} passed; secondary stories do not count; minimum is ${MIN_PASSING_STORIES}`,
+    );
   }
 
   const checkedAt = typeof record.checkedAt === "string" ? record.checkedAt : undefined;
-  return finish(problems, draft, passes.length, cuts.length, passes, checkedAt);
+  return finish(problems, draft, qualifying.length, cuts.length, passes, checkedAt);
 }
 
 function finish(problems, draft, passed, cut, passes = [], checkedAt) {
@@ -529,7 +702,11 @@ export function buildDailyPost(draft, passes, counts) {
     const item = {
       title: story.headline,
       body: story.body,
-      source: { label: sourceLabel(story.sourceUrl), url: story.sourceUrl },
+      source: {
+        label: sourceLabel(story.sourceUrl),
+        url: story.sourceUrl,
+        tier: logged?.sourceTier,
+      },
     };
     const parkSlug = inferParkSlug(`${story.headline} ${story.body}`);
     if (parkSlug) item.parkSlug = parkSlug;
@@ -558,6 +735,8 @@ export function buildDailyPost(draft, passes, counts) {
         passed: counts.passed,
         cut: counts.cut,
         minimum: MIN_PASSING_STORIES,
+        secondaryCountsTowardMinimum: SECONDARY_COUNTS_TOWARD_MINIMUM,
+        leadMayBeSecondary: LEAD_MAY_BE_SECONDARY,
       },
     },
   };
@@ -638,7 +817,8 @@ export function readCheckedCommit(cwd, rev, date) {
   try {
     const markdown = git(cwd, ["show", `${rev}:${checkedMarkdownRel(date)}`]);
     const log = git(cwd, ["show", `${rev}:${checkedLogRel(date)}`]);
-    return { ok: true, problems: [], markdown, log };
+    const committerAt = git(cwd, ["show", "-s", "--format=%cI", rev]).trim();
+    return { ok: true, problems: [], markdown, log, committerAt };
   } catch {
     return { ok: false, problems: [`checked-copy commit ${rev} is missing the markdown or the fact-check log`] };
   }
@@ -686,6 +866,7 @@ function main(argv) {
 
   let markdown;
   let logText;
+  let committerAt;
   const rev = argValue(argv, "--read-from-commit");
   if (rev) {
     const commit = readCheckedCommit(root, rev, expectedDate);
@@ -695,6 +876,7 @@ function main(argv) {
     }
     markdown = commit.markdown;
     logText = commit.log;
+    committerAt = commit.committerAt;
   } else {
     const markdownPath = argValue(argv, "--markdown") || path.join(root, checkedMarkdownRel(expectedDate));
     const logPath = argValue(argv, "--log") || path.join(root, checkedLogRel(expectedDate));
@@ -725,6 +907,21 @@ function main(argv) {
   if (!write) {
     printResult({ ...result, post });
     return 0;
+  }
+  const nowArg = argValue(argv, "--now");
+  const now = nowArg ? new Date(nowArg) : new Date();
+  const timetable = [
+    ...assertPublishWindow(now, expectedDate).problems,
+    ...assertArrivedByDeadline(record.checkedAt, expectedDate, "the checker").problems,
+  ];
+  if (!rev) {
+    timetable.push("refusing to write without --read-from-commit; the branch arrival time has to be checked");
+  } else {
+    timetable.push(...assertArrivedByDeadline(committerAt, expectedDate, "the checked-copy commit").problems);
+  }
+  if (timetable.length > 0) {
+    printResult({ ok: false, problems: timetable });
+    return 1;
   }
   const written = writeDailyPost({ root, post });
   if (!written.ok) {

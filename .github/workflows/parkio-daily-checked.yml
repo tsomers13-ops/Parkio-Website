@@ -12,8 +12,10 @@ name: Parkio Daily checked copy
 #   - the publish input is true (default false)
 #   - the repository variable PARKIO_DAILY_NEW_PIPELINE is exactly enabled
 # That variable is not set by the pull request that added this file.
-# Do not add a schedule here. Cutover is docs/PARKIO-DAILY-NEW-PIPELINE.md,
-# and it happens only after Tom says the old generators are off.
+# Do not add a schedule here. The 6:50 AM ET clock is enforced inside
+# ingestCheckedDaily.mjs on a real write, and the crons that will call
+# this workflow are in docs/PARKIO-DAILY-CUTOVER.md. They are not enabled
+# by this file. Do not pass --now.
 
 on:
   workflow_dispatch:

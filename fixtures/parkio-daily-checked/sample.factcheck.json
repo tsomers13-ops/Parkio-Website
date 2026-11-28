@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-28",
+  "draftTitle": "Parkio Daily 2026-11-28",
+  "checkedAt": "2026-11-28T06:30:00-05:00",
+  "checker": "grok",
+  "lede": {
+    "verdict": "pass",
+    "sourceUrl": "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/",
+    "sourceTier": "official",
+    "sentencesCut": [],
+    "note": "The lede only names the festival story, which passed."
+  },
+  "stories": [
+    {
+      "headline": "Today's Walt Disney World hours",
+      "verdict": "pass",
+      "sourceUrl": "https://www.themeparks.wiki",
+      "sourceTier": "primary",
+      "sentencesCut": [],
+      "note": "Hours match ThemeParks.wiki."
+    },
+    {
+      "headline": "EPCOT Festival of the Holidays",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on the Disney Parks Blog."
+    },
+    {
+      "headline": "Bucky Barnes and Yelena Belova",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on the Disney Parks Blog."
+    },
+    {
+      "headline": "Jollywood Nights tickets",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyworld.disney.go.com/entertainment/hollywood-studios/jollywood-nights/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on Disney World's page."
+    }
+  ]
+}
