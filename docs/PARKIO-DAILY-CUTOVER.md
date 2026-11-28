@@ -23,11 +23,11 @@ Three deadlines:
 
 | What | Time | Who enforces it |
 | --- | --- | --- |
-| Drive doc exists | **6:25 AM ET** | The Claude task. The repo does not read Drive. |
+| Drive doc exists | **6:10 AM ET** | The Claude task. The repo does not read Drive. The checker starts at about 6:10. |
 | Checker finished, and `daily-checked/YYYY-MM-DD` pushed | **6:45 AM ET** | `--write` refuses a `checkedAt` or a commit after 6:45 AM ET. A missing branch fails the check job, which is the alert, and writes nothing. |
 | Health check | **7:15 AM ET** | The scheduler dispatches `parkio-daily-health-check.yml`. It does not publish. |
 
-**Timing flag.** The standing instruction was that the doc lands "before 7 AM". 7:00 AM is after a 6:50 AM publish, so a doc that arrives at 6:55 misses the issue. The only doc observed was created at **6:25:22 AM ET on 2026-11-28**. That fits a 6:25 deadline, a 6:45 checker deadline, and a 6:50 publish. Move the Claude task from "before 7 AM" to "by 6:25 AM ET". If a later doc regularly misses 6:25, the whole clock has to move together. Do not publish at 6:50 and keep a 7:00 doc deadline.
+**Timing flag.** The standing instruction was that the doc lands "before 7 AM". 7:00 AM is after a 6:50 AM publish, so a doc that arrives at 6:55 misses the issue. The only doc observed was created at **6:25:22 AM ET on 2026-11-28**. Tom set the Claude doc deadline at **6:10 AM ET**. The checker starts at about 6:10. The checked-branch push deadline stays **6:45 AM ET**, and publish stays **6:50 through 6:59:59**. If a later doc regularly misses 6:10, the whole clock has to move together. Do not publish at 6:50 and keep a 7:00 doc deadline.
 
 ## Merge PR #57 only on the cutover evening
 
@@ -61,7 +61,7 @@ Rollback: open the ruleset and set Enforcement status to Disabled, or delete it.
 
 ### 2. Checker app, after the ruleset is Active
 
-**only Tom does.** No key is pasted into chat, a pull request, or the repo. The private key goes into the Parkio Engineering Chief of Staff bot's secret form, which already has Drive access. There is no new Drive share.
+**only Tom does.** No key is pasted into chat, a pull request, or the repo. The checker is a scheduled routine on the Parkio (marketing) Chief of Staff bot. The App private key is one line of base64-encoded PEM in that bot's own secret store, `PARKIO_CHECKER_APP_KEY_B64`. The bot sets that variable. How to make the line, and how the bot decodes it, are in `docs/PARKIO-DAILY-CHECKER-RUNBOOK.md`. This repo does not create a Drive share.
 
 Compare:
 
@@ -79,11 +79,11 @@ Clicks:
 5. Repository permissions: **Contents** = Read and write. Leave **Metadata** at Read. Every other permission stays **No access**.
 6. Where can this GitHub App be installed: **Only on this account**.
 7. **Create GitHub App**.
-8. On the app page, **Generate a private key**. A `.pem` downloads. Do not open it into chat. In the Chief of Staff bot's secret form, store the app id and that key under the bot's own GitHub credential fields. Close the file.
+8. On the app page, **Generate a private key**. A `.pem` downloads. Do not open it into chat. On Linux, `base64 -w0 key.pem`. On macOS, `base64 -i key.pem | tr -d '\n'`. Paste that single line only into the marketing Chief of Staff bot's secret form as `PARKIO_CHECKER_APP_KEY_B64`. Put the App ID and the installation ID, which are not secrets, in `PARKIO_CHECKER_APP_ID` and `PARKIO_CHECKER_APP_INSTALLATION_ID` on that same bot. Close the `.pem`.
 9. **Install App** → **Only select repositories** → **Parkio-Website** → Install.
 10. Confirm `protect-main` is Active and this app is not on its bypass list before the bot's first push.
 
-The bot pushes `daily-checked/YYYY-MM-DD` as `parkio-daily-check <parkio-daily-check@users.noreply.github.com>`, and that commit may contain only the two checked-copy files.
+The marketing Chief of Staff bot reads the Claude doc at about 6:10 AM ET and pushes `daily-checked/YYYY-MM-DD` by 6:45 AM ET as `parkio-daily-check <parkio-daily-check@users.noreply.github.com>`. That commit may contain only the two checked-copy files. The procedure is `docs/PARKIO-DAILY-CHECKER-RUNBOOK.md`.
 
 Rollback: uninstall the app and delete the key from the bot's secret form. Branches it already pushed stay until someone deletes them. They are not merged.
 
@@ -200,6 +200,12 @@ Rollback: reopen the pull request. It is not on `main`, so reopening it does not
 ### 7. n8n
 
 **No step.** Tom has confirmed the n8n Parkio Daily workflow is off. Do not re-import `n8n/parkio-daily.json`.
+
+### 8. Move the Claude doc task to 6:10 AM ET
+
+**only Tom does.** On this cutover evening, move his Claude Drive-doc task so the doc is ready by 6:10 AM ET. The marketing Chief of Staff fact-check starts at about 6:10. The push deadline stays 6:45. Publish stays 6:50 through 6:59:59.
+
+Rollback: move the Claude task back. This repo does not read Drive, so reverting the task does not change git.
 
 ## Evening-before check
 

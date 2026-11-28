@@ -1,0 +1,358 @@
+# Parkio Daily checker runbook
+
+This is the morning procedure for the scheduled Grok routine on the Parkio (marketing) Chief of Staff bot. It reads the Claude Google Doc, fact-checks it, and pushes one branch. It does not publish and it does not email.
+
+The rules below are what `scripts/parkio-daily/ingestCheckedDaily.mjs` and `.github/workflows/parkio-daily-checked.yml` enforce on this branch. The repo does not read Drive.
+
+On any failure, push nothing. Do not push a partial file or a file that has not passed the validator. Report the reason to the Parkio Engineering Chief of Staff.
+
+## Clock, America/New_York
+
+| What | Time | Who |
+| --- | --- | --- |
+| Claude Drive doc is due | **6:10 AM ET** | Claude. Tom moves that task on the cutover evening. |
+| Checker starts | **about 6:10 AM ET** | This bot, once the doc is there. |
+| Branch pushed | **by 6:45 AM ET** | This bot. |
+| Publish window | **6:50 AM ET through 6:59:59 AM ET** | The site workflow. This bot does not publish. |
+
+`DOC_DEADLINE_ET` in `ingestCheckedDaily.mjs` is `{ hour: 6, minute: 10 }`. `BRANCH_ARRIVAL_ET` is `{ hour: 6, minute: 45 }`. `PUBLISH_ET` is `{ hour: 6, minute: 50 }` and `PUBLISH_GRACE_MINUTES` is `10`. `assertPublishWindow` allows a clock minute from 6:50 inclusive up to, and not including, 7:00. That is 6:50:00 through 6:59:59. The function compares minutes, not seconds.
+
+The only Drive doc observed so far was created at 6:25:22 AM ET on 2026-11-28. That is a historical time. It is not the deadline.
+
+## What this bot does
+
+1. Read the Google Doc titled `Parkio Daily YYYY-MM-DD` in the Drive folder **Parkio Daily drafts**. `YYYY-MM-DD` is today's date in `America/New_York`.
+2. Fact-check every sentence against an official, primary, or allowed fan-site source.
+3. Write the two files below. The title line stays the long date. Do not invent a headline. Do not invent a What to do line.
+4. Run the validator. If it exits non-zero, stop.
+5. Make one commit on `daily-checked/YYYY-MM-DD`, based on `origin/main`, and push it by 6:45 AM ET.
+
+A sentence that cannot be confirmed is cut from the copy and listed in `sentencesCut`. A story whose core cannot be confirmed is omitted from the markdown and logged with `verdict: "cut"`.
+
+## Files
+
+Both paths are relative to the repo root. `YYYY-MM-DD` is the Eastern issue date.
+
+| File | Path |
+| --- | --- |
+| Checked copy | `content/daily-checked/parkio-daily-YYYY-MM-DD.md` |
+| Fact-check log | `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` |
+
+The tip commit's diff against its parent may contain only those two paths. `assertCheckedCommit` compares the sorted `git diff --name-only` of `REV^..REV` with exactly those two names.
+
+## Checked copy
+
+The first non-empty line is the title. It must match:
+
+```text
+Parkio Daily, Weekday, Month D, YYYY
+```
+
+`Weekday` is the English weekday of that calendar date. `Month` is the English month name. `D` has no leading zero. The weekday is checked with `weekdayForIssueDate`, which formats `YYYY-MM-DDT00:00:00Z` in UTC. A title that is only `Parkio Daily: some headline` fails. There is no headline field and no What to do field. Do not add either.
+
+Then one lede paragraph. Then numbered stories, `1.` through `N.`, with no gaps and no duplicate headlines. Each story is a headline line, one or more body lines, and a final `Source:` line. An empty body or a missing `Source:` fails. Text after the stories fails.
+
+`Source:` is `Source: ` plus an `http` or `https` URL. A markdown link `[label](url)` is accepted, and the URL is taken from the parentheses. Angle brackets around the URL are stripped. `www.` and a trailing slash do not make two URLs different. A URL with a username or password is rejected. Drive backslash escapes (`1\.`, `https\://`) are accepted.
+
+The RSS `<title>` will be this date title. The lede will be the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item. This bot still writes the bodies. It does not write `parkioInsight` or a What to do line.
+
+### Minimal valid copy
+
+This is the committed fixture `fixtures/parkio-daily-checked/sample.md`. It is a format example. It is not a new issue to publish.
+
+```markdown
+Parkio Daily, Saturday, November 28, 2026
+
+Jollywood Nights and the EPCOT festival lead a holiday Saturday.
+
+1. Today's Walt Disney World hours
+Magic Kingdom is open 9 AM to 11 PM, EPCOT 9 AM to 9 PM, Disney's Hollywood Studios 9 AM to 7 PM, and Disney's Animal Kingdom 8 AM to 6 PM.
+Source: https://www.themeparks.wiki
+
+2. EPCOT Festival of the Holidays
+The festival is open at EPCOT through December 30.
+Source: https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/
+
+3. Bucky Barnes and Yelena Belova
+Bucky Barnes and Yelena Belova meet guests at Avengers Campus.
+Source: https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/
+
+4. Jollywood Nights tickets
+Jollywood Nights returns to Disney's Hollywood Studios.
+Source: https://disneyworld.disney.go.com/entertainment/hollywood-studios/jollywood-nights/
+```
+
+## Fact-check log
+
+Path: `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json`. One JSON object.
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| `date` | yes | `YYYY-MM-DD`, equal to the issue date and to the title date. |
+| `draftTitle` | yes | Exactly `Parkio Daily YYYY-MM-DD`. Not the long date title. |
+| `checkedAt` | yes | An instant whose `America/New_York` calendar date is the issue date. `--write` also requires it at or before 6:45 AM ET. Set it to the time the check finished. |
+| `checker` | yes | Exactly `grok`. |
+| `lede` | yes | Object. `verdict` must be `pass`. |
+| `lede.sourceUrl` | yes | `http` or `https`. Tier must be official or primary. It must equal the `Source:` URL of a story that passed and is still in the copy. |
+| `lede.sourceTier` | yes | `official` or `primary`, and it must match the URL. |
+| `lede.sentencesCut` | yes | Array of strings. Empty is allowed. Each string must be absent from the lede and from every surviving story. |
+| `lede.note` | yes | Non-empty string. |
+| `stories` | yes | Array. Each entry is an object. Headlines are unique after whitespace collapse. |
+
+Each story entry:
+
+| Field | Required | Rule |
+| --- | --- | --- |
+| `headline` | yes | Exact headline from the copy, for a pass. A cut headline must not appear in the copy. |
+| `verdict` | yes | `pass` or `cut`. |
+| `sourceUrl` | yes | `http` or `https`. For a pass, the canonical URL must equal the copy's `Source:` line. |
+| `sourceTier` | yes | `official`, `primary`, or `secondary`, and it must be the tier of that URL. |
+| `sentencesCut` | yes | Array of strings. Each must be absent from the surviving lede and stories. |
+| `note` | yes | Non-empty string. |
+
+There is no optional What to do field and no headline field beyond `headline`.
+
+### Source tiers
+
+The host, or a subdomain of it, after `www.` is removed:
+
+| Tier | Hosts |
+| --- | --- |
+| `official` | `disneyparksblog.com`, `disney.go.com`, `disneyexperiences.com`, `thewaltdisneycompany.com`, `d23.com`, `news.disney.com`, `disneyworld.com`, `disneyland.com`, `disneyparks.com` |
+| `primary` | `themeparks.wiki` |
+| `secondary` | `wdwnt.com`, `allears.net`, `disneyfoodblog.com`, `disneytouristblog.com`, `laughingplace.com`, `insidethemagic.net`, `blogmickey.com` |
+
+Any other host fails. `sourceTier` that does not match the URL fails.
+
+### Fan sites
+
+`SECONDARY_COUNTS_TOWARD_MINIMUM` is `false`. `LEAD_MAY_BE_SECONDARY` is `false`. Tom kept both.
+
+A secondary pass is allowed only when the story headline plus body matches `/\b(reports?|reported|according to)\b/i`. An unlabeled fan-site claim fails the whole issue. Secondary passes do not count toward the minimum. The first story in the copy is the lead. Its source must be official or primary. The lede source must be official or primary.
+
+The minimum is `MIN_PASSING_STORIES`, which is **4**. Those four must be official or primary, present in the copy, and `verdict: "pass"`. Fewer than four fails. A cut story that is still in the copy fails. A passing log headline that is missing from the copy fails. A copy story with no passing log entry fails.
+
+### Minimal valid log
+
+This matches the copy above. It is the committed fixture `fixtures/parkio-daily-checked/sample.factcheck.json`.
+
+```json
+{
+  "date": "2026-11-28",
+  "draftTitle": "Parkio Daily 2026-11-28",
+  "checkedAt": "2026-11-28T06:30:00-05:00",
+  "checker": "grok",
+  "lede": {
+    "verdict": "pass",
+    "sourceUrl": "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/",
+    "sourceTier": "official",
+    "sentencesCut": [],
+    "note": "The lede only names the festival story, which passed."
+  },
+  "stories": [
+    {
+      "headline": "Today's Walt Disney World hours",
+      "verdict": "pass",
+      "sourceUrl": "https://www.themeparks.wiki",
+      "sourceTier": "primary",
+      "sentencesCut": [],
+      "note": "Hours match ThemeParks.wiki."
+    },
+    {
+      "headline": "EPCOT Festival of the Holidays",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyparksblog.com/disney-experiences/festival-of-the-holidays/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on the Disney Parks Blog."
+    },
+    {
+      "headline": "Bucky Barnes and Yelena Belova",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyparksblog.com/disney-experiences/avengers-doomsday-at-disney-parks/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on the Disney Parks Blog."
+    },
+    {
+      "headline": "Jollywood Nights tickets",
+      "verdict": "pass",
+      "sourceUrl": "https://disneyworld.disney.go.com/entertainment/hollywood-studios/jollywood-nights/",
+      "sourceTier": "official",
+      "sentencesCut": [],
+      "note": "Confirmed on Disney World's page."
+    }
+  ]
+}
+```
+
+A cut entry uses the same fields with `"verdict": "cut"`. Its headline must not be a heading in the markdown, and its `sentencesCut` strings must not remain in the surviving text. Zero cut entries is valid, as in the example.
+
+`checkedAt` of `2026-11-28T06:30:00-05:00` is 6:30 AM ET, which is before 6:45. Use the real finish time. Do not copy 6:30 if the check finished at a different minute.
+
+## Branch
+
+| Rule | Value |
+| --- | --- |
+| Name | `daily-checked/YYYY-MM-DD`, Eastern issue date. |
+| Base | `origin/main`, fetched that morning. The tip commit must have a parent. `readCheckedCommit` rejects a commit with no parent. |
+| Commits | One commit on top of that base. The tip diff against its parent is only the two files above. |
+| Author | `parkio-daily-check <parkio-daily-check@users.noreply.github.com>`. `CHECKER_AUTHOR_NAME` and `CHECKER_AUTHOR_EMAIL`. The author name and email are checked. The committer name is not. |
+| Committer time | `git show -s --format=%cI` must fall on the issue date in `America/New_York` and at or before 6:45 AM ET. `--write` enforces this. Do not backdate the commit. Create it when the check is finished, and push it by 6:45. |
+| Force-push | Do not force-push. Nothing in the validator or the workflow authorizes a force-push. If the remote branch already exists, leave it and report that. |
+| `main` | Never push `main`. The GitHub App is not on the `protect-main` bypass list. |
+
+The publish commit on `main` is a different identity, `parkio-daily-bot`. This bot does not use that identity and does not make that commit.
+
+```bash
+git fetch origin main
+git checkout -B "daily-checked/${DATE}" origin/main
+# write the two files, then:
+git add -- \
+  "content/daily-checked/parkio-daily-${DATE}.md" \
+  "content/daily-checked/parkio-daily-${DATE}.factcheck.json"
+GIT_AUTHOR_NAME=parkio-daily-check \
+GIT_AUTHOR_EMAIL=parkio-daily-check@users.noreply.github.com \
+GIT_COMMITTER_NAME=parkio-daily-check \
+GIT_COMMITTER_EMAIL=parkio-daily-check@users.noreply.github.com \
+git commit -m "Check Parkio Daily ${DATE}"
+```
+
+## Validate before pushing
+
+From the repo root, before the commit:
+
+```bash
+node scripts/parkio-daily/ingestCheckedDaily.mjs --check --date "$DATE" \
+  --markdown "content/daily-checked/parkio-daily-${DATE}.md" \
+  --log "content/daily-checked/parkio-daily-${DATE}.factcheck.json"
+```
+
+After the commit, this also checks the author and that the tip diff is only the two files:
+
+```bash
+node scripts/parkio-daily/ingestCheckedDaily.mjs --check --date "$DATE" \
+  --read-from-commit HEAD
+```
+
+Both must exit 0. `--check` does not apply the 6:45 clock. `--write` does, and this bot must not run `--write`. Do not pass `--now`. A non-zero exit means push nothing.
+
+## GitHub App token and push
+
+The bot sets these. Tom fills them after he creates the `Parkio Daily Checker` app. They are not in this repo, and the numeric IDs do not exist until that app exists.
+
+| Name | Secret | Where it comes from |
+| --- | --- | --- |
+| `PARKIO_CHECKER_APP_ID` | no | The number on the GitHub App page. |
+| `PARKIO_CHECKER_APP_INSTALLATION_ID` | no | The number in the installation URL after **Install App** on **Parkio-Website** only. |
+| `PARKIO_CHECKER_APP_KEY_B64` | yes | One line of base64, the PEM private key. The bot's own secret store. |
+
+Tom makes the key line from the downloaded `.pem` and pastes it only into that secret form. On Linux: `base64 -w0 key.pem`. On macOS: `base64 -i key.pem | tr -d '\n'`. He does not paste it into chat, a pull request, a commit, or a log. He closes the `.pem`.
+
+The bot decodes the key in memory:
+
+```javascript
+const pem = Buffer.from(process.env.PARKIO_CHECKER_APP_KEY_B64, "base64").toString("utf8");
+```
+
+Do not `console.log` that string. If a tool cannot take the PEM string and a file is unavoidable, write it to a `mkdtemp` file with mode `0600`, delete that directory on `exit` and on signals, and never `cat` or `echo` the file.
+
+The push below signs a JWT with `RS256`, `iat` 60 seconds in the past, and `exp` 9 minutes ahead (under the 10-minute maximum). It POSTs `https://api.github.com/app/installations/{id}/access_tokens`. It pushes over HTTPS. The token is the password handed to Git by `GIT_ASKPASS`. The username is `x-access-token`. The remote URL stored for the push is `https://github.com/tsomers13-ops/Parkio-Website.git` with no token in it. `credential.helper` is empty so Git does not write the token into `.git/config`. The askpass file is deleted after the push. The snippet prints only an HTTP status when the token request fails. It does not print the key, the JWT, or the token.
+
+```javascript
+import { createSign } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const appId = process.env.PARKIO_CHECKER_APP_ID;
+const installationId = process.env.PARKIO_CHECKER_APP_INSTALLATION_ID;
+const pem = Buffer.from(process.env.PARKIO_CHECKER_APP_KEY_B64, "base64").toString("utf8");
+const now = Math.floor(Date.now() / 1000);
+const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+const payload = Buffer.from(JSON.stringify({
+  iat: now - 60,
+  exp: now + 9 * 60,
+  iss: appId,
+})).toString("base64url");
+const unsigned = `${header}.${payload}`;
+const signer = createSign("RSA-SHA256");
+signer.update(unsigned);
+signer.end();
+const jwt = `${unsigned}.${signer.sign(pem).toString("base64url")}`;
+
+const tokenRes = await fetch(
+  `https://api.github.com/app/installations/${installationId}/access_tokens`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${jwt}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "parkio-daily-check",
+    },
+  },
+);
+if (!tokenRes.ok) {
+  console.error(`installation token request failed: HTTP ${tokenRes.status}`);
+  process.exit(1);
+}
+const token = (await tokenRes.json()).token;
+
+const dir = mkdtempSync(path.join(tmpdir(), "parkio-askpass-"));
+const askpass = path.join(dir, "askpass");
+writeFileSync(askpass, `#!/bin/sh
+case "$1" in
+  *[Uu]sername*) printf '%s\\n' x-access-token ;;
+  *) printf '%s\\n' "$PARKIO_GH_TOKEN" ;;
+esac
+`);
+chmodSync(askpass, 0o700);
+const date = process.env.PARKIO_ISSUE_DATE;
+const push = spawnSync(
+  "git",
+  [
+    "-c", "credential.helper=",
+    "push",
+    "https://github.com/tsomers13-ops/Parkio-Website.git",
+    `HEAD:daily-checked/${date}`,
+  ],
+  {
+    env: {
+      ...process.env,
+      GIT_ASKPASS: askpass,
+      GIT_TERMINAL_PROMPT: "0",
+      PARKIO_GH_TOKEN: token,
+    },
+    stdio: ["ignore", "inherit", "inherit"],
+  },
+);
+rmSync(dir, { recursive: true, force: true });
+process.exit(push.status ?? 1);
+```
+
+Do not add `--force`. After the process exits, the token and the PEM exist only in memory that has exited. Do not write either into the remote URL, a log, or a commit.
+
+## If something fails
+
+Push nothing. Do not push a half-written markdown, a log that failed validation, or a commit that `--read-from-commit HEAD` rejected. Report the reason to the Parkio Engineering Chief of Staff.
+
+| Failure | What to do |
+| --- | --- |
+| Doc missing at about 6:10 | Wait only inside the window you still have before 6:45. If it is still missing, push nothing and report that the doc was missing. |
+| Validator exits non-zero | Push nothing. Report the validator's `::error::` lines. |
+| Token request fails, or `git push` exits non-zero | Push nothing further. Report the HTTP status or the git exit code. Do not print the token or the key. |
+| The clock is past 6:45 | Push nothing. A commit whose committer time is after 6:45 is refused by `--write`. |
+
+When `daily-checked/YYYY-MM-DD` is missing, `.github/workflows/parkio-daily-checked.yml` runs `git fetch` for that ref. The fetch failure prints `No checked copy for ${date} (branch daily-checked/${date} is missing). Nothing will publish.` and the check job exits 1. The commit job `needs` the check job, so it does not run. `ingestCheckedDaily.mjs --write` is not called. No `content/guide/daily/parkio-daily-YYYY-MM-DD.json` is written, `social.mjs` is not run, and `parkio-daily-publish.yml` is not called. The feed gains no item. Buttondown has nothing new to send.
+
+The same outcome holds when the branch exists but validation fails: the check job exits 1, and nothing is written. When the branch exists but the committer time or `checkedAt` is after 6:45, `--check` can still pass, because `--check` does not apply that clock, and `--write` then refuses. Nothing is written in that case either. Do not rely on that. Do not push after 6:45.
+
+## Never
+
+- Push `main`, or any branch other than `daily-checked/YYYY-MM-DD`.
+- Force-push.
+- Edit a workflow, `wrangler` config, or any file outside the two checked-copy paths in that commit.
+- Put a token, a private key, or `PARKIO_CHECKER_APP_KEY_B64` in the repo, a log, chat, or `.git/config`.
+- Run `--write`, dispatch `parkio-daily-checked.yml`, dispatch `parkio-daily.yml`, or run `parkio-daily-publish.yml`.
+- Send email, including by creating a feed item. This bot does not write the Daily JSON.

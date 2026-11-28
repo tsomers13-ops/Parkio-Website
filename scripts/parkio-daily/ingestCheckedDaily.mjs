@@ -41,7 +41,7 @@ export const SECONDARY_COUNTS_TOWARD_MINIMUM = false;
 export const LEAD_MAY_BE_SECONDARY = false;
 
 /** Drive doc must exist by this time. The repo does not read Drive. */
-export const DOC_DEADLINE_ET = { hour: 6, minute: 25 };
+export const DOC_DEADLINE_ET = { hour: 6, minute: 10 };
 /** Checker must finish, and the branch must be pushed, by this time. */
 export const BRANCH_ARRIVAL_ET = { hour: 6, minute: 45 };
 /** Scheduler fires here. --write allows this minute through the one below. */
