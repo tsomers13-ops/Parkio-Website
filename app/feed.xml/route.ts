@@ -173,9 +173,14 @@ function renderItem(post: DailyPost): string {
             tip,
           )}</p>`
         : "";
-      const live = `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
-        s.parkSlug,
-      )}">See live waits →</a></p>`;
+      // Only a story that names one park gets the park's live-waits link.
+      // A hours roundup with no parkSlug must not fall through to the
+      // generic /wait-times-today link.
+      const live = s.parkSlug
+        ? `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
+            s.parkSlug,
+          )}">See live waits →</a></p>`
+        : "";
       return (
         `<div style="margin:0 0 18px">` +
         `<p style="margin:0;font-weight:700">${escapeXml(s.title || "")}</p>` +
@@ -192,10 +197,11 @@ ${snapshotHtml}
 ${storiesHtml}
 <p><a href="${url}">Read the full briefing on Parkio Daily →</a></p>
 <p style="font-size:12.5px;color:#888;margin-top:20px;font-style:italic">Crowd patterns can change throughout the day. <a href="https://parkio.info/parks" style="color:#888">Open Parkio for live wait times.</a></p>
-<p style="font-size:13px;color:#888;margin-top:8px">Parkio Daily — fresh every morning at 6 AM ET.</p>
+<p style="font-size:13px;color:#888;margin-top:8px">Parkio Daily — fresh every morning at 6:50 AM ET.</p>
   `.trim();
 
-  // RSS pubDate must be RFC-822. Anchor each post at ~6 AM ET (10:00 UTC).
+  // RSS pubDate must be RFC-822. Keep the 10:00 UTC anchor so guid, link,
+  // and pubDate stay stable. The footer states the 6:50 AM ET send time.
   const pubDate = new Date(`${post.date}T10:00:00Z`).toUTCString();
 
   return `
@@ -242,7 +248,7 @@ function buildFeedXml(posts: DailyPost[], now: Date = new Date()): string {
   <channel>
     <title>Parkio Daily</title>
     <link>${SITE_URL}/guide</link>
-    <description>Disney park briefings — fresh every morning at 6 AM ET.</description>
+    <description>Disney park briefings — fresh every morning at 6:50 AM ET.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />

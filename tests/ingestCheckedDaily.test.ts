@@ -1,3 +1,4 @@
+import { Evaluator, Lexer, Parser, data } from "@actions/expressions";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -148,6 +149,7 @@ describe("fact-check log gate", () => {
     expect(result.post?.slug).toBe("parkio-daily-2026-11-28");
     expect(result.post?.date).toBe(DATE);
     expect(result.post?.title).toBe("Parkio Daily, Saturday, November 28, 2026");
+    expect(JSON.stringify(result.post)).not.toContain("parkioInsight");
     expect(result.post && "rightNow" in result.post).toBe(false);
     expect(result.post?.sections?.bignews?.map((item: { title: string }) => item.title)).toEqual([
       "Today's Walt Disney World hours",
@@ -457,6 +459,23 @@ describe("secondary sources and the 6:50 AM window", () => {
   });
 });
 
+function evaluatePublishGate(expression: string, publish: boolean | string | undefined): boolean {
+  const parsed = new Parser(new Lexer(expression).lex().tokens, ["github", "inputs", "vars"], []).parse();
+  const inputs = new data.Dictionary();
+  if (typeof publish === "boolean") inputs.add("publish", new data.BooleanData(publish));
+  else if (typeof publish === "string") inputs.add("publish", new data.StringData(publish));
+  const github = new data.Dictionary();
+  github.add("ref", new data.StringData("refs/heads/main"));
+  const vars = new data.Dictionary();
+  vars.add("PARKIO_DAILY_NEW_PIPELINE", new data.StringData("enabled"));
+  const context = new data.Dictionary();
+  context.add("github", github);
+  context.add("inputs", inputs);
+  context.add("vars", vars);
+  const result = new Evaluator(parsed, context).evaluate();
+  return result.kind === data.Kind.Boolean && (result as data.BooleanData).value === true;
+}
+
 describe("the new workflow cannot send by being merged", () => {
   const workflowPath = path.join(process.cwd(), ".github/workflows/parkio-daily-checked.yml");
   const doc = YAML.parse(readFileSync(workflowPath, "utf8"));
@@ -470,7 +489,9 @@ describe("the new workflow cannot send by being merged", () => {
 
   it("commits and publishes only on main, with the explicit input and the enable variable", () => {
     expect(doc.jobs.commit.if).toContain("refs/heads/main");
-    expect(doc.jobs.commit.if).toContain("inputs.publish == 'true'");
+    expect(doc.jobs.commit.if).toContain("format('{0}', inputs.publish) == 'true'");
+    expect(doc.jobs.commit.if).not.toContain("inputs.publish == 'true'");
+    expect(JSON.stringify(doc.jobs.commit.steps)).toContain('[ \\"$PUBLISH_INPUT\\" != \\"true\\" ]');
     expect(doc.jobs.commit.if).toContain("PARKIO_DAILY_NEW_PIPELINE");
     expect(doc.jobs.commit.if).toContain("enabled");
     expect(doc.jobs.publish.secrets.CLOUDFLARE_API_TOKEN).toBe("${{ secrets.CLOUDFLARE_API_TOKEN }}");
@@ -496,6 +517,19 @@ describe("the new workflow cannot send by being merged", () => {
     expect(runs).not.toContain("--write");
     expect(runs).not.toContain("--now");
     expect(text).toContain("--check");
+  });
+
+  it("accepts boolean true and the string true, and rejects false or a missing input", () => {
+    const expression = doc.jobs.commit.if as string;
+    const cases: Array<{ publish: boolean | string | undefined; pass: boolean }> = [
+      { publish: true, pass: true },
+      { publish: "true", pass: true },
+      { publish: false, pass: false },
+      { publish: undefined, pass: false },
+    ];
+    for (const { publish, pass } of cases) {
+      expect(evaluatePublishGate(expression, publish)).toBe(pass);
+    }
   });
 
   it("does not change the existing Daily cron", () => {

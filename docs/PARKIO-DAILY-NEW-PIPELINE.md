@@ -34,7 +34,7 @@ Every path below can create a Daily, publish one, or is close enough that cutove
 | Path | Where | What it does |
 | --- | --- | --- |
 | Scheduler dispatch at 6:45 AM ET | Repo source: `workers/parkio-daily-scheduler/wrangler.jsonc` lines 19–20 (`45 10 * * *`, `45 11 * * *`) and lines 55–60 (`GITHUB_WORKFLOW_FILE` `parkio-daily.yml`, `TARGET_HOUR_ET` 6, `TARGET_MINUTE_ET` 45). `src/index.ts` lines 33–39, 63–64, and 143–150. `src/githubDispatch.ts` lines 52–65 posts `workflow_dispatch` with `{ ref }` only. | **Running outside the repo.** Nov 24 run 45387174880 started 6:46 AM ET as `workflow_dispatch` by the scheduler. Nov 15 run 43710478153 ran 6:45–6:51 AM ET. This is the external 6:45 AM generation. Stopping it means a worker deploy, not an edit to this file alone. |
-| GitHub cron `0 11 * * *` | `.github/workflows/parkio-daily.yml` lines 15–19 | Same generate-and-publish workflow. 11:00 UTC is 6:00 AM EST / 7:00 AM EDT, and it fires late: **3:59 PM ET on Nov 24**. This pull request does not change this cron. |
+| GitHub cron `0 11 * * *` | `.github/workflows/parkio-daily.yml` lines 15–19 | Same generate-and-publish workflow. The cron is written as 11:00 UTC (6:00 AM EST / 7:00 AM EDT), but the runs on Nov 24–27 actually started around **3 PM ET**. Treat it as an afternoon fallback, not a morning send. This pull request does not change this cron. |
 | Manual `workflow_dispatch` of `parkio-daily.yml` | `.github/workflows/parkio-daily.yml` line 23 | Same path. Nov 22 run 45025886020 was Tom, 8:08 AM ET. |
 | Generation | `scripts/parkio-daily/build.mjs` lines 141–176 (skip if today's JSON already exists) and line 264 (write `content/guide/daily/{slug}.json`). Called from `parkio-daily.yml` lines 78–82. | One Claude call. This is a second Claude, separate from the 6:25 AM Google Doc. |
 | In-repo fact-check, not blocking | `scripts/parkio-daily/verify.mjs` lines 23–30 and 541–545. `parkio-daily.yml` lines 96–110 sets `PARKIO_FACTCHECK_MODE: shadow`. Enforce would rewrite the file at line 630 and can exit 1. | Shadow reports only. It does not stop today's send. |
@@ -110,8 +110,8 @@ Why a clock, not a push of the checked file:
 
 - The cutoff is a time. No branch by 6:45 AM ET means the 6:50 job fails and writes nothing, including a doc that shows up at 6:55. A push trigger would publish whenever the bot finished.
 - The only observed doc was created at 6:25 AM ET. The checker has until 6:45. Publishing on the bot's push could send before that deadline or at 4:00 PM. `--write` only succeeds from 6:50 AM ET up to 7:00 AM ET.
-- The 11:00 UTC cron has already fired at 3:59 PM. A push trigger living next to that cron is how a day gets two runs. This workflow has neither a push trigger nor a cron.
-- `githubDispatch.ts` line 64 sends `{ ref }` and no inputs. Pointing the current scheduler at the new workflow would still not publish: `publish` defaults to false, and the enable variable is unset. The cutover deploy has to send `inputs.publish=true`. That worker change is not in this pull request.
+- The `0 11 * * *` cron is an afternoon fallback: the Nov 24–27 runs started around 3 PM ET, including 3:59 PM on Nov 24, not at 6:00 AM. A push trigger living next to that cron is how a day gets two runs. This workflow has neither a push trigger nor a cron.
+- On `main` today, `githubDispatch.ts` sends `{ ref }` and no inputs. [PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) changes that body to `{ "ref": "main", "inputs": { "publish": "true" } }`. The value is the string `"true"`, not a JSON boolean. The workflow accepts both: `format('{0}', inputs.publish) == 'true'`. A boolean `true` and the string `"true"` pass. `false`, `"false"`, and a missing input do not. The shell step still requires the exact string `true`.
 
 The 6:50 schedule is **not** in this pull request. Cutover adds it on the scheduler. Do not add a GitHub `schedule:` on the new workflow. The 11:00 UTC cron is the unreliable clock this design is leaving.
 
@@ -125,7 +125,7 @@ No new secret is added to GitHub Actions or to the `daily-publish` environment b
 | Checker, Drive | The Parkio Engineering Chief of Staff bot already has Drive access. No new share and no new Drive secret. | none | Drive write |
 | Checker, GitHub | **GitHub App** on this repo only. Contents: Read and write. Metadata: Read. After the `protect-main` ruleset in the cutover doc, the app is not on the bypass list, so it cannot push `main`. A fine-grained PAT on Tom's user is wider, because Tom is on that bypass list and the PAT could push `main`. | App id and private key, typed into the bot's secret form by Tom. Never into chat or the repo. | Actions, Administration, Secrets, Workflows, Pull requests, Cloudflare |
 | New workflow | `GITHUB_TOKEN` contents: read on the check job, contents: write on the commit and publish jobs. Publish forwards the three secrets `parkio-daily-publish.yml` already declares: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `NEXT_PUBLIC_CARTO_API_KEY`. They resolve from `daily-publish` when that job runs. | existing names, unchanged | `ANTHROPIC_API_KEY`, `YOUTUBE_API_KEY`, Drive |
-| Scheduler, at cutover | Same token it has now: Actions Read and write on this repo, so it can dispatch a workflow. `workers/parkio-daily-scheduler/README.md` lines 89–94. The dispatch body has to gain `inputs.publish=true`. That is a later change. | existing `GITHUB_DISPATCH_TOKEN` on the worker | Contents, secrets, Cloudflare on the production worker |
+| Scheduler, at cutover | Same token it has now: Actions Read and write on this repo. [PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) sends `inputs.publish` as the string `"true"`. Do not redeploy the scheduler between merging #58 and the cutover evening. | existing `GITHUB_DISPATCH_TOKEN` on the worker | Contents, secrets, Cloudflare on the production worker |
 
 ### (d) PR #52
 
@@ -151,7 +151,7 @@ Parkio Research (`0 7 * * 1-5`) stays as it is.
 
 - Set `PARKIO_DAILY_NEW_PIPELINE` to anything other than `enabled`, or delete it. The commit job will not run.
 - Do not dispatch the new workflow with `publish` true.
-- Put the `0 11 * * *` cron back on `parkio-daily.yml` and redeploy the scheduler at 6:45 / 7:15, pointing `GITHUB_WORKFLOW_FILE` at `parkio-daily.yml` again.
+- Put the `0 11 * * *` cron back on `parkio-daily.yml`. That schedule has been starting around 3 PM ET, so it is an afternoon fallback, not a 6 AM send. Redeploy the scheduler at 6:45 / 7:15 from commit `ec854b8`, pointing `GITHUB_WORKFLOW_FILE` at `parkio-daily.yml`. `wrangler rollback` does not restore crons.
 - If today's issue already went out, do not run the old generator the same day. The file exists, so the old job would try to publish that same guid. Resume the old path the next morning.
 - This workflow has no cron. Rollback of the trigger is "stop dispatching it" plus restoring the old triggers. Reverting this pull request is not required to stop a send.
 
@@ -244,6 +244,12 @@ Official or primary hosts (the host itself or a subdomain): `disneyparksblog.com
 `www` and a trailing slash do not make two URLs different. Userinfo in the URL is rejected.
 
 The JSON handed to the site is the existing DailyPost shape: the Drive title line as `title`, `slug` `parkio-daily-YYYY-MM-DD`, `date`, the lede as `teaser` (truncated at 220 characters, same cap as `build.mjs`), first surviving story in `bignews`, the rest in `topstories`, `source` copied from the passing URL. No `rightNow` block. No invented "what this means" line. `meta.pipeline` is `checked-draft`. `meta.generatedAt` is `checkedAt`, not the deploy clock, so a re-run does not churn the file. `social.mjs` then builds the social draft from that JSON. Guid, link, and pubDate stay on the slug and the date, as in the feed route. This script does not edit `app/feed.xml/route.ts`.
+
+## Email parity
+
+The feed still renders a `What to do` line when `parkioInsight.text` is present, and the RSS `<title>` is `post.title`. A story with `parkSlug` gets that park's live-waits link. A story with no park does not get the generic waits link. The item footer and the channel description say **6:50 AM ET**. `pubDate` stays `date` at 10:00 UTC so the guid does not move.
+
+The checked Google Doc has no headline and no "what to do" line. This pipeline does not invent either. The list of what still cannot match today's email is in the PR report for Tom.
 
 ## This pull request
 

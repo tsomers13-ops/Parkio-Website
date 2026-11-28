@@ -163,6 +163,47 @@ describe("buildFeedXml — strict XML validity", () => {
   });
 });
 
+describe("email parity with the current Daily", () => {
+  it("keeps What to do and the park waits link, and states the 6:50 send", async () => {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    files = {
+      [`parkio-daily-${today}.json`]: rawPost(today, {
+        title: "Parkio Daily: A real headline",
+        sections: {
+          bignews: [
+            {
+              title: "A park story",
+              body: "One park.",
+              parkSlug: "epcot",
+              parkioInsight: { category: "opportunity", text: "Go early." },
+            },
+          ],
+          topstories: [
+            {
+              title: "Today's Walt Disney World hours",
+              body: "Hours for several parks.",
+            },
+          ],
+        },
+      }),
+    };
+    const xml = await GET().text();
+    expect(xml).toContain("Parkio Daily: A real headline");
+    expect(xml).toContain("<strong>What to do:</strong> Go early.");
+    expect(xml).toContain("epcot-wait-times-today");
+    expect(xml).toContain("See live waits");
+    expect(xml.match(/See live waits/g)).toHaveLength(1);
+    expect(xml).not.toContain("parkio.info/wait-times-today");
+    expect(xml).toContain("fresh every morning at 6:50 AM ET");
+    expect(xml).not.toContain("fresh every morning at 6 AM ET");
+  });
+});
+
 describe("GET /feed.xml", () => {
   it("serves a well-formed RSS document with the expected content type", async () => {
     files = {

@@ -85,59 +85,41 @@ The bot pushes `daily-checked/YYYY-MM-DD` as `parkio-daily-check <parkio-daily-c
 
 Rollback: uninstall the app and delete the key from the bot's secret form. Branches it already pushed stay until someone deletes them. They are not merged.
 
-### 3. Remove the 6:45 and 7:15 crons and point the scheduler at 6:50
+### 3. Merge PR #58, then deploy that commit the same evening
 
-**only Tom does.** The Worker `parkio-daily-scheduler` is deployed by hand with wrangler. No workflow deploys it. The git copy was last changed at `9f96f1ad` on 2026-10-12, and those commits said it was not deployed yet. It has been firing since at least 2026-11-19, so the deployed script may not match git. Read the live triggers in the dashboard before editing. This pull request does not change the worker files and does not deploy.
+**only Tom does** the merge and the deploy. **agent/CoS** does not deploy.
 
-The dispatch body in git (`workers/parkio-daily-scheduler/src/githubDispatch.ts`) posts `{ ref }` and no inputs. A 6:50 dispatch of `parkio-daily-checked.yml` with that body leaves `publish` false and **sends nothing**. The same deploy that changes the crons has to ship a body of:
+[PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) is the scheduler change. It is not in PR #57. Merge #58 onto `main` on this same evening, then deploy **that merged commit**. Do not edit crons in the Cloudflare dashboard instead of deploying. Dashboard-only variable edits leave the old script in place, and that script does not dispatch the 6:50 crons and does not send `publish`.
+
+**Freeze.** Do not redeploy `parkio-daily-scheduler` between the merge of #58 and this evening's deploy. A deploy in that gap switches the live worker to 6:50 before the rest of this evening is done. If #58 is merged earlier in the day, the freeze starts at that merge and ends at this deploy.
+
+#58 sends this body for the Daily workflow. `publish` is the string `"true"`, which is what `parkio-daily-checked.yml` accepts:
 
 ```json
-{ "ref": "main", "inputs": { "publish": true } }
+{ "ref": "main", "inputs": { "publish": "true" } }
 ```
 
-for the Daily workflow only. The health-check dispatch stays `{ "ref": "main" }` with no inputs. That code change is not in PR #57. Land it and deploy it in this same step, or morning M misses.
+The health-check dispatch stays `{ "ref": "main" }` with no inputs.
 
-Do the cron swap and the body change in **one** deploy. Do not leave 6:45 in place while adding 6:50.
-
-**Dashboard.** Cloudflare dashboard → Workers & Pages → `parkio-daily-scheduler` → Settings → Triggers → Cron Triggers.
-
-Remove:
-
-- `45 10 * * *`
-- `45 11 * * *`
-- `15 11 * * *`
-- `15 12 * * *`
-
-Add:
-
-- `50 10 * * *` and `50 11 * * *` (6:50 AM ET)
-- `15 11 * * *` and `15 12 * * *` (7:15 AM ET health check)
-
-Set the Worker variables in the same place (Settings → Variables):
-
-| Variable | Value |
-| --- | --- |
-| `GITHUB_WORKFLOW_FILE` | `parkio-daily-checked.yml` |
-| `TARGET_HOUR_ET` | `6` |
-| `TARGET_MINUTE_ET` | `50` |
-| `HEALTH_CHECK_WORKFLOW_FILE` | `parkio-daily-health-check.yml` |
-| `HEALTH_CHECK_HOUR_ET` | `7` |
-| `HEALTH_CHECK_MINUTE_ET` | `15` |
-
-The code still has to ignore the cron that is not 6:50 local. The git worker does that with `isTargetEasternMinute`. If the deployed script is older and only compares the vars above, set the vars as in the table and keep both crons. Confirm the next morning that exactly one Daily run starts, at 6:50 AM ET.
-
-**Wrangler, from a checkout of the commit you intend to deploy** (not from an unknown live script):
+The worker is deployed by hand. No workflow deploys it. The copy on `main` before #58 was last touched at `9f96f1ad` (2026-10-12) and may not match what is live. Read `npx wrangler deployments list` before the deploy. Then, from a checkout of the merged #58 commit:
 
 ```bash
 cd workers/parkio-daily-scheduler
-npx wrangler deployments list --config wrangler.jsonc
 npx wrangler deploy --config wrangler.jsonc --dry-run
 npx wrangler deploy --config wrangler.jsonc
 ```
 
-`deployments list` is the read of what is live. `deploy` is the change. Do not run it from this pull request's agent. The dry-run does not publish. The real deploy does.
+The dry-run does not publish. The real deploy does. Do not run it from this pull request's agent. After it, the dashboard cron list should be `50 10`, `50 11`, `15 11`, and `15 12`, and `GITHUB_WORKFLOW_FILE` should be `parkio-daily-checked.yml`.
 
-Rollback: deploy the previous script again (`wrangler rollback` or deploy the previous version from `wrangler deployments list`) so the crons are `45 10`, `45 11`, `15 11`, `15 12` and `GITHUB_WORKFLOW_FILE` is `parkio-daily.yml`. Do that before 6:00 AM ET or the morning already in progress is whatever fired first. If the new path already published today, do not turn the old generator back on until tomorrow.
+Rollback: `wrangler rollback` does **not** restore cron triggers. Deploy the pre-#58 worker from `main` at `ec854b802da85d03a4583b62ffb320bde23c1840`:
+
+```bash
+git checkout ec854b802da85d03a4583b62ffb320bde23c1840 -- workers/parkio-daily-scheduler
+cd workers/parkio-daily-scheduler
+npx wrangler deploy --config wrangler.jsonc
+```
+
+Then confirm the dashboard shows the four old crons and no others: `45 10 * * *`, `45 11 * * *`, `15 11 * * *`, `15 12 * * *`. `GITHUB_WORKFLOW_FILE` must be `parkio-daily.yml`. Do that before 6:00 AM ET, or the next day if the new path already published today.
 
 ### 4. Remove `0 11 * * *` from `parkio-daily.yml`
 
@@ -145,9 +127,11 @@ Rollback: deploy the previous script again (`wrangler rollback` or deploy the pr
 
 Delete the `schedule:` block at `.github/workflows/parkio-daily.yml` lines 15–19 (`cron: "0 11 * * *"`). Leave `workflow_dispatch` so the old path can be run by hand for a rollback. Do not dispatch it on morning M.
 
-After the merge, GitHub → Actions → Parkio Daily → cancel any queued or in-progress run. A cron that already slipped, like the 3:59 PM ET run on Nov 24, can still start if it was queued.
+That cron is written as 11:00 UTC, which is 6:00 AM EST / 7:00 AM EDT. The runs on Nov 24–27 started around **3 PM ET** (3:59 PM on Nov 24). It is an afternoon fallback, not a morning send.
 
-Rollback: put the `schedule:` block back and merge that. The next 11:00 UTC queue returns. If morning M's new issue already published, wait until the next day before restoring it.
+After the merge, GitHub → Actions → Parkio Daily → cancel any queued or in-progress run. A run that already slipped into the afternoon can still start if it was queued.
+
+Rollback: put the `schedule:` block back and merge that. The next queue is the afternoon fallback, not a 6 AM send. If morning M's new issue already published, wait until the next day before restoring it.
 
 ### 5. Set `PARKIO_DAILY_NEW_PIPELINE`
 

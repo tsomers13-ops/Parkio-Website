@@ -52,6 +52,11 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Resolve the issue date
         id: date
         env:
@@ -85,9 +90,11 @@ jobs:
   commit:
     name: Commit allowlisted Daily files
     needs: check
+    # format() so a boolean true and the string "true" (what PR #58 sends)
+    # both pass. A bare inputs.publish == 'true' is false for a boolean.
     if: >-
       github.ref == 'refs/heads/main'
-      && inputs.publish == 'true'
+      && format('{0}', inputs.publish) == 'true'
       && vars.PARKIO_DAILY_NEW_PIPELINE == 'enabled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
