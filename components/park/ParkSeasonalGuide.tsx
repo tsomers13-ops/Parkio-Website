@@ -26,6 +26,14 @@ const SEASONAL_GUIDES: SeasonalGuide[] = [
     href: "/guide/epcot-holiday-showtimes",
     endsOn: "2026-12-30",
   },
+  {
+    parkId: "epcot",
+    title: "Festival of the Holidays food and drink",
+    blurb:
+      "Every Holiday Kitchen and booth with its menu and prices, grouped by area. Through Dec 30.",
+    href: "/guide/epcot-holiday-food-and-drink",
+    endsOn: "2026-12-30",
+  },
 ];
 
 function todayInOrlando(now: Date): string {
@@ -48,7 +56,7 @@ export function ParkSeasonalGuide({ park }: { park: Park }) {
   if (guides.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-5xl px-5 pt-6 sm:px-8">
+    <section className="mx-auto grid max-w-5xl gap-3 px-5 pt-6 sm:grid-cols-2 sm:px-8">
       {guides.map((g) => (
         <Link
           key={g.href}

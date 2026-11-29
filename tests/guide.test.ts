@@ -118,6 +118,6 @@ describe("seasonal guide links", () => {
     // Dec 30, 2026 at 11:30 PM in Orlando — still on.
     expect(
       activeSeasonalGuides("epcot", new Date("2026-12-31T04:30:00Z")),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
   });
 });
