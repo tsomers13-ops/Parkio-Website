@@ -121,3 +121,47 @@ describe("seasonal guide links", () => {
     ).toHaveLength(2);
   });
 });
+
+describe("Festival of the Holidays food and drink guide", () => {
+  const post = getGuidePost("epcot-holiday-food-and-drink")!;
+  const lists = post.blocks.filter(
+    (b): b is Extract<typeof b, { kind: "list" }> => b.kind === "list",
+  );
+
+  it("lists every booth, including Sommerfest, La Poutinerie and the UK Beer Cart", () => {
+    // 31 booths plus the Joffrey's latte list.
+    expect(lists).toHaveLength(32);
+    const intros = lists.map((l) => l.intro ?? "");
+    for (const name of ["Sommerfest", "La Poutinerie", "UK Beer Cart"]) {
+      expect(intros.some((i) => i.startsWith(name))).toBe(true);
+    }
+    expect(lists.flatMap((l) => l.items).join(" ")).not.toContain(
+      "No holiday items listed",
+    );
+  });
+
+  it("carries the full Season's Eatings board, not just one highlight", () => {
+    const seasons = lists.find((l) => l.intro?.startsWith("Season's Eatings"));
+    const text = seasons!.items.join(" ");
+    for (const item of [
+      "Reuben Croquettes $6.29",
+      "Holly Jolly Bánh Mì $6.29",
+      "Cranberry-Almond Frangipane Bar $4.99",
+      "Beverage Flight $13.50",
+      "Seasonal White Wine $7.50",
+      "Seasonal Red Wine $6.50",
+    ]) {
+      expect(text).toContain(item);
+    }
+  });
+
+  it("gives every booth's food and drink lines a price", () => {
+    for (const list of lists) {
+      // Joffrey's latte price is in its intro; "Also:" notes the popcorn bucket.
+      if (list.intro?.startsWith("Joffrey's")) continue;
+      for (const line of list.items.filter((l) => !l.startsWith("Also:"))) {
+        expect(line).toMatch(/\$\d/);
+      }
+    }
+  });
+});
