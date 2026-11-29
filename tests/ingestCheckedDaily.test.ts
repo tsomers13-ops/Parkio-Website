@@ -693,8 +693,28 @@ describe("the new workflow cannot send by being merged", () => {
     }
   });
 
-  it("does not change the existing Daily cron", () => {
-    const current = readFileSync(path.join(process.cwd(), ".github/workflows/parkio-daily.yml"), "utf8");
-    expect(current).toContain('cron: "0 11 * * *"');
+  it("leaves the old Daily workflow in place, with or without its cron", () => {
+    // #57 does not remove the cron, and #60 does. Either order has to pass,
+    // including #57 alone, because workers-production.yml runs npm test on
+    // whatever main is at the production-release tag.
+    const text = readFileSync(path.join(process.cwd(), ".github/workflows/parkio-daily.yml"), "utf8");
+    const current = YAML.parse(text);
+    const triggers = Object.keys(current.on);
+    expect(triggers).toContain("workflow_dispatch");
+    expect(triggers).not.toContain("push");
+    const schedule = current.on.schedule as Array<{ cron: string }> | null | undefined;
+    if (schedule == null) {
+      expect(triggers).toEqual(["workflow_dispatch"]);
+    } else {
+      // Still present, so it is still this file's schedule and has not been rewritten.
+      expect(schedule).toEqual([{ cron: "0 11 * * *" }]);
+      expect(text).toContain('cron: "0 11 * * *"');
+    }
+    for (const file of ["parkio-daily-checked.yml", "parkio-daily-checked-validate.yml"]) {
+      const doc = YAML.parse(
+        readFileSync(path.join(process.cwd(), ".github/workflows", file), "utf8"),
+      );
+      expect(doc.on.schedule).toBeUndefined();
+    }
   });
 });
