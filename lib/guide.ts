@@ -429,6 +429,144 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
     ],
   },
+  /* ───────────── 5. SEASONAL — EPCOT Festival of the Holidays ───────────── */
+  {
+    slug: "epcot-festival-of-the-holidays-showtimes",
+    title: "EPCOT Festival of the Holidays 2026 showtimes",
+    description:
+      "Candlelight Processional narrators and showtimes, JOYFUL!, the Dickens Carolers, every holiday storyteller, and where to meet Santa at EPCOT through Dec 30.",
+    category: "strategy",
+    parkSlug: "epcot",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readMinutes: 4,
+    blocks: [
+      {
+        kind: "p",
+        body:
+          "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, so you can build them into your park day.",
+      },
+      {
+        kind: "h2",
+        text: "Candlelight Processional",
+      },
+      {
+        kind: "p",
+        body:
+          "A retelling of the Christmas story with a celebrity narrator, massed choir, 50-piece orchestra, herald trumpets, and the Voices of Liberty. Performed nightly at 4:45 p.m., 6:30 p.m., and 8 p.m. in the America Gardens Theatre. Showtimes are slightly earlier than previous years.",
+      },
+      {
+        kind: "list",
+        intro: "Narrators by date:",
+        items: [
+          "Nov. 27-28: Jordan Fisher",
+          "Nov. 29-Dec. 1: Gary Sinise",
+          "Dec. 2-3: Benjamin Bratt",
+          "Dec. 4-5: Whoopi Goldberg",
+          "Dec. 6-7: Robin Roberts",
+          "Dec. 8-9: Jason Kelce",
+          "Dec. 10-12: Neil Patrick Harris",
+          "Dec. 13-14: Josh Groban",
+          "Dec. 15-16: Lauren Daigle",
+          "Dec. 17-19: Ralph Macchio",
+          "Dec. 20-21: Henry Winkler",
+          "Dec. 22-23: Lacey Chabert",
+          "Dec. 24-25: Jodi Benson",
+          "Dec. 26-27: Simu Liu",
+          "Dec. 28-30: Eva Longoria",
+        ],
+      },
+      {
+        kind: "callout",
+        tone: "info",
+        body:
+          "Narrators can change. Check Disney's festival page the day before you go.",
+      },
+      {
+        kind: "h2",
+        text: "JOYFUL!",
+      },
+      {
+        kind: "p",
+        body:
+          "A musical tribute to Christmas and Kwanzaa with gospel, R&B, and holiday songs. Daily at CommuniCore Plaza Stage from November 27 to December 30, 2026, at 2 p.m., 3:05 p.m., 4:10 p.m., and 5:10 p.m.",
+      },
+      {
+        kind: "h2",
+        text: "Voices of Liberty as Dickens Carolers",
+      },
+      {
+        kind: "p",
+        body:
+          "Classic holiday songs from the Voices of Liberty, dressed as Dickens Carolers in traditional Victorian costumes, at 11:30 a.m., 12:15 p.m., 1 p.m., 1:45 p.m., 2:30 p.m., 3:15 p.m., and 4 p.m.",
+      },
+      {
+        kind: "h2",
+        text: "Holiday storytellers",
+      },
+      {
+        kind: "list",
+        intro: "Showtimes by pavilion:",
+        items: [
+          "Mexico, Las Posadas Celebration (Sunday to Thursday, no shows Friday or Saturday): 11:05 a.m., 12:00, 12:50, 2:35, 3:40, 5:15 p.m.",
+          "Norway, A Mischievous Magical Barn Santa (daily): 11:40 a.m., 12:30, 1:25, 2:15, 3:10, 4:55, 5:45, 6:30 p.m.",
+          "China, Chinese Lion Dancer (daily through Dec 25): 12:00, 1:00, 2:00, 3:00, 4:00 p.m.",
+          "Germany, Adventskalender: 12:40, 1:30, 2:35, 3:55, 5:00, 6:05 p.m.",
+          "Italy, La Befana (daily): 11:30 a.m., 12:15, 1:00, 1:55, 3:30, 4:15, 5:00, 5:40 p.m.",
+          "Japan, Daruma Storyteller: 10:45 a.m., 11:45, 12:45, 1:35, 2:35, 4:15, 5:00, 5:50 p.m.",
+          "Between Morocco and France, Hanukkah Storyteller: 12:00, 1:00, 1:50, 2:50, 3:45, 5:05, 5:45, 6:25 p.m.",
+          "France, Père Noël (daily): 10:00, 11:05 a.m., 12:10, 12:50, 2:20, 3:25, 4:30, 5:15 p.m.",
+          "United Kingdom, Father Christmas: 11:45 a.m., 12:30, 1:20, 2:05, 3:50, 4:45, 5:35, 6:30 p.m.",
+          "Canada, Canadian Holiday Voyageurs (musical performances, daily in the afternoons): 3:25, 4:35, 5:35, 6:40, 7:40, 8:40 p.m.",
+        ],
+      },
+      {
+        kind: "callout",
+        tone: "warn",
+        body:
+          "Germany's times are the November schedule. December times haven't been posted yet, but they're expected to be the same or similar.",
+      },
+      {
+        kind: "h2",
+        text: "Meet Santa",
+      },
+      {
+        kind: "tip",
+        title: "Santa Claus in CommuniCore Hall",
+        body:
+          "Daily through December 24 at 10 a.m., 11:30 a.m., 1 p.m., 2:30 p.m., and 4 p.m.",
+      },
+      {
+        kind: "tip",
+        title: "Goofy as Santa in The Odyssey Pavilion",
+        body:
+          "Daily for the whole festival, through December 30, from 11:30 a.m. to 3:15 p.m. and from 4:10 p.m. to 6:45 p.m.",
+      },
+    ],
+    doThisNow: {
+      heading: "Do this now",
+      steps: [
+        "Pick your Candlelight night by narrator",
+        "Plan rides around the storytellers you want to catch",
+        "Open EPCOT on Parkio to fill the gaps between shows",
+      ],
+      primaryCta: {
+        label: "Open EPCOT on Parkio",
+        href: "/parks/epcot",
+        parkSlug: "epcot",
+      },
+    },
+    related: [
+      {
+        label: "Best rides at EPCOT today",
+        href: "/epcot-best-rides-today",
+      },
+      {
+        label: "EPCOT wait times today",
+        href: "/epcot-wait-times-today",
+      },
+    ],
+  },
 ];
 
 /* ──────────────────────── Helpers ──────────────────────── */
