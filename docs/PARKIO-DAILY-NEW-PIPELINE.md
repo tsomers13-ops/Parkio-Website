@@ -161,7 +161,7 @@ The checked copy is the Nov 20 shape, after cuts. The full rules and the example
 
 The title is `Parkio Daily for Month D, YYYY`, with no weekday. Then one teaser paragraph. Then `## Best rides right now` (exactly three picks), `## Breaking news`, `## Big news`, optional `## Top stories`, optional `## ICYMI`, and `## Spotlight`. Breaking news, Big news, Top stories, and Spotlight stories have a `###` headline, a body, `What this means for your day`, a category, and a `Source:` line. ICYMI has no tip. A comma date title, a weekday in the title, a `Parkio Daily:` headline, numbered stories, and a Big news / Top stories / ICYMI copy with no rides, Breaking news, or Spotlight all fail.
 
-Tips and ride reasons may be opinion. The page and the RSS item label ride picks `Our pick` and tips `Parkio tip`. A date, price, clock time, closure or opening word, or wait-time number inside a tip or ride reason must appear in the confirmed story text. App-feature words (`Parkio`, `the app`, `download`) fail in the checked copy. The `Parkio for iPhone` footer is the page template. Cut stories are absent from the markdown and live only in the log.
+Tips and ride reasons may be opinion. The page labels ride picks `Our pick` and tips `Parkio tip`. The email uses `Our pick:` and `What to do (Parkio tip):`. A date, price, clock time, closure or opening word, or wait-time number inside a tip or ride reason must appear in the confirmed story text. App-feature words (`Parkio`, `the app`, `download`) fail in the checked copy. The `Parkio for iPhone` footer is the page template. Cut stories are absent from the markdown and live only in the log.
 
 The log is `content/daily-checked/parkio-daily-YYYY-MM-DD.factcheck.json` on the same commit:
 

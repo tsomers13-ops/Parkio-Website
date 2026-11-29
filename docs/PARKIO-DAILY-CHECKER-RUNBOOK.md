@@ -10,7 +10,7 @@ On any failure, push nothing. Do not push a partial file or a file that has not 
 
 | What | Time | Who |
 | --- | --- | --- |
-| Claude Drive doc is due | **6:10 AM ET** | Claude. Tom moves that task on the cutover evening. |
+| Claude Drive doc exists | **by 6:10 AM ET** | Claude. Tom moves that task so it starts earlier than 6:10. Starting at 6:10 is too late. |
 | Checker starts | **about 6:10 AM ET** | This bot, once the doc is there. |
 | Branch pushed | **by 6:45 AM ET** | This bot. |
 | Publish window | **6:50 AM ET through 6:59:59 AM ET** | The site workflow. This bot does not publish. |
@@ -357,7 +357,7 @@ Both must exit 0. `--check` does not apply the 6:45 clock. `--write` does, and t
 
 ## GitHub App token and push
 
-The bot sets these. Tom fills them after he creates the `Parkio Daily Checker` app. They are not in this repo, and the numeric IDs do not exist until that app exists.
+The bot sets these. Tom fills them after he creates the `Parkio Daily Checker` app. He enters all three on the marketing Chief of Staff bot's secret form. They are not GitHub repository secrets. Only the key is a secret. The numeric IDs do not exist until that app exists.
 
 | Name | Secret | Where it comes from |
 | --- | --- | --- |

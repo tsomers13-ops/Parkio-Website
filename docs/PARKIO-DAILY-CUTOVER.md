@@ -29,13 +29,30 @@ Three deadlines:
 
 **Timing flag.** The standing instruction was that the doc lands "before 7 AM". 7:00 AM is after a 6:50 AM publish, so a doc that arrives at 6:55 misses the issue. The only doc observed was created at **6:25:22 AM ET on 2026-11-28**. Tom set the Claude doc deadline at **6:10 AM ET**. The checker starts at about 6:10. The checked-branch push deadline stays **6:45 AM ET**, and publish stays **6:50 through 6:59:59**. If a later doc regularly misses 6:10, the whole clock has to move together. Do not publish at 6:50 and keep a 7:00 doc deadline.
 
-## Merge PR #57 only on the cutover evening
+## Sunday Nov 29 evening, then morning M (Monday Nov 30)
 
-**only Tom does.** Merge PR #57 to `main` only on the cutover evening (the evening of M−1), after that day's Daily has already published. Do not merge it on an earlier day. The new workflows are `workflow_dispatch` only, so the merge does not send.
+Nov 29 is not part of this evening. Tom chose to send that issue late Sunday afternoon, in a separate production release the Engineering Chief of Staff is planning. There is no Nov 29 removal pull request. That afternoon release happens before the steps below. Tonight does not delete `content/guide/daily/parkio-daily-2026-11-29.json`.
 
-The merge puts #57's feed changes on `main`. The RSS item matches today's production item except the tip label, which becomes `What to do (Parkio tip):`. The footer stays `Parkio Daily — fresh every morning at 6 AM ET.` That names 6 AM, which will be the wrong send time after the 6:50 cutover, and it is left that way until Tom decides. A story with no `parkSlug`, including the Nov 28 Blizzard Beach story, gets no `See live waits →` link. Those lines are in the worker that serves parkio.info. They go live in every email at the next `production-release-*` tag, because that tag deploys the whole tree, including the feed route, and the feed re-renders today and yesterday with the new template. No production release may land between the #57 merge and cutover.
+**Every merge, every `production-release-*` tag, and every production-gate approval is Tom's own yes.** An agent does not merge, tag, or approve the gate.
 
-Rollback: revert the merge before any production release. The old cron and the old scheduler are still the senders until the evening steps below.
+The ruleset and the checker App still come first (steps 1 and 2 below). After those, tonight's order is:
+
+1. Tom merges PR #57.
+2. Tom merges the pull request that removes the `0 11 * * *` cron from `parkio-daily.yml`.
+3. Tom merges PR #58.
+4. Someone with Tom's yes pushes a `production-release-*` tag of that `main`, and **Tom approves the `production` gate**.
+5. Tom deploys the `parkio-daily-scheduler` Worker from that same `main`.
+6. Tom sets the repository variable `PARKIO_DAILY_NEW_PIPELINE` to `enabled`.
+
+The checker App values are not GitHub repository secrets. Tom enters `PARKIO_CHECKER_APP_KEY_B64`, `PARKIO_CHECKER_APP_ID`, and `PARKIO_CHECKER_APP_INSTALLATION_ID` on the marketing Chief of Staff bot's secret form. Only the key is a secret. The two IDs are not.
+
+The Claude Drive doc must **exist by 6:10 AM ET**. The task has to start earlier than 6:10. The only observed doc was created at 6:25:22 AM ET, which is after the deadline. Starting the task at 6:10 is too late.
+
+Merging #57 does not send and does not change what parkio.info serves. `parkio-daily-publish.yml` builds the Worker from the last **approved** production release plus the Daily JSON overlay. It never builds raw `main`. The live approved baseline is `efb9abb` (`production-release-20261125-1`). `composeValidatedHistory.mjs` refuses `7327e8b` (the #59 merge) because that commit is on the first-parent chain after `efb9abb`, it is authored by `tsomers13-ops`, and its diff touches `content/guide/daily/parkio-daily-2026-11-28.json` and non-Daily files (`scripts/parkio-daily/build.mjs` and tests). Monday's 6:50 publish fails the same way, and the email would still render on the old route, unless tonight's approved release moves the baseline past `7327e8b` and onto a commit that contains this feed route.
+
+The new route, once that release is what production is running, labels tips `What to do (Parkio tip):` and ride picks `Our pick:`. A story with no `parkSlug`, including the Nov 28 Blizzard Beach story, gets no `See live waits →` link. The footer stays `Parkio Daily — fresh every morning at 6 AM ET.` That names 6 AM, which is the wrong send time after 6:50, and it stays until Tom decides. The release re-renders today and yesterday with that template.
+
+Rollback of the #57 merge: revert it before the release tag. After the tag is approved, reverting the route also needs another release tag. The old cron and the old scheduler stay the senders until the scheduler deploy in step 5 of the list above.
 
 ## Evening of M−1, in this order
 
@@ -91,11 +108,13 @@ The marketing Chief of Staff bot reads the Claude doc at about 6:10 AM ET and pu
 
 Rollback: uninstall the app and delete the key from the bot's secret form. Branches it already pushed stay until someone deletes them. They are not merged.
 
-### 3. Merge PR #58, then deploy that commit the same evening
+### 3. Merge PR #58, then the site release, then Tom deploys the scheduler
 
-**only Tom does** the merge and the deploy. **agent/CoS** does not deploy.
+**only Tom does** the merge, the production-gate approval, and the scheduler deploy. **agent/CoS** does not deploy and does not approve the gate.
 
-[PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) is the scheduler change. It is not in PR #57. Merge #58 onto `main` on this same evening, then deploy **that merged commit**. Do not edit crons in the Cloudflare dashboard instead of deploying. Dashboard-only variable edits leave the old script in place, and that script does not dispatch the 6:50 crons and does not send `publish`.
+[PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) is the scheduler change. It is not in PR #57. Merge it only after PR #57 and the cron-removal pull request are on `main`. Do not edit crons in the Cloudflare dashboard instead of deploying. Dashboard-only variable edits leave the old script in place, and that script does not dispatch the 6:50 crons and does not send `publish`.
+
+After #58 is on `main`, push a `production-release-*` tag of that `main` and stop. Tom approves it at the `production` environment gate. That is the deploy that moves the approved baseline and puts this feed route on parkio.info. The scheduler `wrangler deploy` below is a different Worker. It comes after that gate succeeds.
 
 **Freeze.** Do not redeploy `parkio-daily-scheduler` between the merge of #58 and this evening's deploy. A deploy in that gap switches the live worker to 6:50 before the rest of this evening is done. If #58 is merged earlier in the day, the freeze starts at that merge and ends at this deploy.
 
@@ -170,7 +189,7 @@ If any of those are missing, stop and report. Do not repair them with a dashboar
 
 ### 4. Remove `0 11 * * *` from `parkio-daily.yml`
 
-**agent/CoS runs** the pull request. **only Tom does** the merge.
+**agent/CoS runs** the pull request. **only Tom does** the merge. Merge this after PR #57 and before PR #58. The order at the top of this evening is the one to follow.
 
 Delete the `schedule:` block at `.github/workflows/parkio-daily.yml` lines 15–19 (`cron: "0 11 * * *"`). Leave `workflow_dispatch` so the old path can be run by hand for a rollback. Do not dispatch it on morning M.
 
@@ -182,7 +201,7 @@ Rollback: put the `schedule:` block back and merge that. The next queue is the a
 
 ### 5. Set `PARKIO_DAILY_NEW_PIPELINE`
 
-**only Tom does.** After steps 3 and 4, and before 6:00 AM ET on morning M.
+**only Tom does.** After the production release is approved and after Tom's scheduler deploy, and before 6:00 AM ET on morning M. The cron-removal merge is already on `main` by then.
 
 GitHub → **Parkio-Website** → **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository variable**.
 
@@ -207,7 +226,7 @@ Rollback: reopen the pull request. It is not on `main`, so reopening it does not
 
 ### 8. Move the Claude doc task to 6:10 AM ET
 
-**only Tom does.** On this cutover evening, move his Claude Drive-doc task so the doc is ready by 6:10 AM ET. The marketing Chief of Staff fact-check starts at about 6:10. The push deadline stays 6:45. Publish stays 6:50 through 6:59:59.
+**only Tom does.** On this cutover evening, move his Claude Drive-doc task so the doc **exists by 6:10 AM ET**. The task has to start earlier than 6:10. Starting it at 6:10 is too late: the only observed doc was created at 6:25:22 AM ET. The marketing Chief of Staff fact-check starts at about 6:10, after the doc is already there. The push deadline stays 6:45. Publish stays 6:50 through 6:59:59.
 
 Rollback: move the Claude task back. This repo does not read Drive, so reverting the task does not change git.
 
@@ -223,6 +242,6 @@ This workflow is `workflow_dispatch` only in PR #57. Do not add a cron to it in 
 
 Nobody dispatches `parkio-daily.yml`. The scheduler fires `parkio-daily-checked.yml` at 6:50 AM ET with `publish` true. The health check fires at 7:15 AM ET. One guid, `https://parkio.info/guide/parkio-daily-<morning M's date>`, pubDate anchored at 10:00 UTC.
 
-No `production-release-*` tag between the #57 merge and cutover, and none after that until morning M's issue is live or the day is an intentional skip. A tag deploys the whole tree. That includes every Daily file already on the commit, which can add yesterday to the feed, and it includes `app/feed.xml/route.ts`, which is what puts `What to do (Parkio tip):` into every email. The footer still says 6 AM ET.
+Tonight's `production-release-*` tag is required. It is the approved baseline Monday's publish builds on, and it is what puts `What to do (Parkio tip):` and `Our pick:` on parkio.info. Do not cut another tag after that one until morning M's issue is live or the day is an intentional skip, and never between 6:30 and 7:30 AM ET. A tag deploys the whole tree. The Nov 29 file stays on `main` (Tom is sending it Sunday afternoon, before this evening). On Monday the feed window is today and yesterday, so Nov 29 is yesterday and Nov 30 is the new item. Nov 29 keeps the guid `https://parkio.info/guide/parkio-daily-2026-11-29`. The footer still says 6 AM ET.
 
 If the branch is missing at 6:50, or fewer than four official or primary stories pass, the job fails, nothing is written, and nothing is emailed. That is a missed day, not a double send. Fix the doc deadline or the checker and try the next morning. Do not run the old generator the same day.
