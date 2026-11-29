@@ -9,7 +9,7 @@
  * so this is a fully static endpoint — no per-request compute.
  */
 
-import { listDailyPosts, RSS_TIP_LABEL, type DailyPost } from "@/lib/guideDaily";
+import { listDailyPosts, RSS_PICK_LABEL, RSS_TIP_LABEL, type DailyPost } from "@/lib/guideDaily";
 
 const SITE_URL = "https://parkio.info";
 
@@ -104,6 +104,7 @@ type NewsItem = {
   parkSlug?: string;
   parkioInsight?: Insight;
 };
+type Ride = { name?: string; parkSlug?: string; note?: string };
 
 const PARK_PATH: Record<string, string> = {
   "magic-kingdom": "magic-kingdom-wait-times-today",
@@ -113,11 +114,6 @@ const PARK_PATH: Record<string, string> = {
   disneyland: "disneyland-wait-times-today",
   "california-adventure": "california-adventure-wait-times-today",
 };
-
-function parkLink(parkSlug?: string): string {
-  const path = parkSlug && PARK_PATH[parkSlug];
-  return path ? `${SITE_URL}/${path}` : `${SITE_URL}/wait-times-today`;
-}
 
 /** Top stories with their actionable insight, deduped, breaking first. */
 function pickStories(post: DailyPost, max = 4): NewsItem[] {
@@ -149,13 +145,24 @@ function renderItem(post: DailyPost): string {
   // keeps post.title ("Parkio Daily for Month D, YYYY").
   const itemTitle = (post.emailTitle || post.title || "").trim();
 
-  // The Nov 28 email has no ride list. Ride picks stay on the guide page.
-  // Today's live item also has none, because that JSON has no rightNow.
+  // Same position and markup as the live Nov 27 item. Each pick is labeled.
+  const rides = (post.rightNow?.rides ?? []) as Ride[];
+  const snapshotHtml = rides.length
+    ? `<p style="margin:0 0 4px;font-weight:700">🏰 Best rides right now</p>` +
+      `<ul style="margin:0 0 18px">${rides
+        .slice(0, 3)
+        .map(
+          (r) =>
+            `<li><strong>${RSS_PICK_LABEL}</strong> ${escapeXml(r.name || "")}${
+              r.note ? ` — ${escapeXml(r.note)}` : ""
+            }</li>`,
+        )
+        .join("")}</ul>`
+    : "";
 
-  // Stories, each with its tip and, when the story names one park, that
-  // park's live-waits link. A story with no parkSlug gets no link. The
-  // live Nov 28 item still links Blizzard Beach to Magic Kingdom because
-  // the published JSON had that slug.
+  // A story about one theme park keeps that park's waits link. A story
+  // with no parkSlug gets no link and does not fall through to
+  // /wait-times-today.
   const stories = pickStories(post);
   const storiesHtml = stories
     .map((s) => {
@@ -165,11 +172,10 @@ function renderItem(post: DailyPost): string {
             tip,
           )}</p>`
         : "";
-      // Same as today's production item: every story gets a waits link.
-      // A story with no parkSlug falls through to /wait-times-today.
-      const live = `<p style="margin:4px 0 0;font-size:13px"><a href="${parkLink(
-        s.parkSlug,
-      )}">See live waits →</a></p>`;
+      const parkPath = s.parkSlug && PARK_PATH[s.parkSlug];
+      const live = parkPath
+        ? `<p style="margin:4px 0 0;font-size:13px"><a href="${SITE_URL}/${parkPath}">See live waits →</a></p>`
+        : "";
       return (
         `<div style="margin:0 0 18px">` +
         `<p style="margin:0;font-weight:700">${escapeXml(s.title || "")}</p>` +
@@ -182,6 +188,7 @@ function renderItem(post: DailyPost): string {
 
   const contentHtml = `
 <p>${escapeXml(post.teaser)}</p>
+${snapshotHtml}
 ${storiesHtml}
 <p><a href="${url}">Read the full briefing on Parkio Daily →</a></p>
 <p style="font-size:12.5px;color:#888;margin-top:20px;font-style:italic">Crowd patterns can change throughout the day. <a href="https://parkio.info/parks" style="color:#888">Open Parkio for live wait times.</a></p>

@@ -287,6 +287,7 @@ export function listDailyPosts(): DailyPost[] {
 export const RIDE_PICK_ADVICE_LABEL = "Our pick";
 export const TIP_ADVICE_LABEL = "Parkio tip";
 export const RSS_TIP_LABEL = "What to do (Parkio tip):";
+export const RSS_PICK_LABEL = "Our pick:";
 
 /** ISO "YYYY-MM-DD" → "Sunday, April 26, 2026". Stable across viewer timezones. */
 export function formatBriefingDate(isoDate: string): string {

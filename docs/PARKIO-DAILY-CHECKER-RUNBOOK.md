@@ -90,7 +90,7 @@ Source: Disney Parks Blog https://disneyparksblog.com/example
 
 The guide page shows `Source: Label ↗` because the Nov 20 page does. The RSS item does not include the source line.
 
-The teaser is the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item. The email item is the teaser, then up to four stories from Breaking news, Big news, and Top stories. Each story is the headline, the tip, and `See live waits →`. Then `Read the full briefing on Parkio Daily →`, the crowd-patterns line, and the production footer `Parkio Daily — fresh every morning at 6 AM ET.` Buttondown adds `PARKIO DAILY · MONTH D, YYYY` itself. That line is not in the feed. Ride picks are not in the email. Today's live Nov 28 item has none.
+The teaser is the RSS description, truncated at 220 characters. Story bodies are stored on the Daily JSON and shown on the guide page. They are not copied into the RSS item. The email item is the teaser, then Best rides right now when the copy has ride picks, then up to four stories from Breaking news, Big news, and Top stories. Each ride line is the constant `RSS_PICK_LABEL` in `lib/guideDaily.ts` (`Our pick:`) plus the ride name and the one-line reason, in the same list the Nov 27 production item uses. A story about one theme park gets that park's `See live waits →` link. A story with no park gets no waits link, and it does not fall through to `/wait-times-today`. Then `Read the full briefing on Parkio Daily →`, the crowd-patterns line, and the production footer `Parkio Daily — fresh every morning at 6 AM ET.` Buttondown adds `PARKIO DAILY · MONTH D, YYYY` itself. That line is not in the feed.
 
 The Nov 20 page also has a Most watched videos block. Those videos are in the old JSON from a YouTube fetch. This bot does not write videos.
 
@@ -98,7 +98,7 @@ The Nov 20 page also has a Most watched videos block. Those videos are in the ol
 
 Tom, 3:53 PM ET: "Allow opinion-style tips and ride picks as clearly labeled advice; fact-check only the factual claims."
 
-The site adds the labels. You do not type them. On the guide page, each ride pick is labeled `Our pick` and each tip is labeled `Parkio tip`, under `What this means for your day` and the category chip. In the RSS item the tip label is the constant `RSS_TIP_LABEL` in `lib/guideDaily.ts`. It is `What to do (Parkio tip):`. Change that one string to relabel the email.
+The site adds the labels. You do not type them. On the guide page, each ride pick is labeled `Our pick` and each tip is labeled `Parkio tip`, under `What this means for your day` and the category chip. In the RSS item the tip label is the constant `RSS_TIP_LABEL` in `lib/guideDaily.ts`. It is `What to do (Parkio tip):`. The ride label is `RSS_PICK_LABEL` on the next line. It is `Our pick:`. Change either string to relabel the email.
 
 A tip or a ride reason may be opinion. Opinion needs no source. A factual claim inside a tip or a ride reason must appear in the confirmed copy:
 
