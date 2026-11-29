@@ -1,0 +1,2972 @@
+{
+  "festival": "EPCOT International Festival of the Holidays 2026",
+  "firstDay": "2026-11-27",
+  "lastDay": "2026-12-30",
+  "compiledAt": "2026-11-29",
+  "priceNotes": "Prices before tax, as published, and can change. '$6.25/$9.75' means 6 oz / 12 oz pours.",
+  "alcoholValues": {
+    "none": "no alcohol named",
+    "always": "alcoholic (21+)",
+    "optional": "non-alcoholic with a spirited version"
+  },
+  "sources": {
+    "board": "Tom's photo of the Season's Eatings menu board, Nov 29, 2026",
+    "wdwnt_full": "WDW News Today, 'Full Menus (With Prices) Revealed for 2026 EPCOT International Festival of the Holidays', Nov 12, 2026 - https://wdwnt.com/2026/11/full-menus-revealed-for-2026-epcot-international-festival-of-the-holidays/",
+    "blogmickey": "BlogMickey, '2026 EPCOT Festival of the Holidays Full Menus Revealed', Nov 12, 2026 - https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
+    "wdwnt_guide": "WDW News Today guide to all food and beverages (source of the Nov 29 parkio.info list)",
+    "disney": "Disney's Holiday Kitchens page (booth list and item names, no prices) - https://disneyworld.disney.go.com/dining/epcot/holiday-kitchens/",
+    "dvcshop": "DVC Shop full menus and prices, Nov 13, 2026 - https://dvcshop.com/full-menus-and-prices-for-the-2026-epcot-international-festival-of-the-holidays/",
+    "dtb": "Disney Tourist Blog full menus, Nov 12, 2026 (item names and marks, no prices) - https://www.disneytouristblog.com/full-food-menus-for-2026-epcot-festival-of-holidays-figment-christmas-popcorn-bucket-and-98-new-items/"
+  },
+  "boothCount": 32,
+  "itemCount": 177,
+  "areas": [
+    "World Celebration",
+    "World Discovery",
+    "World Nature",
+    "World Showcase",
+    "Throughout the Park"
+  ],
+  "booths": [
+    {
+      "id": "experimental-prototype-cookies-of-tomorrow",
+      "area": "World Celebration",
+      "name": "Experimental Prototype Cookies of Tomorrow",
+      "location": "CommuniCore Hall",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/prototype-cookie",
+          "name": "Prototype Cookie",
+          "kind": "food",
+          "price": "$4.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Prototype Cookie",
+          "appLegacyId": "Prototype Cookie|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/salted-caramel-spaceship-earth-cookie",
+          "name": "Salted Caramel Spaceship Earth Cookie",
+          "kind": "food",
+          "price": "$5.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Salted Caramel Spaceship Earth Cookie",
+          "appLegacyId": "Salted Caramel Spaceship Earth Cookie|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/ginger-molasses-cookie",
+          "name": "Ginger-Molasses Cookie",
+          "kind": "food",
+          "price": "$3.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Ginger-Molasses Cookie",
+          "appLegacyId": "Ginger-Molasses Cookie|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/jelly-doughnut-milkshake",
+          "name": "Jelly Doughnut Milkshake",
+          "kind": "drink",
+          "price": "$5.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Jelly Doughnut Milkshake",
+          "appLegacyId": "Jelly Doughnut Milkshake|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/hot-cocoa-non-alcoholic",
+          "name": "Hot Cocoa (non-alcoholic)",
+          "kind": "drink",
+          "price": "$4.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa (non-alcoholic)",
+          "appLegacyId": "Hot Cocoa (non-alcoholic)|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/hot-cocoa-with-whipped-cream-vodka",
+          "name": "Hot Cocoa with whipped cream vodka",
+          "kind": "drink",
+          "price": "$12.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa with whipped cream vodka",
+          "appLegacyId": "Hot Cocoa with whipped cream vodka|"
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/keel-farms-gingerbread-hard-cider",
+          "name": "Keel Farms Gingerbread Hard Cider",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "experimental-prototype-cookies-of-tomorrow/intracoastal-brewing-company-blueberry-shortbread-cookie-blonde-stout",
+          "name": "Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seasons-eatings",
+      "area": "World Celebration",
+      "name": "Season's Eatings",
+      "location": "CommuniCore Plaza",
+      "sources": [
+        "board",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "seasons-eatings/reuben-croquettes",
+          "name": "Reuben Croquettes",
+          "kind": "food",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board",
+            "blogmickey"
+          ],
+          "appName": "Reuben Croquettes",
+          "appLegacyId": "Reuben Croquettes|"
+        },
+        {
+          "id": "seasons-eatings/holly-jolly-banh-mi",
+          "name": "Holly Jolly Bánh Mì",
+          "kind": "food",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/cranberry-almond-frangipane-bar",
+          "name": "Cranberry-Almond Frangipane Bar",
+          "kind": "food",
+          "price": "$4.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/coca-cola-fountain-drinks-and-powerade",
+          "name": "Coca-Cola fountain drinks and POWERADE",
+          "kind": "drink",
+          "price": "$4.99 to $5.59",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "seasons-eatings/great-lakes-brewing-co-christmas-ale",
+          "name": "Great Lakes Brewing Co Christmas Ale",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/keel-farms-pecan-pie-hard-cider",
+          "name": "Keel Farms Pecan Pie Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/southern-tier-brewing-company-black-forest-cake-imperial-stout",
+          "name": "Southern Tier Brewing Company Black Forest Cake Imperial Stout",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/beverage-flight",
+          "name": "Beverage Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "seasons-eatings/seasonal-white-wine",
+          "name": "Seasonal White Wine",
+          "kind": "drink",
+          "price": "$7.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "seasons-eatings/seasonal-red-wine",
+          "name": "Seasonal Red Wine",
+          "kind": "drink",
+          "price": "$6.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "board"
+          ]
+        }
+      ],
+      "note": "Menu is from the booth's own board. WDW News Today's Nov 12 list had different prices here ($6 Reuben Croquettes, $12.75 flight); the board and BlogMickey agree on the prices below."
+    },
+    {
+      "id": "connections-cafe",
+      "area": "World Celebration",
+      "name": "Connections Café",
+      "location": null,
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "connections-cafe/wreath-matcha-mochi-doughnut",
+          "name": "Wreath Matcha Mochi Doughnut",
+          "kind": "food",
+          "price": "$5.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Wreath Matcha Mochi Doughnut",
+          "appLegacyId": "Wreath Matcha Mochi Doughnut|"
+        },
+        {
+          "id": "connections-cafe/cranberry-oatmeal-cookie",
+          "name": "Cranberry-Oatmeal Cookie",
+          "kind": "food",
+          "price": "$4.79",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Cranberry-Oatmeal Cookie",
+          "appLegacyId": "Cranberry-Oatmeal Cookie|"
+        }
+      ]
+    },
+    {
+      "id": "connections-eatery",
+      "area": "World Celebration",
+      "name": "Connections Eatery",
+      "location": null,
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "connections-eatery/sausage-pizza",
+          "name": "Sausage Pizza",
+          "kind": "food",
+          "price": "$12.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Sausage Pizza",
+          "appLegacyId": "Sausage Pizza|"
+        },
+        {
+          "id": "connections-eatery/mistletoe-margarita",
+          "name": "Mistletoe Margarita",
+          "kind": "drink",
+          "price": "$17",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Mistletoe Margarita",
+          "appLegacyId": "Mistletoe Margarita|"
+        }
+      ]
+    },
+    {
+      "id": "holiday-hearth-desserts",
+      "area": "World Celebration",
+      "name": "Holiday Hearth Desserts",
+      "location": "The Odyssey",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "holiday-hearth-desserts/apple-caramel-crumb-cake",
+          "name": "Apple-Caramel Crumb Cake",
+          "kind": "food",
+          "price": "$5.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Apple-Caramel Crumb Cake",
+          "appLegacyId": "Apple-Caramel Crumb Cake|"
+        },
+        {
+          "id": "holiday-hearth-desserts/christmas-sugar-cookie",
+          "name": "Christmas Sugar Cookie",
+          "kind": "food",
+          "price": "$3.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Christmas Sugar Cookie",
+          "appLegacyId": "Christmas Sugar Cookie|"
+        },
+        {
+          "id": "holiday-hearth-desserts/hot-chocolate-mousse-cup",
+          "name": "Hot Chocolate Mousse Cup",
+          "kind": "food",
+          "price": "$5.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/milk-chocolate-minnie-bows-and-mickey-shaped-nonpareils",
+          "name": "Milk Chocolate Minnie Bows and Mickey-shaped Nonpareils",
+          "kind": "food",
+          "price": "$7.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/peppermint-bark",
+          "name": "Peppermint Bark",
+          "kind": "food",
+          "price": "$9.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/frozen-caramel-hot-cocoa",
+          "name": "Frozen Caramel Hot Cocoa",
+          "kind": "drink",
+          "price": "$5.59",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Frozen Caramel Hot Cocoa",
+          "appLegacyId": "Frozen Caramel Hot Cocoa|"
+        },
+        {
+          "id": "holiday-hearth-desserts/hot-cocoa-non-alcoholic",
+          "name": "Hot Cocoa (non-alcoholic)",
+          "kind": "drink",
+          "price": "$4.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa (non-alcoholic)",
+          "appLegacyId": "Hot Cocoa (non-alcoholic)|"
+        },
+        {
+          "id": "holiday-hearth-desserts/hot-cocoa-with-peppermint-schnapps",
+          "name": "Hot Cocoa with peppermint schnapps",
+          "kind": "drink",
+          "price": "$12.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa with peppermint schnapps",
+          "appLegacyId": "Hot Cocoa with peppermint schnapps|"
+        },
+        {
+          "id": "holiday-hearth-desserts/central-28-beer-company-no-snowsuit-required-smores-inspired-brown-ale",
+          "name": "Central 28 Beer Company No Snowsuit Required S'mores Inspired Brown Ale",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/crooked-can-brewing-company-christmas-cookie-ale",
+          "name": "Crooked Can Brewing Company Christmas Cookie Ale",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/wicked-weed-brewing-jack-frost-ipa",
+          "name": "Wicked Weed Brewing Jack Frost IPA",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/keel-farms-strawberry-snowflake-hard-cider",
+          "name": "Keel Farms Strawberry Snowflake Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/blakes-hard-cider-co-nocturna-hard-cider",
+          "name": "Blake's Hard Cider Co. Nocturna Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "blogmickey"
+          ],
+          "note": "WDW News Today lists it with no price."
+        },
+        {
+          "id": "holiday-hearth-desserts/3-daughters-brewing-jingle-juice-hard-cider",
+          "name": "3 Daughters Brewing Jingle Juice Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-hearth-desserts/beer-flight",
+          "name": "Beer Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "blogmickey"
+          ],
+          "note": "WDW News Today and DVC Shop show '$6.25 to $9.75', which looks like a copy of the beer price; BlogMickey and every other flight say $13.50."
+        },
+        {
+          "id": "holiday-hearth-desserts/hard-cider-flight",
+          "name": "Hard Cider Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ],
+      "note": "Also sells the Figment Holiday Sweater popcorn bucket with jelly doughnut popcorn (limit two per person; no price published)."
+    },
+    {
+      "id": "refreshment-station-hosted-by-coca-cola",
+      "area": "World Discovery",
+      "name": "Refreshment Station Hosted by Coca-Cola",
+      "location": null,
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "refreshment-station-hosted-by-coca-cola/frozen-crafted-soda-with-coca-cola",
+          "name": "Frozen Crafted Soda with Coca-Cola",
+          "kind": "drink",
+          "price": "$6.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Coca-Cola with cookie butter syrup and French vanilla sweet cream",
+          "appName": "Frozen Crafted Soda with Coca-Cola",
+          "appLegacyId": "Frozen Crafted Soda with Coca-Cola|"
+        },
+        {
+          "id": "refreshment-station-hosted-by-coca-cola/frozen-crafted-soda-with-fanta-orange",
+          "name": "Frozen Crafted Soda with Fanta Orange",
+          "kind": "drink",
+          "price": "$6.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Fanta Orange with cranberry-cinnamon syrup and French vanilla sweet cream",
+          "appName": "Frozen Crafted Soda with Fanta Orange",
+          "appLegacyId": "Frozen Crafted Soda with Fanta Orange|"
+        }
+      ]
+    },
+    {
+      "id": "sunshine-seasons",
+      "area": "World Nature",
+      "name": "Sunshine Seasons",
+      "location": null,
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "sunshine-seasons/mickey-shaped-caramel-gingerbread-macaron",
+          "name": "Mickey-shaped Caramel-Gingerbread Macaron",
+          "kind": "food",
+          "price": "$4.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Mickey-shaped Caramel-Gingerbread Macaron",
+          "appLegacyId": "Mickey-shaped Caramel-Gingerbread Macaron|"
+        },
+        {
+          "id": "sunshine-seasons/snickerdoodle-milkshake",
+          "name": "Snickerdoodle Milkshake",
+          "kind": "drink",
+          "price": "$10.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Snickerdoodle Milkshake",
+          "appLegacyId": "Snickerdoodle Milkshake|"
+        }
+      ]
+    },
+    {
+      "id": "chestnuts-and-good-cheer-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Chestnuts & Good Cheer Holiday Kitchen",
+      "location": "near Disney Traders",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/fire-roasted-chestnuts",
+          "name": "Fire-roasted Chestnuts",
+          "kind": "food",
+          "price": "$6.49",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Fire-roasted Chestnuts",
+          "appLegacyId": "Fire-roasted Chestnuts|"
+        },
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/cinnamon-glazed-cashews",
+          "name": "Cinnamon-glazed Cashews",
+          "kind": "food",
+          "price": "$5.99",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/cinnamon-glazed-pecans",
+          "name": "Cinnamon-glazed Pecans",
+          "kind": "food",
+          "price": "$5.99",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/eggnog-non-alcoholic",
+          "name": "Eggnog (non-alcoholic)",
+          "kind": "drink",
+          "price": "$4.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Eggnog (non-alcoholic)",
+          "appLegacyId": "Eggnog (non-alcoholic)|"
+        },
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/eggnog-with-fireball-or-skrewball",
+          "name": "Eggnog with Fireball or Skrewball",
+          "kind": "drink",
+          "price": "$12.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Eggnog with Fireball or Skrewball",
+          "appLegacyId": "Eggnog with Fireball or Skrewball|"
+        },
+        {
+          "id": "chestnuts-and-good-cheer-holiday-kitchen/ivanhoe-park-brewing-co-toasted-pecan-porter",
+          "name": "Ivanhoe Park Brewing Co. Toasted Pecan Porter",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "las-posadas-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Las Posadas Holiday Kitchen",
+      "location": "Mexico",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "las-posadas-holiday-kitchen/empanada-de-carnitas",
+          "name": "Empanada de Carnitas",
+          "kind": "food",
+          "price": "$8.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Empanada de Carnitas",
+          "appLegacyId": "Empanada de Carnitas|"
+        },
+        {
+          "id": "las-posadas-holiday-kitchen/taco-nochebuena",
+          "name": "Taco Nochebuena",
+          "kind": "food",
+          "price": "$8.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Taco Nochebuena",
+          "appLegacyId": "Taco Nochebuena|"
+        },
+        {
+          "id": "las-posadas-holiday-kitchen/dulce-de-leche-filled-churro",
+          "name": "Dulce de Leche-filled Churro",
+          "kind": "food",
+          "price": "$6.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Dulce de Leche-filled Churro",
+          "appLegacyId": "Dulce de Leche-filled Churro|"
+        },
+        {
+          "id": "las-posadas-holiday-kitchen/holiday-cerveza",
+          "name": "Holiday Cerveza",
+          "kind": "drink",
+          "price": "$7/$13",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "las-posadas-holiday-kitchen/churro-horchata-margarita",
+          "name": "Churro-Horchata Margarita",
+          "kind": "drink",
+          "price": "$14",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Churro-Horchata Margarita",
+          "appLegacyId": "Churro-Horchata Margarita|"
+        },
+        {
+          "id": "las-posadas-holiday-kitchen/festive-margarita",
+          "name": "Festive Margarita",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "served warm or iced",
+          "appName": "Festive Margarita",
+          "appLegacyId": "Festive Margarita|"
+        }
+      ]
+    },
+    {
+      "id": "norway-cart",
+      "area": "World Showcase",
+      "name": "Norway Cart",
+      "location": "Norway",
+      "sources": [
+        "wdwnt_guide"
+      ],
+      "items": [
+        {
+          "id": "norway-cart/salted-chai-bolle",
+          "name": "Salted Chai Bolle",
+          "kind": "food",
+          "price": "$5.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_guide"
+          ],
+          "appName": "Salted Chai Bolle",
+          "appLegacyId": "Salted Chai Bolle|"
+        }
+      ],
+      "note": "The Nov 12 full-menu posts list the Salted Chai Bolle without a price; $5.49 is from the WDW News Today guide."
+    },
+    {
+      "id": "shanghai-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Shanghai Holiday Kitchen",
+      "location": "China",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "shanghai-holiday-kitchen/beef-noodle-soup-bowl",
+          "name": "Beef Noodle Soup Bowl",
+          "kind": "food",
+          "price": "$9.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Beef Noodle Soup Bowl",
+          "appLegacyId": "Beef Noodle Soup Bowl|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/bbq-char-siu-pork-fried-rice",
+          "name": "BBQ Char Siu Pork Fried Rice",
+          "kind": "food",
+          "price": "$9.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "BBQ Char Siu Pork Fried Rice",
+          "appLegacyId": "BBQ Char Siu Pork Fried Rice|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/vegetable-spring-rolls",
+          "name": "Vegetable Spring Rolls",
+          "kind": "food",
+          "price": "$6.25",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Vegetable Spring Rolls",
+          "appLegacyId": "Vegetable Spring Rolls|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/taro-bubble-milk-tea",
+          "name": "Taro Bubble Milk Tea",
+          "kind": "drink",
+          "price": "$8.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Taro Bubble Milk Tea",
+          "appLegacyId": "Taro Bubble Milk Tea|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/crooked-can-brewing-company-oolong-tea-white-ale",
+          "name": "Crooked Can Brewing Company Oolong Tea White Ale",
+          "kind": "drink",
+          "price": "$6/$10.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "shanghai-holiday-kitchen/peach-of-longevity",
+          "name": "Peach of Longevity",
+          "kind": "drink",
+          "price": "$14.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Peach of Longevity",
+          "appLegacyId": "Peach of Longevity|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/phoenix-lantern",
+          "name": "Phoenix Lantern",
+          "kind": "drink",
+          "price": "$14.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Phoenix Lantern",
+          "appLegacyId": "Phoenix Lantern|"
+        },
+        {
+          "id": "shanghai-holiday-kitchen/lychee-martini",
+          "name": "Lychee Martini",
+          "kind": "drink",
+          "price": "$14.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Lychee Martini",
+          "appLegacyId": "Lychee Martini|"
+        }
+      ]
+    },
+    {
+      "id": "refreshment-outpost-hosted-by-coca-cola",
+      "area": "World Showcase",
+      "name": "Refreshment Outpost Hosted by Coca-Cola",
+      "location": "Outpost",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/spiced-shrimp-stew",
+          "name": "Spiced Shrimp Stew",
+          "kind": "food",
+          "price": "$7.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Spiced Shrimp Stew",
+          "appLegacyId": "Spiced Shrimp Stew|"
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/dole-whip-raspberry",
+          "name": "DOLE Whip Raspberry",
+          "kind": "food",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "DOLE Whip Raspberry",
+          "appLegacyId": "DOLE Whip Raspberry|"
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/raspberry-sleigh-sundae-for-annual-passholders",
+          "name": "Raspberry Sleigh sundae for Annual Passholders",
+          "kind": "food",
+          "price": "$7.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_guide"
+          ],
+          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
+          "appName": "Raspberry Sleigh sundae for Annual Passholders",
+          "appLegacyId": "Raspberry Sleigh sundae for Annual Passholders|"
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/boyd-and-blair-chai-tea-mule",
+          "name": "Boyd & Blair Chai Tea Mule",
+          "kind": "drink",
+          "price": "$12.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/sweetwater-brewing-company-festive-ale-winter-warmer",
+          "name": "SweetWater Brewing Company Festive Ale Winter Warmer",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/sixpoint-brewery-dubai-chocolate-stout",
+          "name": "Sixpoint Brewery Dubai Chocolate Stout",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "refreshment-outpost-hosted-by-coca-cola/bold-rock-apple-crumble-hard-cider",
+          "name": "Bold Rock Apple Crumble Hard Cider",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bavaria-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Bavaria Holiday Kitchen",
+      "location": "Germany",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "bavaria-holiday-kitchen/pork-schnitzel",
+          "name": "Pork Schnitzel",
+          "kind": "food",
+          "price": "$6.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Pork Schnitzel",
+          "appLegacyId": "Pork Schnitzel|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/cheese-fondue",
+          "name": "Cheese Fondue",
+          "kind": "food",
+          "price": "$8.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Cheese Fondue",
+          "appLegacyId": "Cheese Fondue|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/hazelnut-linzer-cookie",
+          "name": "Hazelnut Linzer Cookie",
+          "kind": "food",
+          "price": "$3.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hazelnut Linzer Cookie",
+          "appLegacyId": "Hazelnut Linzer Cookie|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/possmann-pure-hard-cider",
+          "name": "Possmann Pure Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Was $6.29/$9.75 in the first list; both full menus say $6.25 to $9.75.",
+          "appName": "Possmann Pure Hard Cider",
+          "appLegacyId": "Possmann Pure Hard Cider|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/weihenstephaner-kristallweissbier",
+          "name": "Weihenstephaner Kristallweissbier",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Was $6.29/$9.75 in the first list; both full menus say $6.25 to $9.75.",
+          "appName": "Weihenstephaner Kristallweissbier",
+          "appLegacyId": "Weihenstephaner Kristallweissbier|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/regional-riesling",
+          "name": "Regional Riesling",
+          "kind": "drink",
+          "price": "$9",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Regional Riesling",
+          "appLegacyId": "Regional Riesling|"
+        },
+        {
+          "id": "bavaria-holiday-kitchen/gluhwein",
+          "name": "Glühwein",
+          "kind": "drink",
+          "price": "$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Glühwein",
+          "appLegacyId": "Glühwein|"
+        }
+      ],
+      "appName": "Bavaria"
+    },
+    {
+      "id": "sommerfest",
+      "area": "World Showcase",
+      "name": "Sommerfest",
+      "location": "Germany",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "sommerfest/christmas-market-bratwurst",
+          "name": "Christmas Market Bratwurst",
+          "kind": "food",
+          "price": "$14.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tuscany-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Tuscany Holiday Kitchen",
+      "location": "Italy",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "tuscany-holiday-kitchen/carbonara",
+          "name": "Carbonara",
+          "kind": "food",
+          "price": "$8.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Carbonara",
+          "appLegacyId": "Carbonara|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/croquette-di-patate",
+          "name": "Croquette di Patate",
+          "kind": "food",
+          "price": "$7.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Croquette di Patate",
+          "appLegacyId": "Croquette di Patate|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/biscotto-allarancia-e-pistacchio",
+          "name": "Biscotto all'Arancia e Pistacchio",
+          "kind": "food",
+          "price": "$5",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Biscotto all'Arancia e Pistacchio",
+          "appLegacyId": "Biscotto all'Arancia e Pistacchio|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/peroni-pilsner",
+          "name": "Peroni Pilsner",
+          "kind": "drink",
+          "price": "$6.50/$12",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tuscany-holiday-kitchen/prosecco",
+          "name": "Prosecco",
+          "kind": "drink",
+          "price": "$12",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tuscany-holiday-kitchen/saracco-moscato-dasti",
+          "name": "Saracco Moscato d'Asti",
+          "kind": "drink",
+          "price": "$13",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Saracco Moscato d'Asti",
+          "appLegacyId": "Saracco Moscato d'Asti|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/villa-matilde-greco-di-tufo",
+          "name": "Villa Matilde Greco di Tufo",
+          "kind": "drink",
+          "price": "$13",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tuscany-holiday-kitchen/villa-matilde-aglianico",
+          "name": "Villa Matilde Aglianico",
+          "kind": "drink",
+          "price": "$12",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tuscany-holiday-kitchen/lambrusco-cloud",
+          "name": "Lambrusco Cloud",
+          "kind": "drink",
+          "price": "$16",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Lambrusco Cloud",
+          "appLegacyId": "Lambrusco Cloud|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/italian-white-sangria",
+          "name": "Italian White Sangria",
+          "kind": "drink",
+          "price": "$14",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Italian White Sangria",
+          "appLegacyId": "Italian White Sangria|"
+        },
+        {
+          "id": "tuscany-holiday-kitchen/italian-inspired-blood-orange-margarita",
+          "name": "Italian-inspired Blood Orange Margarita",
+          "kind": "drink",
+          "price": "$15",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Italian-inspired Blood Orange Margarita",
+          "appLegacyId": "Italian-inspired Blood Orange Margarita|"
+        }
+      ]
+    },
+    {
+      "id": "regal-eagle-smokehouse",
+      "area": "World Showcase",
+      "name": "Regal Eagle Smokehouse",
+      "location": "The American Adventure",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "regal-eagle-smokehouse/chocolate-covered-cherry-shake",
+          "name": "Chocolate-covered Cherry Shake",
+          "kind": "drink",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chocolate-covered Cherry Shake",
+          "appLegacyId": "Chocolate-covered Cherry Shake|"
+        }
+      ]
+    },
+    {
+      "id": "block-and-hans",
+      "area": "World Showcase",
+      "name": "Block and Hans",
+      "location": "The American Adventure",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "block-and-hans/frozen-merry-punch-non-alcoholic",
+          "name": "Frozen Merry Punch (non-alcoholic)",
+          "kind": "drink",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Frozen Merry Punch (non-alcoholic)",
+          "appLegacyId": "Frozen Merry Punch (non-alcoholic)|"
+        },
+        {
+          "id": "block-and-hans/frozen-merry-punch-with-ole-smoky-blackberry-moonshine",
+          "name": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine",
+          "kind": "drink",
+          "price": "$18",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_guide"
+          ],
+          "note": "The Nov 12 full menus name the spirited version without a price.",
+          "appName": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine",
+          "appLegacyId": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine|"
+        }
+      ]
+    },
+    {
+      "id": "american-holiday-table",
+      "area": "World Showcase",
+      "name": "American Holiday Table",
+      "location": "The American Adventure",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "american-holiday-table/carved-roasted-ham",
+          "name": "Carved Roasted Ham",
+          "kind": "food",
+          "price": "$7.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Carved Roasted Ham",
+          "appLegacyId": "Carved Roasted Ham|"
+        },
+        {
+          "id": "american-holiday-table/slow-roasted-turkey",
+          "name": "Slow-roasted Turkey",
+          "kind": "food",
+          "price": "$6.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Slow-roasted Turkey",
+          "appLegacyId": "Slow-roasted Turkey|"
+        },
+        {
+          "id": "american-holiday-table/chocolate-cookie",
+          "name": "Chocolate Cookie",
+          "kind": "food",
+          "price": "$3.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chocolate Cookie",
+          "appLegacyId": "Chocolate Cookie|"
+        },
+        {
+          "id": "american-holiday-table/crooked-can-brewing-company-snowball-protocol-stout",
+          "name": "Crooked Can Brewing Company Snowball Protocol Stout",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "american-holiday-table/country-boy-brewing-mocha-latte-porter",
+          "name": "Country Boy Brewing Mocha Latte Porter",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "american-holiday-table/3-daughters-brewing-eggnog-white-porter",
+          "name": "3 Daughters Brewing Eggnog White Porter",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "american-holiday-table/beer-flight",
+          "name": "Beer Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "funnel-cake",
+      "area": "World Showcase",
+      "name": "Funnel Cake",
+      "location": "The American Adventure",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "funnel-cake/hot-cocoa-funnel-cake",
+          "name": "Hot Cocoa Funnel Cake",
+          "kind": "food",
+          "price": "$12.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa Funnel Cake",
+          "appLegacyId": "Hot Cocoa Funnel Cake|"
+        }
+      ]
+    },
+    {
+      "id": "shi-wasu-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Shi Wasu Holiday Kitchen",
+      "location": "Japan",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "shi-wasu-holiday-kitchen/miso-ramen",
+          "name": "Miso Ramen",
+          "kind": "food",
+          "price": "$8.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Miso Ramen",
+          "appLegacyId": "Miso Ramen|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/toshikoshi-soba",
+          "name": "Toshikoshi Soba",
+          "kind": "food",
+          "price": "$8.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Toshikoshi Soba",
+          "appLegacyId": "Toshikoshi Soba|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/sushi-tree-roll",
+          "name": "Sushi Tree Roll",
+          "kind": "food",
+          "price": "$7.75",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Sushi Tree Roll",
+          "appLegacyId": "Sushi Tree Roll|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/strawberry-chocolate-bun",
+          "name": "Strawberry-Chocolate Bun",
+          "kind": "food",
+          "price": "$8",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Strawberry-Chocolate Bun",
+          "appLegacyId": "Strawberry-Chocolate Bun|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/yuzu-refresher",
+          "name": "Yuzu Refresher",
+          "kind": "drink",
+          "price": "$7",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Yuzu Refresher",
+          "appLegacyId": "Yuzu Refresher|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/japanese-punch",
+          "name": "Japanese Punch",
+          "kind": "drink",
+          "price": "$8.25",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Japanese Punch",
+          "appLegacyId": "Japanese Punch|"
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/soba-beer-ale",
+          "name": "Soba Beer Ale",
+          "kind": "drink",
+          "price": "$5.75/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/spicy-plum-sake",
+          "name": "Spicy Plum Sake",
+          "kind": "drink",
+          "price": "$14.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "shi-wasu-holiday-kitchen/chocolate-nigori-sake",
+          "name": "Chocolate Nigori Sake",
+          "kind": "drink",
+          "price": "$14.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chocolate Nigori Sake",
+          "appLegacyId": "Chocolate Nigori Sake|"
+        }
+      ]
+    },
+    {
+      "id": "tangierine-cafe-flavors-of-the-medina",
+      "area": "World Showcase",
+      "name": "Tangierine Café: Flavors of the Medina",
+      "location": "Morocco",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/chorba",
+          "name": "Chorba",
+          "kind": "food",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chorba",
+          "appLegacyId": "Chorba|"
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/spiced-flank-steak-hummus-bowl",
+          "name": "Spiced Flank Steak Hummus Bowl",
+          "kind": "food",
+          "price": "$7.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Spiced Flank Steak Hummus Bowl",
+          "appLegacyId": "Spiced Flank Steak Hummus Bowl|"
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/chermoula-chicken-hummus-bowl",
+          "name": "Chermoula Chicken Hummus Bowl",
+          "kind": "food",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chermoula Chicken Hummus Bowl",
+          "appLegacyId": "Chermoula Chicken Hummus Bowl|"
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/ras-el-hanout-cauliflower-bowl",
+          "name": "Ras el Hanout Cauliflower Bowl",
+          "kind": "food",
+          "price": "$6.49",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Ras el Hanout Cauliflower Bowl",
+          "appLegacyId": "Ras el Hanout Cauliflower Bowl|"
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/coronado-brewing-co-vanilla-chai-hard-cider",
+          "name": "Coronado Brewing Co. Vanilla Chai Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/keel-farms-fig-and-cranberry-hard-cider",
+          "name": "Keel Farms Fig & Cranberry Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/b-nektar-spiced-poached-perry-hard-cider",
+          "name": "B. Nektar Spiced Poached Perry Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/hard-cider-flight",
+          "name": "Hard Cider Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "blogmickey"
+          ],
+          "note": "Sources disagree: BlogMickey $13.50; WDW News Today and DVC Shop $11.75. BlogMickey matched the Season's Eatings board where the others did not, so $13.50 is used. Check the booth board."
+        },
+        {
+          "id": "tangierine-cafe-flavors-of-the-medina/sparkling-holiday-fig-cocktail",
+          "name": "Sparkling Holiday Fig Cocktail",
+          "kind": "drink",
+          "price": "$11.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Sparkling Holiday Fig Cocktail",
+          "appLegacyId": "Sparkling Holiday Fig Cocktail|"
+        }
+      ]
+    },
+    {
+      "id": "lchaim-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "L'Chaim! Holiday Kitchen",
+      "location": "between France and Morocco",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "lchaim-holiday-kitchen/brisket-nosh",
+          "name": "Brisket Nosh",
+          "kind": "food",
+          "price": "$7.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Brisket Nosh",
+          "appLegacyId": "Brisket Nosh|"
+        },
+        {
+          "id": "lchaim-holiday-kitchen/smoked-salmon-potato-latke",
+          "name": "Smoked Salmon Potato Latke",
+          "kind": "food",
+          "price": "$6.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Smoked Salmon Potato Latke",
+          "appLegacyId": "Smoked Salmon Potato Latke|"
+        },
+        {
+          "id": "lchaim-holiday-kitchen/potato-latkes",
+          "name": "Potato Latkes",
+          "kind": "food",
+          "price": "$4.99",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Potato Latkes",
+          "appLegacyId": "Potato Latkes|"
+        },
+        {
+          "id": "lchaim-holiday-kitchen/mickey-shaped-almond-black-and-white-cookie",
+          "name": "Mickey-shaped Almond Black and White Cookie",
+          "kind": "food",
+          "price": "$4.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Mickey-shaped Almond Black and White Cookie",
+          "appLegacyId": "Mickey-shaped Almond Black and White Cookie|"
+        },
+        {
+          "id": "lchaim-holiday-kitchen/raspberry-walnut-rugelach",
+          "name": "Raspberry-Walnut Rugelach",
+          "kind": "food",
+          "price": "$4.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Raspberry-Walnut Rugelach",
+          "appLegacyId": "Raspberry-Walnut Rugelach|"
+        },
+        {
+          "id": "lchaim-holiday-kitchen/brooklyn-brewery-black-chocolate-stout",
+          "name": "Brooklyn Brewery Black Chocolate Stout",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "lchaim-holiday-kitchen/frozen-new-york-whiskey-sour",
+          "name": "Frozen New York Whiskey Sour",
+          "kind": "drink",
+          "price": "$12.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Frozen New York Whiskey Sour",
+          "appLegacyId": "Frozen New York Whiskey Sour|"
+        }
+      ]
+    },
+    {
+      "id": "le-marche-de-noel-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Le Marché de Noël Holiday Kitchen",
+      "location": "France",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/poulet-truffe-et-champignons",
+          "name": "Poulet Truffe et Champignons",
+          "kind": "food",
+          "price": "$9.95",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Poulet Truffe",
+          "appLegacyId": "Poulet Truffe|"
+        },
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/burger-de-saumon",
+          "name": "Burger de Saumon",
+          "kind": "food",
+          "price": "$9.95",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "salmon burger on brioche",
+          "appName": "Salmon Burger",
+          "appLegacyId": "Salmon Burger|"
+        },
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/macaron-de-noel-aux-epices",
+          "name": "Macaron de Noël aux Épices",
+          "kind": "food",
+          "price": "$9.50",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Macaron de Noël aux Épices",
+          "appLegacyId": "Macaron de Noël aux Épices|"
+        },
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/maison-andel-cuvee-brut-rose-cremant-de-bourgogne",
+          "name": "Maison Andel Cuvée Brut Rosé, Crémant de Bourgogne",
+          "kind": "drink",
+          "price": "$7.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/vin-chaud",
+          "name": "Vin Chaud",
+          "kind": "drink",
+          "price": "$9.95",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "French mulled wine",
+          "appName": "Vin Chaud",
+          "appLegacyId": "Vin Chaud|"
+        },
+        {
+          "id": "le-marche-de-noel-holiday-kitchen/frozen-hot-chocolate-martini",
+          "name": "Frozen Hot Chocolate Martini",
+          "kind": "drink",
+          "price": "$14.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Frozen Hot Chocolate Martini",
+          "appLegacyId": "Frozen Hot Chocolate Martini|"
+        }
+      ]
+    },
+    {
+      "id": "uk-beer-cart",
+      "area": "World Showcase",
+      "name": "UK Beer Cart",
+      "location": "United Kingdom",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "uk-beer-cart/christmas-cake-coffee",
+          "name": "Christmas Cake Coffee",
+          "kind": "drink",
+          "price": "$18",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Joffrey's coffee with brandy, Frangelico, amaretto and Baileys"
+        }
+      ]
+    },
+    {
+      "id": "yukon-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Yukon Holiday Kitchen",
+      "location": "Canada",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "yukon-holiday-kitchen/seared-salmon",
+          "name": "Seared Salmon",
+          "kind": "food",
+          "price": "$7.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Seared Salmon",
+          "appLegacyId": "Seared Salmon|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/beef-bourguignon",
+          "name": "Beef Bourguignon",
+          "kind": "food",
+          "price": "$7.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Beef Bourguignon",
+          "appLegacyId": "Beef Bourguignon|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/maple-leaf-shortbread-cookie",
+          "name": "Maple Leaf Shortbread Cookie",
+          "kind": "food",
+          "price": "$4.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Maple Leaf Shortbread Cookie",
+          "appLegacyId": "Maple Leaf Shortbread Cookie|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/frozen-joffreys-coffee",
+          "name": "Frozen Joffrey's Coffee",
+          "kind": "drink",
+          "price": "$5.29 (non-alcoholic) or $14.75 (with maple whiskey)",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Frozen Joffrey's Coffee",
+          "appLegacyId": "Frozen Joffrey's Coffee|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/81bay-brewing-co-peanut-butter-banana-porter",
+          "name": "81Bay Brewing Co. Peanut Butter Banana Porter",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "81Bay Peanut Butter Banana Porter",
+          "appLegacyId": "81Bay Peanut Butter Banana Porter|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/playalinda-brewing-co-maple-cookie-blonde-ale",
+          "name": "Playalinda Brewing Co. Maple Cookie Blonde Ale",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Playalinda Maple Cookie Blondie Ale",
+          "appLegacyId": "Playalinda Maple Cookie Blondie Ale|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/collective-arts-brewing-stranger-than-chocolate-and-orange-stout",
+          "name": "Collective Arts Brewing Stranger Than Chocolate & Orange Stout",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Collective Arts Stranger Than Chocolate & Orange Stout",
+          "appLegacyId": "Collective Arts Stranger Than Chocolate & Orange Stout|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/beer-flight",
+          "name": "Beer Flight",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Beer Flight",
+          "appLegacyId": "Beer Flight|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/regional-icewine",
+          "name": "Regional Icewine",
+          "kind": "drink",
+          "price": "$17.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_guide"
+          ],
+          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
+          "appName": "Regional Icewine",
+          "appLegacyId": "Regional Icewine|"
+        },
+        {
+          "id": "yukon-holiday-kitchen/regional-red-wine",
+          "name": "Regional Red Wine",
+          "kind": "drink",
+          "price": "$9.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_guide"
+          ],
+          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
+          "appName": "Regional Red Wine",
+          "appLegacyId": "Regional Red Wine|"
+        }
+      ]
+    },
+    {
+      "id": "la-poutinerie-hosted-by-air-canada",
+      "area": "World Showcase",
+      "name": "La Poutinerie Hosted by Air Canada",
+      "location": "near Canada",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "la-poutinerie-hosted-by-air-canada/english-pub-poutine",
+          "name": "English Pub Poutine",
+          "kind": "food",
+          "price": "$11.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "London, England poutine"
+        },
+        {
+          "id": "la-poutinerie-hosted-by-air-canada/northern-crimson-slushy",
+          "name": "Northern Crimson Slushy",
+          "kind": "drink",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "la-poutinerie-hosted-by-air-canada/northern-crimson-mule",
+          "name": "Northern Crimson Mule",
+          "kind": "drink",
+          "price": "$15",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "with vodka"
+        }
+      ]
+    },
+    {
+      "id": "holiday-sweets-and-treats",
+      "area": "World Showcase",
+      "name": "Holiday Sweets & Treats",
+      "location": "near Port of Entry",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "holiday-sweets-and-treats/chocolate-peppermint-soft-serve",
+          "name": "Chocolate-Peppermint Soft-serve",
+          "kind": "food",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-sweets-and-treats/chocolate-peppermint-shake",
+          "name": "Chocolate-Peppermint Shake",
+          "kind": "drink",
+          "price": "$12.50 (with whipped cream vodka) or $5.29 (non-alcoholic)",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chocolate-Peppermint Shake",
+          "appLegacyId": "Chocolate-Peppermint Shake|"
+        },
+        {
+          "id": "holiday-sweets-and-treats/hot-cocoa-non-alcoholic",
+          "name": "Hot Cocoa (non-alcoholic)",
+          "kind": "drink",
+          "price": "$4.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa (non-alcoholic)",
+          "appLegacyId": "Hot Cocoa (non-alcoholic)|"
+        },
+        {
+          "id": "holiday-sweets-and-treats/hot-cocoa-with-baileys-buffalo-trace-bourbon-cream-or-skrewball",
+          "name": "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball",
+          "kind": "drink",
+          "price": "$12.25 to $15.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball",
+          "appLegacyId": "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball|"
+        },
+        {
+          "id": "holiday-sweets-and-treats/festive-flight-three-non-alcoholic-hot-cocoas",
+          "name": "Festive Flight (three non-alcoholic hot cocoas)",
+          "kind": "drink",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Christmas Sugar Cookie, Gingerbread and Cookie Butter",
+          "appName": "Festive Flight (three non-alcoholic hot cocoas)",
+          "appLegacyId": "Festive Flight (three non-alcoholic hot cocoas)|"
+        },
+        {
+          "id": "holiday-sweets-and-treats/playalinda-brewing-co-eggnog-cheesecake-white-stout",
+          "name": "Playalinda Brewing Co. Eggnog Cheesecake White Stout",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "holiday-sweets-and-treats/intracoastal-brewing-company-red-velvet-cake-cream-ale",
+          "name": "Intracoastal Brewing Company Red Velvet Cake Cream Ale",
+          "kind": "drink",
+          "price": "$13.25",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swirled-showcase",
+      "area": "World Showcase",
+      "name": "Swirled Showcase",
+      "location": "walkway between World Showcase and Imagination!",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "swirled-showcase/liquid-nitrogen-eggnog-cheesecake-mousse",
+          "name": "Liquid Nitrogen Eggnog Cheesecake Mousse",
+          "kind": "food",
+          "price": "$5.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Liquid Nitrogen Eggnog Cheesecake Mousse",
+          "appLegacyId": "Liquid Nitrogen Eggnog Cheesecake Mousse|"
+        },
+        {
+          "id": "swirled-showcase/soft-serve-in-a-waffle-cone",
+          "name": "Soft-serve in a waffle cone",
+          "kind": "food",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "vanilla, apple-cinnamon, dark chocolate or pistachio"
+        },
+        {
+          "id": "swirled-showcase/soda-float",
+          "name": "Soda Float",
+          "kind": "drink",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "Barq's Red Creme Soda or Barq's Root Beer with vanilla soft-serve"
+        },
+        {
+          "id": "swirled-showcase/dubai-style-chocolate-liqueur-float",
+          "name": "Dubai-style Chocolate Liqueur Float",
+          "kind": "drink",
+          "price": "$13.50",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Dubai-style Chocolate Liqueur Float",
+          "appLegacyId": "Dubai-style Chocolate Liqueur Float|"
+        },
+        {
+          "id": "swirled-showcase/yuletide-float",
+          "name": "Yuletide Float",
+          "kind": "drink",
+          "price": "$12.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Yuletide Float",
+          "appLegacyId": "Yuletide Float|"
+        }
+      ]
+    },
+    {
+      "id": "mele-kalikimaka-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Mele Kalikimaka Holiday Kitchen",
+      "location": "same walkway",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/lomilomi-salmon",
+          "name": "Lomilomi Salmon",
+          "kind": "food",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Lomilomi Salmon",
+          "appLegacyId": "Lomilomi Salmon|"
+        },
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/kalua-pork",
+          "name": "Kālua Pork",
+          "kind": "food",
+          "price": "$6.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Kālua Pork",
+          "appLegacyId": "Kālua Pork|"
+        },
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/coffee-mocha-cookie",
+          "name": "Coffee-Mocha Cookie",
+          "kind": "food",
+          "price": "$3.99",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Coffee-Mocha Cookie",
+          "appLegacyId": "Coffee-Mocha Cookie|"
+        },
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/melon-breeze",
+          "name": "Melon Breeze",
+          "kind": "drink",
+          "price": "$14.25",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Melon Breeze",
+          "appLegacyId": "Melon Breeze|"
+        },
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/florida-orange-groves-winery-pog-sparkling-wine",
+          "name": "Florida Orange Groves Winery POG Sparkling Wine",
+          "kind": "drink",
+          "price": "$12",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        },
+        {
+          "id": "mele-kalikimaka-holiday-kitchen/civil-society-brewing-sticky-business-ipa",
+          "name": "Civil Society Brewing Sticky Business IPA",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diwali-holiday-kitchen",
+      "area": "World Showcase",
+      "name": "Diwali Holiday Kitchen",
+      "location": "same walkway",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "diwali-holiday-kitchen/pani-puri",
+          "name": "Pani Puri",
+          "kind": "food",
+          "price": "$5.99",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Pani Puri",
+          "appLegacyId": "Pani Puri|"
+        },
+        {
+          "id": "diwali-holiday-kitchen/chicken-biryani",
+          "name": "Chicken Biryani",
+          "kind": "food",
+          "price": "$6.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Chicken Biryani",
+          "appLegacyId": "Chicken Biryani|"
+        },
+        {
+          "id": "diwali-holiday-kitchen/mango-mousse-cup",
+          "name": "Mango Mousse Cup",
+          "kind": "food",
+          "price": "$4.99",
+          "alcohol": "none",
+          "plantBased": true,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "note": "WDW News Today and BlogMickey mark it plant-based; Disney Tourist Blog marks only its toppings.",
+          "appName": "Mango Mousse Cup",
+          "appLegacyId": "Mango Mousse Cup|"
+        },
+        {
+          "id": "diwali-holiday-kitchen/thandai-milkshake",
+          "name": "Thandai Milkshake",
+          "kind": "drink",
+          "price": "$5.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Thandai Milkshake",
+          "appLegacyId": "Thandai Milkshake|"
+        }
+      ]
+    },
+    {
+      "id": "nochebuena-cocina",
+      "area": "World Showcase",
+      "name": "Nochebuena Cocina",
+      "location": "same walkway",
+      "sources": [
+        "wdwnt_full",
+        "blogmickey"
+      ],
+      "items": [
+        {
+          "id": "nochebuena-cocina/rotisserie-lechon",
+          "name": "Rotisserie Lechón",
+          "kind": "food",
+          "price": "$6.79",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Rotisserie Lechón",
+          "appLegacyId": "Rotisserie Lechón|"
+        },
+        {
+          "id": "nochebuena-cocina/plancha-seared-corvina",
+          "name": "Plancha-seared Corvina",
+          "kind": "food",
+          "price": "$7.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Plancha-seared Corvina",
+          "appLegacyId": "Plancha-seared Corvina|"
+        },
+        {
+          "id": "nochebuena-cocina/bauducco-chocottone",
+          "name": "Bauducco Chocottone",
+          "kind": "food",
+          "price": "$5.49",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Bauducco Chocottone",
+          "appLegacyId": "Bauducco Chocottone|"
+        },
+        {
+          "id": "nochebuena-cocina/pan-de-jamon",
+          "name": "Pan de Jamón",
+          "kind": "food",
+          "price": "$6.19",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Pan de Jamón",
+          "appLegacyId": "Pan de Jamón|"
+        },
+        {
+          "id": "nochebuena-cocina/ponche-navideno",
+          "name": "Ponche Navideño",
+          "kind": "drink",
+          "price": "$4.29",
+          "alcohol": "none",
+          "plantBased": false,
+          "newFor2026": false,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ],
+          "appName": "Ponche Navideño",
+          "appLegacyId": "Ponche Navideño|"
+        },
+        {
+          "id": "nochebuena-cocina/3-daughters-brewing-3-kings-cake-hard-cider",
+          "name": "3 Daughters Brewing 3 Kings Cake Hard Cider",
+          "kind": "drink",
+          "price": "$6.25/$9.75",
+          "alcohol": "always",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joffreys-coffee-and-tea-company",
+      "area": "Throughout the Park",
+      "name": "Joffrey's Coffee & Tea Company",
+      "location": null,
+      "sources": [
+        "wdwnt_full",
+        "blogmickey",
+        "disney"
+      ],
+      "items": [
+        {
+          "id": "joffreys-coffee-and-tea-company/mallow-drop-latte@the-american-adventure",
+          "name": "Mallow Drop Latte",
+          "kind": "drink",
+          "price": "$7.49 non-alcoholic or $15.99 with Baileys, hot or iced",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey",
+            "disney"
+          ],
+          "servedAt": "The American Adventure",
+          "appName": "Mallow Drop Latte",
+          "appLegacyId": "Mallow Drop Latte|The American Adventure"
+        },
+        {
+          "id": "joffreys-coffee-and-tea-company/sugar-sleigh-bells-latte@world-discovery",
+          "name": "Sugar Sleigh Bells Latte",
+          "kind": "drink",
+          "price": "$7.49 non-alcoholic or $15.99 with Baileys, hot or iced",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey",
+            "disney"
+          ],
+          "servedAt": "World Discovery",
+          "appName": "Sugar Sleigh Bells Latte",
+          "appLegacyId": "Sugar Sleigh Bells Latte|World Discovery"
+        },
+        {
+          "id": "joffreys-coffee-and-tea-company/candy-cane-latte@near-disney-traders",
+          "name": "Candy Cane Latte",
+          "kind": "drink",
+          "price": "$7.49 non-alcoholic or $15.99 with Baileys, hot or iced",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey",
+            "disney"
+          ],
+          "servedAt": "Near Disney Traders",
+          "appName": "Candy Cane Latte",
+          "appLegacyId": "Candy Cane Latte|Near Disney Traders"
+        },
+        {
+          "id": "joffreys-coffee-and-tea-company/berry-merry-snowball-latte@between-united-kingdom-and-canada",
+          "name": "Berry Merry Snowball Latte",
+          "kind": "drink",
+          "price": "$7.49 non-alcoholic or $15.99 with Grey Goose vodka, hot or iced",
+          "alcohol": "optional",
+          "plantBased": false,
+          "newFor2026": true,
+          "sources": [
+            "wdwnt_full",
+            "blogmickey",
+            "disney"
+          ],
+          "servedAt": "Between United Kingdom and Canada"
+        }
+      ],
+      "note": "A different latte at each of four Joffrey's locations, hot or iced: $7.49 non-alcoholic or $15.99 spirited."
+    }
+  ]
+}
