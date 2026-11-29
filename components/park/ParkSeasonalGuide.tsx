@@ -23,7 +23,7 @@ const SEASONAL_GUIDES: SeasonalGuide[] = [
     title: "Festival of the Holidays showtimes",
     blurb:
       "Candlelight Processional narrators, JOYFUL!, the holiday storytellers, and where to meet Santa. Through Dec 30.",
-    href: "/guide/epcot-festival-of-the-holidays-showtimes",
+    href: "/guide/epcot-holiday-showtimes",
     endsOn: "2026-12-30",
   },
 ];

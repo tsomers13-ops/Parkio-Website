@@ -431,7 +431,7 @@ export const GUIDE_POSTS: GuidePost[] = [
   },
   /* ───────────── 5. SEASONAL — EPCOT Festival of the Holidays ───────────── */
   {
-    slug: "epcot-festival-of-the-holidays-showtimes",
+    slug: "epcot-holiday-showtimes",
     title: "EPCOT Festival of the Holidays 2026 showtimes",
     description:
       "Candlelight Processional narrators and showtimes, JOYFUL!, the Dickens Carolers, every holiday storyteller, and where to meet Santa at EPCOT through Dec 30.",
