@@ -4,7 +4,7 @@
   "lastDay": "2026-12-30",
   "compiledAt": "2026-11-29",
   "priceNotes": "Prices before tax, as published, and can change. '$6.25/$9.75' means 6 oz / 12 oz pours.",
-  "cookieStroll": "Holiday Cookie Stroll (Festival Passport p.35): buy any five items marked cookieStroll, collect a matching stamp for each, then bring the stamped passport to Holiday Sweets & Treats for a festival treat, any time Nov 27 to Dec 30, 2026. Marked only where the passport photos show the cookie icon; the passport's stroll list (p.34) and the pages for five booths (inPassportPhotos false) were not photographed.",
+  "cookieStroll": "Holiday Cookie Stroll (Festival Passport p.35): buy any five items marked cookieStroll, collect a matching stamp for each, then bring the stamped passport to Holiday Sweets & Treats for a festival treat, any time Nov 27 to Dec 30, 2026. Marked where the passport's booth pages show the cookie icon; the stroll list on p.34 was not photographed.",
   "alcoholValues": {
     "none": "no alcohol named",
     "always": "alcoholic (21+)",
@@ -36,10 +36,11 @@
       "name": "Experimental Prototype Cookies of Tomorrow",
       "location": "CommuniCore Hall",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
-      "inPassportPhotos": false,
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "experimental-prototype-cookies-of-tomorrow/prototype-cookie",
@@ -51,6 +52,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -67,6 +69,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -81,8 +84,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
-          "cookieStroll": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -99,6 +103,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -115,6 +120,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -131,6 +137,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -147,6 +154,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -161,6 +169,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -173,10 +182,11 @@
       "name": "Season's Eatings",
       "location": "CommuniCore Plaza",
       "sources": [
+        "passport",
         "board",
         "blogmickey"
       ],
-      "inPassportPhotos": false,
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "seasons-eatings/reuben-croquettes",
@@ -188,6 +198,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ],
@@ -204,9 +215,11 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
-          ]
+          ],
+          "note": "the menu board calls it Holiday Turkey Bánh Mì"
         },
         {
           "id": "seasons-eatings/cranberry-almond-frangipane-bar",
@@ -218,6 +231,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ]
@@ -232,6 +246,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board"
           ]
         },
@@ -245,6 +260,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ]
@@ -259,6 +275,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ]
@@ -273,6 +290,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ]
@@ -287,6 +305,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board",
             "blogmickey"
           ]
@@ -301,6 +320,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board"
           ]
         },
@@ -314,6 +334,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "board"
           ]
         }
@@ -2895,10 +2916,11 @@
       "name": "Mele Kalikimaka Holiday Kitchen",
       "location": "same walkway",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
-      "inPassportPhotos": false,
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "mele-kalikimaka-holiday-kitchen/lomilomi-salmon",
@@ -2910,9 +2932,11 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
+          "note": "contains raw or undercooked ingredients",
           "appName": "Lomilomi Salmon",
           "appLegacyId": "Lomilomi Salmon|"
         },
@@ -2926,6 +2950,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2940,8 +2965,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
-          "cookieStroll": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2953,14 +2979,16 @@
           "name": "Melon Breeze",
           "kind": "drink",
           "price": "$14.25",
-          "alcohol": "none",
+          "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
+          "note": "DOLE pineapple juice, lime juice, melon liqueur and Sailor Jerry spiced rum",
           "appName": "Melon Breeze",
           "appLegacyId": "Melon Breeze|"
         },
@@ -2974,6 +3002,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -2988,6 +3017,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -3000,10 +3030,11 @@
       "name": "Diwali Holiday Kitchen",
       "location": "same walkway",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
-      "inPassportPhotos": false,
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "diwali-holiday-kitchen/pani-puri",
@@ -3015,6 +3046,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3031,6 +3063,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3047,10 +3080,10 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
-          "note": "WDW News Today and BlogMickey mark it plant-based; Disney Tourist Blog marks only its toppings.",
           "appName": "Mango Mousse Cup",
           "appLegacyId": "Mango Mousse Cup|"
         },
@@ -3064,6 +3097,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3078,10 +3112,11 @@
       "name": "Nochebuena Cocina",
       "location": "same walkway",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
-      "inPassportPhotos": false,
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "nochebuena-cocina/rotisserie-lechon",
@@ -3093,6 +3128,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3109,6 +3145,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3125,6 +3162,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3141,6 +3179,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3157,6 +3196,7 @@
           "newFor2026": false,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -3173,6 +3213,7 @@
           "newFor2026": true,
           "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]

@@ -167,12 +167,16 @@ describe("Festival of the Holidays food and drink guide", () => {
     expect(line("Shanghai", "Drinks with alcohol:")).toContain("Peach of Longevity");
     expect(line("Shi Wasu", "Drinks with alcohol:")).toContain("Japanese Punch");
     expect(line("Swirled Showcase", "Drinks with alcohol:")).toContain("Yuletide Float");
+    expect(line("Mele Kalikimaka", "Drinks with alcohol:")).toContain("Melon Breeze");
   });
 
   it("marks the Holiday Cookie Stroll cookies and explains the stroll", () => {
     const text = lists.flatMap((l) => l.items).join(" ");
     expect(text).toContain("Hazelnut Linzer Cookie (cookie stroll)");
     expect(text).toContain("Cranberry-Oatmeal Cookie (plant-based, cookie stroll)");
+    expect(text).toContain("Ginger-Molasses Cookie (cookie stroll)");
+    expect(text).toContain("Coffee-Mocha Cookie (cookie stroll)");
+    expect(text.match(/cookie stroll\)/g)).toHaveLength(9);
     const callouts = post.blocks.filter((b) => b.kind === "callout");
     expect(JSON.stringify(callouts)).toContain("Holiday Cookie Stroll");
   });

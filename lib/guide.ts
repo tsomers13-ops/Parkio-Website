@@ -605,7 +605,7 @@ export const GUIDE_POSTS: GuidePost[] = [
         kind: "list",
         intro: "Experimental Prototype Cookies of Tomorrow (CommuniCore Hall)",
         items: [
-          "Food: Prototype Cookie $4.99, Salted Caramel Spaceship Earth Cookie $5.49, Ginger-Molasses Cookie $3.79",
+          "Food: Prototype Cookie $4.99, Salted Caramel Spaceship Earth Cookie $5.49, Ginger-Molasses Cookie (cookie stroll) $3.79",
           "Drinks: Jelly Doughnut Milkshake $5.79, Hot Cocoa (non-alcoholic) $4.19",
           "Drinks with alcohol: Hot Cocoa with whipped cream vodka $12.25, Keel Farms Gingerbread Hard Cider $13.25, Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout $13.25",
         ],
@@ -834,9 +834,8 @@ export const GUIDE_POSTS: GuidePost[] = [
         kind: "list",
         intro: "Mele Kalikimaka Holiday Kitchen (same walkway)",
         items: [
-          "Food: Lomilomi Salmon $6.79, Kālua Pork $6.29, Coffee-Mocha Cookie $3.99",
-          "Drinks: Melon Breeze $14.25",
-          "Drinks with alcohol: Florida Orange Groves Winery POG Sparkling Wine $12, Civil Society Brewing Sticky Business IPA $6.25/$9.75",
+          "Food: Lomilomi Salmon $6.79, Kālua Pork $6.29, Coffee-Mocha Cookie (cookie stroll) $3.99",
+          "Drinks with alcohol: Melon Breeze $14.25, Florida Orange Groves Winery POG Sparkling Wine $12, Civil Society Brewing Sticky Business IPA $6.25/$9.75",
         ],
       },
       {
