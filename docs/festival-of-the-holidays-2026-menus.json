@@ -29,6 +29,82 @@
     "World Showcase",
     "Throughout the Park"
   ],
+  "festivalMap": {
+    "source": "Official festival map board at EPCOT, photographed Nov 29, 2026",
+    "note": "mapNumber on a booth is its Holiday Kitchen number on the board (1 to 22); null means the board doesn't number it.",
+    "entertainment": [
+      {
+        "letter": "A",
+        "name": "Goofy as Santa Greeting",
+        "location": "The Odyssey"
+      },
+      {
+        "letter": "B",
+        "name": "Las Posadas Celebration",
+        "location": "Mexico"
+      },
+      {
+        "letter": "C",
+        "name": "A Mischievous, Magical Barn Santa",
+        "location": "Norway"
+      },
+      {
+        "letter": "D",
+        "name": "Chinese Lion Dancer/Si-Zhu Trio",
+        "location": "China"
+      },
+      {
+        "letter": "E",
+        "name": "Micha's Adventskalender Puppetry",
+        "location": "Germany"
+      },
+      {
+        "letter": "F",
+        "name": "La Befana",
+        "location": "Italy"
+      },
+      {
+        "letter": "G",
+        "name": "Candlelight Processional",
+        "location": "America Gardens Theatre"
+      },
+      {
+        "letter": "H",
+        "name": "Daruma Storyteller",
+        "location": "Japan"
+      },
+      {
+        "letter": "I",
+        "name": "Hanukkah Storyteller",
+        "location": "between Morocco and France"
+      },
+      {
+        "letter": "J",
+        "name": "Père Noël",
+        "location": "France"
+      },
+      {
+        "letter": "K",
+        "name": "Father Christmas",
+        "location": "United Kingdom"
+      },
+      {
+        "letter": "L",
+        "name": "Canadian Holiday Voyageurs",
+        "location": "Canada"
+      },
+      {
+        "letter": "M",
+        "name": "JOYFUL! A Celebration of the Season",
+        "location": "CommuniCore Plaza Stage"
+      },
+      {
+        "letter": "N",
+        "name": "Santa Claus Greeting",
+        "location": "CommuniCore Hall"
+      }
+    ]
+  },
   "booths": [
     {
       "id": "experimental-prototype-cookies-of-tomorrow",
@@ -174,7 +250,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 22
     },
     {
       "id": "seasons-eatings",
@@ -339,6 +416,7 @@
           ]
         }
       ],
+      "mapNumber": 21,
       "note": "Menu is from the booth's own board. WDW News Today's Nov 12 list had different prices here ($6 Reuben Croquettes, $12.75 flight); the board and BlogMickey agree on the prices below."
     },
     {
@@ -387,7 +465,8 @@
           "appName": "Cranberry-Oatmeal Cookie",
           "appLegacyId": "Cranberry-Oatmeal Cookie|"
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "connections-eatery",
@@ -435,7 +514,8 @@
           "appName": "Mistletoe Margarita",
           "appLegacyId": "Mistletoe Margarita|"
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "holiday-hearth-desserts",
@@ -700,6 +780,7 @@
           ]
         }
       ],
+      "mapNumber": 2,
       "note": "Also sells the Figment Holiday Sweater popcorn bucket with jelly doughnut popcorn (limit two per person; no price published)."
     },
     {
@@ -750,7 +831,8 @@
           "appName": "Frozen Crafted Soda with Fanta Orange",
           "appLegacyId": "Frozen Crafted Soda with Fanta Orange|"
         }
-      ]
+      ],
+      "mapNumber": 1
     },
     {
       "id": "sunshine-seasons",
@@ -798,7 +880,8 @@
           "appName": "Snickerdoodle Milkshake",
           "appLegacyId": "Snickerdoodle Milkshake|"
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "chestnuts-and-good-cheer-holiday-kitchen",
@@ -908,7 +991,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 3
     },
     {
       "id": "las-posadas-holiday-kitchen",
@@ -1023,7 +1107,8 @@
           "appName": "Festive Margarita",
           "appLegacyId": "Festive Margarita|"
         }
-      ]
+      ],
+      "mapNumber": 4
     },
     {
       "id": "norway-cart",
@@ -1053,6 +1138,7 @@
           "appLegacyId": "Salted Chai Bolle|"
         }
       ],
+      "mapNumber": null,
       "note": "The Nov 12 full-menu posts list the Salted Chai Bolle without a price; $5.49 is from the WDW News Today guide."
     },
     {
@@ -1203,7 +1289,8 @@
           "appName": "Lychee Martini",
           "appLegacyId": "Lychee Martini|"
         }
-      ]
+      ],
+      "mapNumber": 5
     },
     {
       "id": "refreshment-outpost-hosted-by-coca-cola",
@@ -1311,7 +1398,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 6
     },
     {
       "id": "bavaria-holiday-kitchen",
@@ -1447,6 +1535,7 @@
           "appLegacyId": "Glühwein|"
         }
       ],
+      "mapNumber": 7,
       "appName": "Bavaria"
     },
     {
@@ -1476,7 +1565,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "tuscany-holiday-kitchen",
@@ -1669,7 +1759,8 @@
           "appName": "Italian-inspired Blood Orange Margarita",
           "appLegacyId": "Italian-inspired Blood Orange Margarita|"
         }
-      ]
+      ],
+      "mapNumber": 8
     },
     {
       "id": "regal-eagle-smokehouse",
@@ -1700,7 +1791,8 @@
           "appName": "Chocolate-covered Cherry Shake",
           "appLegacyId": "Chocolate-covered Cherry Shake|"
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "block-and-hans",
@@ -1732,6 +1824,7 @@
           "appLegacyId": "Frozen Merry Punch (non-alcoholic)|"
         }
       ],
+      "mapNumber": null,
       "appName": "Block and Hans"
     },
     {
@@ -1857,7 +1950,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 9
     },
     {
       "id": "funnel-cake",
@@ -1888,7 +1982,8 @@
           "appName": "Hot Cocoa Funnel Cake",
           "appLegacyId": "Hot Cocoa Funnel Cake|"
         }
-      ]
+      ],
+      "mapNumber": 10
     },
     {
       "id": "shi-wasu-holiday-kitchen",
@@ -2052,7 +2147,8 @@
           "appName": "Chocolate Nigori Sake",
           "appLegacyId": "Chocolate Nigori Sake|"
         }
-      ]
+      ],
+      "mapNumber": 11
     },
     {
       "id": "tangierine-cafe-flavors-of-the-medina",
@@ -2211,7 +2307,8 @@
           "appName": "Sparkling Holiday Fig Cocktail",
           "appLegacyId": "Sparkling Holiday Fig Cocktail|"
         }
-      ]
+      ],
+      "mapNumber": 12
     },
     {
       "id": "lchaim-holiday-kitchen",
@@ -2342,7 +2439,8 @@
           "appName": "Frozen New York Whiskey Sour",
           "appLegacyId": "Frozen New York Whiskey Sour|"
         }
-      ]
+      ],
+      "mapNumber": 13
     },
     {
       "id": "le-marche-de-noel-holiday-kitchen",
@@ -2458,7 +2556,8 @@
           "appName": "Frozen Hot Chocolate Martini",
           "appLegacyId": "Frozen Hot Chocolate Martini|"
         }
-      ]
+      ],
+      "mapNumber": 14
     },
     {
       "id": "uk-beer-cart",
@@ -2488,7 +2587,8 @@
           ],
           "note": "Joffrey's coffee with brandy, Frangelico, amaretto and Baileys"
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "yukon-holiday-kitchen",
@@ -2638,7 +2738,8 @@
           "appName": "Beer Flight",
           "appLegacyId": "Beer Flight|"
         }
-      ]
+      ],
+      "mapNumber": 15
     },
     {
       "id": "la-poutinerie-hosted-by-air-canada",
@@ -2683,7 +2784,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": null
     },
     {
       "id": "holiday-sweets-and-treats",
@@ -2811,7 +2913,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 18
     },
     {
       "id": "swirled-showcase",
@@ -2908,13 +3011,14 @@
           "appName": "Yuletide Float",
           "appLegacyId": "Yuletide Float|"
         }
-      ]
+      ],
+      "mapNumber": 16
     },
     {
       "id": "mele-kalikimaka-holiday-kitchen",
       "area": "World Showcase",
       "name": "Mele Kalikimaka Holiday Kitchen",
-      "location": "same walkway",
+      "location": "walkway between World Showcase and Imagination!",
       "sources": [
         "passport",
         "wdwnt_full",
@@ -3022,13 +3126,14 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 17
     },
     {
       "id": "diwali-holiday-kitchen",
       "area": "World Showcase",
       "name": "Diwali Holiday Kitchen",
-      "location": "same walkway",
+      "location": "walkway between World Showcase and Imagination!",
       "sources": [
         "passport",
         "wdwnt_full",
@@ -3104,13 +3209,14 @@
           "appName": "Thandai Milkshake",
           "appLegacyId": "Thandai Milkshake|"
         }
-      ]
+      ],
+      "mapNumber": 19
     },
     {
       "id": "nochebuena-cocina",
       "area": "World Showcase",
       "name": "Nochebuena Cocina",
-      "location": "same walkway",
+      "location": "walkway between World Showcase and Imagination!",
       "sources": [
         "passport",
         "wdwnt_full",
@@ -3218,7 +3324,8 @@
             "blogmickey"
           ]
         }
-      ]
+      ],
+      "mapNumber": 20
     },
     {
       "id": "joffreys-coffee-and-tea-company",
@@ -3308,6 +3415,7 @@
           "servedAt": "Between United Kingdom and Canada"
         }
       ],
+      "mapNumber": null,
       "note": "A different latte at each of four Joffrey's locations, hot or iced: $7.49 non-alcoholic or $15.99 spirited. The Festival Passport lists only the non-alcoholic lattes; the spirited prices are from the full menus."
     }
   ]

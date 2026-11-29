@@ -434,17 +434,17 @@ export const GUIDE_POSTS: GuidePost[] = [
     slug: "epcot-holiday-showtimes",
     title: "EPCOT Festival of the Holidays 2026 showtimes",
     description:
-      "Candlelight Processional narrators and showtimes, JOYFUL!, the Dickens Carolers, every holiday storyteller, and where to meet Santa at EPCOT through Dec 30.",
+      "Candlelight Processional narrators, showtimes, and where to line up, JOYFUL!, the Dickens Carolers, every holiday storyteller, where to meet Santa, and the festival's scavenger hunt and other extras at EPCOT through Dec 30.",
     category: "strategy",
     parkSlug: "epcot",
     publishedAt: "2026-11-29",
     updatedAt: "2026-11-29",
-    readMinutes: 4,
+    readMinutes: 5,
     blocks: [
       {
         kind: "p",
         body:
-          "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, so you can build them into your park day.",
+          "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, plus the festival's other extras, so you can build them into your park day.",
       },
       {
         kind: "h2",
@@ -481,6 +481,12 @@ export const GUIDE_POSTS: GuidePost[] = [
         tone: "info",
         body:
           "Narrators can change. Check Disney's festival page the day before you go.",
+      },
+      {
+        kind: "tip",
+        title: "Where to line up for Candlelight",
+        body:
+          "With a Candlelight dining package, enter the queue closest to Japan no later than 15 minutes before showtime. For standby seating, enter the queue closest to Italy.",
       },
       {
         kind: "h2",
@@ -541,6 +547,34 @@ export const GUIDE_POSTS: GuidePost[] = [
         title: "Goofy as Santa in The Odyssey Pavilion",
         body:
           "Daily for the whole festival, through December 30, from 11:30 a.m. to 3:15 p.m. and from 4:10 p.m. to 6:45 p.m.",
+      },
+      {
+        kind: "h2",
+        text: "More to do at the festival",
+      },
+      {
+        kind: "tip",
+        title: "Olaf's Holiday Tradition Expedition scavenger hunt",
+        body:
+          "Hunt for the holiday traditions Olaf gathered and lost along the way. Buy a map at select merchandise locations, then redeem the finished map for a mystery keepsake, while supplies last.",
+      },
+      {
+        kind: "tip",
+        title: "Living with the Land: Glimmering Greenhouses",
+        body:
+          "The boat ride through The Land's greenhouses adds twinkling holiday light displays. Check the My Disney Experience app for operating hours.",
+      },
+      {
+        kind: "tip",
+        title: "Celebration Countdown presented by Citizen",
+        body:
+          "A holiday celebration in CommuniCore Hall built around a gingerbread Spaceship Earth.",
+      },
+      {
+        kind: "tip",
+        title: "Festive Fragrances presented by Scentsy",
+        body:
+          "Holiday scents from around the world, from Noche Buena to Diwali, on the walkway between World Showcase and the Imagination! Pavilion.",
       },
     ],
     doThisNow: {
@@ -832,7 +866,7 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
       {
         kind: "list",
-        intro: "Mele Kalikimaka Holiday Kitchen (same walkway)",
+        intro: "Mele Kalikimaka Holiday Kitchen (walkway between World Showcase and Imagination!)",
         items: [
           "Food: Lomilomi Salmon $6.79, Kālua Pork $6.29, Coffee-Mocha Cookie (cookie stroll) $3.99",
           "Drinks with alcohol: Melon Breeze $14.25, Florida Orange Groves Winery POG Sparkling Wine $12, Civil Society Brewing Sticky Business IPA $6.25/$9.75",
@@ -840,7 +874,7 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
       {
         kind: "list",
-        intro: "Diwali Holiday Kitchen (same walkway)",
+        intro: "Diwali Holiday Kitchen (walkway between World Showcase and Imagination!)",
         items: [
           "Food: Pani Puri (plant-based) $5.99, Chicken Biryani $6.49, Mango Mousse Cup (plant-based) $4.99",
           "Drinks: Thandai Milkshake $5.49",
@@ -848,7 +882,7 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
       {
         kind: "list",
-        intro: "Nochebuena Cocina (same walkway)",
+        intro: "Nochebuena Cocina (walkway between World Showcase and Imagination!)",
         items: [
           "Food: Rotisserie Lechón $6.79, Plancha-seared Corvina $7.49, Bauducco Chocottone $5.49, Pan de Jamón $6.19",
           "Drinks: Ponche Navideño $4.29",

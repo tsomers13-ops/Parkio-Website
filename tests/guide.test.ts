@@ -191,3 +191,24 @@ describe("Festival of the Holidays food and drink guide", () => {
     }
   });
 });
+
+describe("Festival of the Holidays showtimes guide", () => {
+  const post = getGuidePost("epcot-holiday-showtimes")!;
+  const text = JSON.stringify(post.blocks);
+
+  it("says where to line up for the Candlelight Processional", () => {
+    expect(text).toContain("queue closest to Japan");
+    expect(text).toContain("queue closest to Italy");
+  });
+
+  it("lists the festival extras from the Festival Passport", () => {
+    for (const title of [
+      "Olaf's Holiday Tradition Expedition scavenger hunt",
+      "Living with the Land: Glimmering Greenhouses",
+      "Celebration Countdown presented by Citizen",
+      "Festive Fragrances presented by Scentsy",
+    ]) {
+      expect(text).toContain(title);
+    }
+  });
+});
