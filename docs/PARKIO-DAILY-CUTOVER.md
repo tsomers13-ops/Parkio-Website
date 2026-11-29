@@ -40,7 +40,7 @@ Order:
 1. Tom rejects the waiting #59 release, run [46176243816](https://github.com/tsomers13-ops/Parkio-Website/actions/runs/46176243816), before any tag.
 2. Tonight, after the go/no-go: the `protect-main` ruleset, then the checker App.
 3. Tom merges [PR #60](https://github.com/tsomers13-ops/Parkio-Website/pull/60) (cron removal, head `0dade41`).
-4. Tom merges the draft pull request that removes the two Nov 29 files.
+4. Tom merges [PR #62](https://github.com/tsomers13-ops/Parkio-Website/pull/62) (Nov 29 removal, head `ab39928`).
 5. Tom merges [PR #57](https://github.com/tsomers13-ops/Parkio-Website/pull/57).
 6. Tom merges [PR #58](https://github.com/tsomers13-ops/Parkio-Website/pull/58) (head `f280423`). The scheduler freeze starts here.
 7. Someone with Tom's yes pushes `production-release-20261129-1` of that `main`, and **Tom approves the `production` gate**. That name is unused. It is tonight's only tag.
@@ -85,7 +85,7 @@ https://buttondown.com/somers/rss has no Nov 29 item, both before the release an
 
 Everything else must be yes before the evening proceeds:
 
-1. QA has signed off on the exact #60, #57, and #58 SHAs being merged, and on the Nov 29 removal pull request.
+1. QA has signed off on the exact #60, #62, #57, and #58 SHAs being merged.
 2. Run 46176243816 is not `waiting`.
 3. `GET /repos/tsomers13-ops/Parkio-Website/rules/branches/main` returns 200 with `update`, `deletion`, and `non_fast_forward`.
 4. The checker App is installed on this repo only and is not on the bypass list. The CoS has confirmed the three values are stored.
@@ -183,7 +183,7 @@ Rollback: put the `schedule:` block back and merge that. A restored cron is nomi
 
 ### 5. Remove the Nov 29 issue
 
-**only Tom does** the merge. A separate draft pull request deletes these two files:
+**only Tom does** the merge. [PR #62](https://github.com/tsomers13-ops/Parkio-Website/pull/62) at head `ab39928` deletes these two files:
 
 - `content/guide/daily/parkio-daily-2026-11-29.json`
 - `content/social/parkio-daily-2026-11-29.md`
@@ -194,7 +194,7 @@ Verify: both paths are absent from `origin/main`. https://buttondown.com/somers/
 
 The removal commit lands before `production-release-20261129-1`. Monday's publish walks only first-parent commits strictly after that tag, so it never sees this commit. Do not land the removal after the tag.
 
-Rollback: revert the removal pull request before the tag.
+Rollback: revert #62 before the tag.
 
 ### 6. Merge PR #57
 
