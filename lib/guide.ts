@@ -429,6 +429,439 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
     ],
   },
+  /* ───────────── 5. SEASONAL — EPCOT Festival of the Holidays ───────────── */
+  {
+    slug: "epcot-holiday-showtimes",
+    title: "EPCOT Festival of the Holidays 2026 showtimes",
+    description:
+      "Candlelight Processional narrators and showtimes, JOYFUL!, the Dickens Carolers, every holiday storyteller, and where to meet Santa at EPCOT through Dec 30.",
+    category: "strategy",
+    parkSlug: "epcot",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readMinutes: 4,
+    blocks: [
+      {
+        kind: "p",
+        body:
+          "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, so you can build them into your park day.",
+      },
+      {
+        kind: "h2",
+        text: "Candlelight Processional",
+      },
+      {
+        kind: "p",
+        body:
+          "A retelling of the Christmas story with a celebrity narrator, massed choir, 50-piece orchestra, herald trumpets, and the Voices of Liberty. Performed nightly at 4:45 p.m., 6:30 p.m., and 8 p.m. in the America Gardens Theatre. Showtimes are slightly earlier than previous years.",
+      },
+      {
+        kind: "list",
+        intro: "Narrators by date:",
+        items: [
+          "Nov. 27-28: Jordan Fisher",
+          "Nov. 29-Dec. 1: Gary Sinise",
+          "Dec. 2-3: Benjamin Bratt",
+          "Dec. 4-5: Whoopi Goldberg",
+          "Dec. 6-7: Robin Roberts",
+          "Dec. 8-9: Jason Kelce",
+          "Dec. 10-12: Neil Patrick Harris",
+          "Dec. 13-14: Josh Groban",
+          "Dec. 15-16: Lauren Daigle",
+          "Dec. 17-19: Ralph Macchio",
+          "Dec. 20-21: Henry Winkler",
+          "Dec. 22-23: Lacey Chabert",
+          "Dec. 24-25: Jodi Benson",
+          "Dec. 26-27: Simu Liu",
+          "Dec. 28-30: Eva Longoria",
+        ],
+      },
+      {
+        kind: "callout",
+        tone: "info",
+        body:
+          "Narrators can change. Check Disney's festival page the day before you go.",
+      },
+      {
+        kind: "h2",
+        text: "JOYFUL!",
+      },
+      {
+        kind: "p",
+        body:
+          "A musical tribute to Christmas and Kwanzaa with gospel, R&B, and holiday songs. Daily at CommuniCore Plaza Stage from November 27 to December 30, 2026, at 2 p.m., 3:05 p.m., 4:10 p.m., and 5:10 p.m.",
+      },
+      {
+        kind: "h2",
+        text: "Voices of Liberty as Dickens Carolers",
+      },
+      {
+        kind: "p",
+        body:
+          "Classic holiday songs from the Voices of Liberty, dressed as Dickens Carolers in traditional Victorian costumes, at 11:30 a.m., 12:15 p.m., 1 p.m., 1:45 p.m., 2:30 p.m., 3:15 p.m., and 4 p.m.",
+      },
+      {
+        kind: "h2",
+        text: "Holiday storytellers",
+      },
+      {
+        kind: "list",
+        intro: "Showtimes by pavilion:",
+        items: [
+          "Mexico, Las Posadas Celebration (Sunday to Thursday, no shows Friday or Saturday): 11:05 a.m., 12:00, 12:50, 2:35, 3:40, 5:15 p.m.",
+          "Norway, A Mischievous Magical Barn Santa (daily): 11:40 a.m., 12:30, 1:25, 2:15, 3:10, 4:55, 5:45, 6:30 p.m.",
+          "China, Chinese Lion Dancer (daily through Dec 25): 12:00, 1:00, 2:00, 3:00, 4:00 p.m.",
+          "Germany, Adventskalender: 12:40, 1:30, 2:35, 3:55, 5:00, 6:05 p.m.",
+          "Italy, La Befana (daily): 11:30 a.m., 12:15, 1:00, 1:55, 3:30, 4:15, 5:00, 5:40 p.m.",
+          "Japan, Daruma Storyteller: 10:45 a.m., 11:45, 12:45, 1:35, 2:35, 4:15, 5:00, 5:50 p.m.",
+          "Between Morocco and France, Hanukkah Storyteller: 12:00, 1:00, 1:50, 2:50, 3:45, 5:05, 5:45, 6:25 p.m.",
+          "France, Père Noël (daily): 10:00, 11:05 a.m., 12:10, 12:50, 2:20, 3:25, 4:30, 5:15 p.m.",
+          "United Kingdom, Father Christmas: 11:45 a.m., 12:30, 1:20, 2:05, 3:50, 4:45, 5:35, 6:30 p.m.",
+          "Canada, Canadian Holiday Voyageurs (musical performances, daily in the afternoons): 3:25, 4:35, 5:35, 6:40, 7:40, 8:40 p.m.",
+        ],
+      },
+      {
+        kind: "callout",
+        tone: "warn",
+        body:
+          "Germany's times are the November schedule. December times haven't been posted yet, but they're expected to be the same or similar.",
+      },
+      {
+        kind: "h2",
+        text: "Meet Santa",
+      },
+      {
+        kind: "tip",
+        title: "Santa Claus in CommuniCore Hall",
+        body:
+          "Daily through December 24 at 10 a.m., 11:30 a.m., 1 p.m., 2:30 p.m., and 4 p.m.",
+      },
+      {
+        kind: "tip",
+        title: "Goofy as Santa in The Odyssey Pavilion",
+        body:
+          "Daily for the whole festival, through December 30, from 11:30 a.m. to 3:15 p.m. and from 4:10 p.m. to 6:45 p.m.",
+      },
+    ],
+    doThisNow: {
+      heading: "Do this now",
+      steps: [
+        "Pick your Candlelight night by narrator",
+        "Plan rides around the storytellers you want to catch",
+        "Open EPCOT on Parkio to fill the gaps between shows",
+      ],
+      primaryCta: {
+        label: "Open EPCOT on Parkio",
+        href: "/parks/epcot",
+        parkSlug: "epcot",
+      },
+    },
+    related: [
+      {
+        label: "Festival of the Holidays food and drink menu",
+        href: "/guide/epcot-holiday-food-and-drink",
+      },
+      {
+        label: "Best rides at EPCOT today",
+        href: "/epcot-best-rides-today",
+      },
+      {
+        label: "EPCOT wait times today",
+        href: "/epcot-wait-times-today",
+      },
+    ],
+  },
+  /* ───────────── 6. SEASONAL — EPCOT Festival of the Holidays food ───────────── */
+  {
+    slug: "epcot-holiday-food-and-drink",
+    title: "EPCOT Festival of the Holidays 2026 food and drink menu",
+    description:
+      "Every Holiday Kitchen and festival booth at EPCOT with its food, drinks, and prices, grouped by area, for the Festival of the Holidays through Dec 30.",
+    category: "strategy",
+    parkSlug: "epcot",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+    readMinutes: 6,
+    blocks: [
+      {
+        kind: "p",
+        body:
+          "Every Holiday Kitchen and festival booth at EPCOT, with its food, drinks, and prices, grouped by area. The festival runs through December 30, 2026.",
+      },
+      {
+        kind: "callout",
+        tone: "info",
+        body:
+          "Menus and prices are from WDW News Today's guide to all food and beverages at the 2026 EPCOT Festival of the Holidays, and can change. Where an item has two prices, they are small/large for beer and cider.",
+      },
+      { kind: "h2", text: "World Celebration" },
+      {
+        kind: "list",
+        intro: "Experimental Prototype Cookies of Tomorrow (CommuniCore Hall)",
+        items: [
+          "Food: Prototype Cookie $4.99, Salted Caramel Spaceship Earth Cookie $5.49, Ginger-Molasses Cookie $3.79",
+          "Drinks: Jelly Doughnut Milkshake $5.79, Hot Cocoa with whipped cream vodka $12.25, Hot Cocoa (non-alcoholic) $4.19",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Season's Eatings (CommuniCore Plaza)",
+        items: [
+          "Food: Reuben Croquettes $6.29",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Connections Café",
+        items: [
+          "Food: Wreath Matcha Mochi Doughnut $5.29, Cranberry-Oatmeal Cookie (plant-based) $4.79",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Connections Eatery",
+        items: [
+          "Food: Sausage Pizza $12.99",
+          "Drinks: Mistletoe Margarita $17",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Holiday Hearth Desserts (The Odyssey)",
+        items: [
+          "Food: Apple-Caramel Crumb Cake $5.19, Christmas Sugar Cookie $3.79",
+          "Drinks: Frozen Caramel Hot Cocoa $5.59, Hot Cocoa with peppermint schnapps $12.50, Hot Cocoa (non-alcoholic) $4.19",
+        ],
+      },
+      { kind: "h2", text: "World Discovery" },
+      {
+        kind: "list",
+        intro: "Refreshment Station Hosted by Coca-Cola",
+        items: [
+          "Drinks: Frozen Crafted Soda with Coca-Cola $6.99, Frozen Crafted Soda with Fanta Orange $6.99",
+        ],
+      },
+      { kind: "h2", text: "World Nature" },
+      {
+        kind: "list",
+        intro: "Sunshine Seasons",
+        items: [
+          "Food: Mickey-shaped Caramel-Gingerbread Macaron $4.79",
+          "Drinks: Snickerdoodle Milkshake $10.99",
+        ],
+      },
+      { kind: "h2", text: "World Showcase" },
+      {
+        kind: "list",
+        intro: "Chestnuts & Good Cheer Holiday Kitchen (near Disney Traders)",
+        items: [
+          "Food: Fire-roasted Chestnuts $6.49",
+          "Drinks: Eggnog with Fireball or Skrewball $12.25, Eggnog (non-alcoholic) $4.19",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Las Posadas Holiday Kitchen (Mexico)",
+        items: [
+          "Food: Empanada de Carnitas $8.50, Taco Nochebuena $8.75, Dulce de Leche-filled Churro $6.75",
+          "Drinks: Churro-Horchata Margarita $14, Festive Margarita $13.50",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Norway Cart",
+        items: [
+          "Food: Salted Chai Bolle $5.49",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Shanghai Holiday Kitchen (China)",
+        items: [
+          "Food: Beef Noodle Soup Bowl $9.75, BBQ Char Siu Pork Fried Rice $9.50, Vegetable Spring Rolls $6.25",
+          "Drinks: Taro Bubble Milk Tea $8.75, Peach of Longevity $14.75, Phoenix Lantern $14.75, Lychee Martini $14.50",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Refreshment Outpost Hosted by Coca-Cola (Outpost)",
+        items: [
+          "Food: Spiced Shrimp Stew $7.19, DOLE Whip Raspberry $6.29, Raspberry Sleigh sundae for Annual Passholders $7.99",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Bavaria (Germany)",
+        items: [
+          "Food: Pork Schnitzel $6.99, Cheese Fondue $8.79, Hazelnut Linzer Cookie $3.99",
+          "Drinks: Possmann Pure Hard Cider $6.29/$9.75, Weihenstephaner Kristallweissbier $6.29/$9.75, Regional Riesling $9, Glühwein $9.75",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Tuscany Holiday Kitchen (Italy)",
+        items: [
+          "Food: Carbonara $8.75, Croquette di Patate $7.50, Biscotto all'Arancia e Pistacchio $5",
+          "Drinks: Saracco Moscato d'Asti $13, Lambrusco Cloud $16, Italian-inspired Blood Orange Margarita $15, Italian White Sangria $14",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Regal Eagle Smokehouse (The American Adventure)",
+        items: [
+          "Drinks: Chocolate-covered Cherry Shake $6.79",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Block and Hans (The American Adventure)",
+        items: [
+          "Drinks: Frozen Merry Punch (non-alcoholic) $6.29, Frozen Merry Punch with Ole Smoky Blackberry Moonshine $18",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "American Holiday Table (The American Adventure)",
+        items: [
+          "Food: Carved Roasted Ham $7.29, Slow-roasted Turkey $6.99, Chocolate Cookie $3.99",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Funnel Cake (The American Adventure)",
+        items: [
+          "Food: Hot Cocoa Funnel Cake $12.50",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Shi Wasu Holiday Kitchen (Japan)",
+        items: [
+          "Food: Miso Ramen $8.50, Strawberry-Chocolate Bun $8, Sushi Tree Roll $7.75, Toshikoshi Soba $8.50",
+          "Drinks: Chocolate Nigori Sake $14.50, Yuzu Refresher $7, Japanese Punch $8.25",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Tangierine Café: Flavors of the Medina (Morocco)",
+        items: [
+          "Food: Chorba $6.79, Spiced Flank Steak Hummus Bowl $7.29, Chermoula Chicken Hummus Bowl $6.79, Ras el Hanout Cauliflower Bowl $6.49",
+          "Drinks: Sparkling Holiday Fig Cocktail $11.75",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "L'Chaim! Holiday Kitchen (between France and Morocco)",
+        items: [
+          "Food: Brisket Nosh $7.79, Smoked Salmon Potato Latke $6.49, Potato Latkes $4.99, Mickey-shaped Almond Black and White Cookie $4.29, Raspberry-Walnut Rugelach $4.29",
+          "Drinks: Frozen New York Whiskey Sour $12.75",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Le Marché de Noël Holiday Kitchen (France)",
+        items: [
+          "Food: Poulet Truffe $9.95, Salmon Burger $9.95, Macaron de Noël aux Épices $9.50",
+          "Drinks: Frozen Hot Chocolate Martini $14.75, Vin Chaud $9.95",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "UK Beer Cart",
+        items: [
+          "No holiday items listed.",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Yukon Holiday Kitchen (Canada)",
+        items: [
+          "Food: Seared Salmon $7.79, Beef Bourguignon $7.99, Maple Leaf Shortbread Cookie $4.29",
+          "Drinks: Frozen Joffrey's Coffee $5.29 (non-alcoholic) or $14.75 (with maple whiskey); 81Bay Peanut Butter Banana Porter $6.25/$9.75; Playalinda Maple Cookie Blondie Ale $6.25/$9.75; Collective Arts Stranger Than Chocolate & Orange Stout $6.25/$9.75; Beer Flight $13.50; Regional Icewine $17.50; Regional Red Wine $9.50",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "La Poutinerie Hosted by Air Canada (near Canada)",
+        items: [
+          "No holiday items listed.",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Holiday Sweets & Treats (near Port of Entry)",
+        items: [
+          "Drinks: Chocolate-Peppermint Shake $12.50 (with whipped cream vodka) or $5.29 (non-alcoholic); Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball $12.25 to $15.50; Festive Flight (three non-alcoholic hot cocoas) $6.79; Hot Cocoa (non-alcoholic) $4.19",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Swirled Showcase (walkway between World Showcase and Imagination!)",
+        items: [
+          "Food: Liquid Nitrogen Eggnog Cheesecake Mousse $5.79",
+          "Drinks: Dubai-style Chocolate Liqueur Float $13.50, Yuletide Float $12.75",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Mele Kalikimaka Holiday Kitchen (same walkway)",
+        items: [
+          "Food: Lomilomi Salmon $6.79, Kālua Pork $6.29, Coffee-Mocha Cookie $3.99",
+          "Drinks: Melon Breeze $14.25",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Diwali Holiday Kitchen (same walkway)",
+        items: [
+          "Food: Pani Puri $5.99, Chicken Biryani $6.49, Mango Mousse Cup $4.99",
+          "Drinks: Thandai Milkshake $5.49",
+        ],
+      },
+      {
+        kind: "list",
+        intro: "Nochebuena Cocina (same walkway)",
+        items: [
+          "Food: Rotisserie Lechón $6.79, Plancha-seared Corvina $7.49, Bauducco Chocottone $5.49, Pan de Jamón $6.19",
+          "Drinks: Ponche Navideño $4.29",
+        ],
+      },
+      { kind: "h2", text: "Throughout the Park" },
+      {
+        kind: "list",
+        intro:
+          "Joffrey's Coffee & Tea Company has a different latte at each of three locations. Each latte is $7.49 non-alcoholic or $15.99 with Baileys, hot or iced.",
+        items: [
+          "The American Adventure: Mallow Drop Latte",
+          "World Discovery: Sugar Sleigh Bells Latte",
+          "Near Disney Traders: Candy Cane Latte",
+        ],
+      },
+    ],
+    doThisNow: {
+      heading: "Do this now",
+      steps: [
+        "Pick the Holiday Kitchens you want to hit",
+        "Line them up with the shows you plan to catch",
+        "Open EPCOT on Parkio to plan rides between stops",
+      ],
+      primaryCta: {
+        label: "Open EPCOT on Parkio",
+        href: "/parks/epcot",
+        parkSlug: "epcot",
+      },
+    },
+    related: [
+      {
+        label: "Festival of the Holidays showtimes",
+        href: "/guide/epcot-holiday-showtimes",
+      },
+      {
+        label: "EPCOT wait times today",
+        href: "/epcot-wait-times-today",
+      },
+    ],
+  },
 ];
 
 /* ──────────────────────── Helpers ──────────────────────── */

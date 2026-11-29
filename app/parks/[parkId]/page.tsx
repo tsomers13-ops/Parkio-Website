@@ -16,6 +16,7 @@ import { ParkDiningModule } from "@/components/park/ParkDiningModule";
 import { ParkIdentityHeader } from "@/components/park/ParkIdentityHeader";
 import { ParkJumpActions } from "@/components/park/ParkJumpActions";
 import { ParkPlanningOverview } from "@/components/park/ParkPlanningOverview";
+import { ParkSeasonalGuide } from "@/components/park/ParkSeasonalGuide";
 import { StartWithThese } from "@/components/park/StartWithThese";
 import { PARKS, getPark, getRidesForPark } from "@/lib/data";
 import type { ParkId } from "@/lib/types";
@@ -80,6 +81,7 @@ export default async function ParkPage(props: ParkPageProps) {
       <main className="min-h-screen bg-white">
         <ParkIdentityHeader park={park} />
         <ParkJumpActions park={park} />
+        <ParkSeasonalGuide park={park} />
 
         {/* ── Planning (server-rendered, no live data) ───────────── */}
         <ParkPlanningOverview park={park} />

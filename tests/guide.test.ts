@@ -92,3 +92,32 @@ describe("post content contract", () => {
     }
   });
 });
+
+describe("seasonal guide links", () => {
+  it("points every seasonal link at a real guide post", async () => {
+    const { activeSeasonalGuides } = await import(
+      "@/components/park/ParkSeasonalGuide"
+    );
+    const during = new Date("2026-12-01T15:00:00Z");
+    const guides = activeSeasonalGuides("epcot", during);
+    expect(guides.length).toBeGreaterThan(0);
+    for (const g of guides) {
+      const slug = g.href.replace("/guide/", "");
+      expect(getGuidePost(slug), g.href).toBeDefined();
+    }
+  });
+
+  it("drops the EPCOT festival link after Dec 30", async () => {
+    const { activeSeasonalGuides } = await import(
+      "@/components/park/ParkSeasonalGuide"
+    );
+    // Dec 31, 2026 at 12:30 AM in Orlando.
+    expect(
+      activeSeasonalGuides("epcot", new Date("2026-12-31T05:30:00Z")),
+    ).toHaveLength(0);
+    // Dec 30, 2026 at 11:30 PM in Orlando — still on.
+    expect(
+      activeSeasonalGuides("epcot", new Date("2026-12-31T04:30:00Z")),
+    ).toHaveLength(2);
+  });
+});
