@@ -4,12 +4,14 @@
   "lastDay": "2026-12-30",
   "compiledAt": "2026-11-29",
   "priceNotes": "Prices before tax, as published, and can change. '$6.25/$9.75' means 6 oz / 12 oz pours.",
+  "cookieStroll": "Holiday Cookie Stroll (Festival Passport p.35): buy any five items marked cookieStroll, collect a matching stamp for each, then bring the stamped passport to Holiday Sweets & Treats for a festival treat, any time Nov 27 to Dec 30, 2026. Marked only where the passport photos show the cookie icon; the passport's stroll list (p.34) and the pages for five booths (inPassportPhotos false) were not photographed.",
   "alcoholValues": {
     "none": "no alcohol named",
     "always": "alcoholic (21+)",
     "optional": "non-alcoholic with a spirited version"
   },
   "sources": {
+    "passport": "Tom's photos of the official 2026 Festival Passport, pp. 18-33 and 35, Nov 29, 2026 (item names, booths, plant-based and cookie marks, which drinks have alcohol; no prices)",
     "board": "Tom's photo of the Season's Eatings menu board, Nov 29, 2026",
     "wdwnt_full": "WDW News Today, 'Full Menus (With Prices) Revealed for 2026 EPCOT International Festival of the Holidays', Nov 12, 2026 - https://wdwnt.com/2026/11/full-menus-revealed-for-2026-epcot-international-festival-of-the-holidays/",
     "blogmickey": "BlogMickey, '2026 EPCOT Festival of the Holidays Full Menus Revealed', Nov 12, 2026 - https://blogmickey.com/2026/11/2026-epcot-festival-of-the-holidays-full-menus-revealed-new-kiosks-98-new-items/",
@@ -19,7 +21,7 @@
     "dtb": "Disney Tourist Blog full menus, Nov 12, 2026 (item names and marks, no prices) - https://www.disneytouristblog.com/full-food-menus-for-2026-epcot-festival-of-holidays-figment-christmas-popcorn-bucket-and-98-new-items/"
   },
   "boothCount": 32,
-  "itemCount": 177,
+  "itemCount": 172,
   "areas": [
     "World Celebration",
     "World Discovery",
@@ -37,6 +39,7 @@
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": false,
       "items": [
         {
           "id": "experimental-prototype-cookies-of-tomorrow/prototype-cookie",
@@ -46,6 +49,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -61,6 +65,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -76,6 +81,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -91,6 +97,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -106,6 +113,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -121,6 +129,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -136,6 +145,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -149,6 +159,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -165,6 +176,7 @@
         "board",
         "blogmickey"
       ],
+      "inPassportPhotos": false,
       "items": [
         {
           "id": "seasons-eatings/reuben-croquettes",
@@ -174,6 +186,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -189,6 +202,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -202,6 +216,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -215,6 +230,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board"
           ]
@@ -227,6 +243,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -240,6 +257,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -253,6 +271,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -266,6 +285,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board",
             "blogmickey"
@@ -279,6 +299,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board"
           ]
@@ -291,6 +312,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "board"
           ]
@@ -304,9 +326,11 @@
       "name": "Connections Café",
       "location": null,
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "connections-cafe/wreath-matcha-mochi-doughnut",
@@ -316,7 +340,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -331,7 +357,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -346,9 +374,11 @@
       "name": "Connections Eatery",
       "location": null,
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "connections-eatery/sausage-pizza",
@@ -358,7 +388,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -373,7 +405,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -388,9 +422,11 @@
       "name": "Holiday Hearth Desserts",
       "location": "The Odyssey",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "holiday-hearth-desserts/apple-caramel-crumb-cake",
@@ -400,7 +436,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -415,7 +453,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -430,7 +470,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -443,7 +485,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -456,7 +500,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -469,7 +515,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -484,7 +532,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -499,7 +549,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -514,7 +566,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -527,7 +581,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -540,7 +596,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -553,7 +611,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -566,7 +626,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "blogmickey"
           ],
           "note": "WDW News Today lists it with no price."
@@ -579,7 +641,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -592,7 +656,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "blogmickey"
           ],
           "note": "WDW News Today and DVC Shop show '$6.25 to $9.75', which looks like a copy of the beer price; BlogMickey and every other flight say $13.50."
@@ -605,7 +671,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -619,9 +687,11 @@
       "name": "Refreshment Station Hosted by Coca-Cola",
       "location": null,
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "refreshment-station-hosted-by-coca-cola/frozen-crafted-soda-with-coca-cola",
@@ -631,7 +701,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -647,7 +719,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -663,9 +737,11 @@
       "name": "Sunshine Seasons",
       "location": null,
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "sunshine-seasons/mickey-shaped-caramel-gingerbread-macaron",
@@ -675,7 +751,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -690,7 +768,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -705,9 +785,11 @@
       "name": "Chestnuts & Good Cheer Holiday Kitchen",
       "location": "near Disney Traders",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "chestnuts-and-good-cheer-holiday-kitchen/fire-roasted-chestnuts",
@@ -717,7 +799,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -732,7 +816,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -745,7 +831,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -758,7 +846,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -773,7 +863,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -788,7 +880,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -801,9 +895,11 @@
       "name": "Las Posadas Holiday Kitchen",
       "location": "Mexico",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "las-posadas-holiday-kitchen/empanada-de-carnitas",
@@ -813,7 +909,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -828,7 +926,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -843,7 +943,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -858,7 +960,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -871,7 +975,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -886,7 +992,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -902,8 +1010,10 @@
       "name": "Norway Cart",
       "location": "Norway",
       "sources": [
+        "passport",
         "wdwnt_guide"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "norway-cart/salted-chai-bolle",
@@ -913,7 +1023,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_guide"
           ],
           "appName": "Salted Chai Bolle",
@@ -928,9 +1040,11 @@
       "name": "Shanghai Holiday Kitchen",
       "location": "China",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "shanghai-holiday-kitchen/beef-noodle-soup-bowl",
@@ -940,7 +1054,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -955,7 +1071,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -970,7 +1088,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -985,7 +1105,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1000,7 +1122,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1010,13 +1134,16 @@
           "name": "Peach of Longevity",
           "kind": "drink",
           "price": "$14.75",
-          "alcohol": "none",
+          "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
+          "note": "peach schnapps and citrus vodka",
           "appName": "Peach of Longevity",
           "appLegacyId": "Peach of Longevity|"
         },
@@ -1025,13 +1152,16 @@
           "name": "Phoenix Lantern",
           "kind": "drink",
           "price": "$14.75",
-          "alcohol": "none",
+          "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
+          "note": "gin and vodka",
           "appName": "Phoenix Lantern",
           "appLegacyId": "Phoenix Lantern|"
         },
@@ -1043,7 +1173,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1058,9 +1190,11 @@
       "name": "Refreshment Outpost Hosted by Coca-Cola",
       "location": "Outpost",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "refreshment-outpost-hosted-by-coca-cola/spiced-shrimp-stew",
@@ -1070,7 +1204,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1079,33 +1215,20 @@
         },
         {
           "id": "refreshment-outpost-hosted-by-coca-cola/dole-whip-raspberry",
-          "name": "DOLE Whip Raspberry",
+          "name": "DOLE Whip Raspberry in a Waffle Cone",
           "kind": "food",
           "price": "$6.29",
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
           "appName": "DOLE Whip Raspberry",
           "appLegacyId": "DOLE Whip Raspberry|"
-        },
-        {
-          "id": "refreshment-outpost-hosted-by-coca-cola/raspberry-sleigh-sundae-for-annual-passholders",
-          "name": "Raspberry Sleigh sundae for Annual Passholders",
-          "kind": "food",
-          "price": "$7.99",
-          "alcohol": "none",
-          "plantBased": false,
-          "newFor2026": false,
-          "sources": [
-            "wdwnt_guide"
-          ],
-          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
-          "appName": "Raspberry Sleigh sundae for Annual Passholders",
-          "appLegacyId": "Raspberry Sleigh sundae for Annual Passholders|"
         },
         {
           "id": "refreshment-outpost-hosted-by-coca-cola/boyd-and-blair-chai-tea-mule",
@@ -1115,7 +1238,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1128,7 +1253,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1141,7 +1268,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1154,7 +1283,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1167,9 +1298,11 @@
       "name": "Bavaria Holiday Kitchen",
       "location": "Germany",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "bavaria-holiday-kitchen/pork-schnitzel",
@@ -1179,7 +1312,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1194,7 +1329,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1209,7 +1346,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1224,7 +1363,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1240,7 +1381,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1256,7 +1399,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1271,7 +1416,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1287,9 +1434,11 @@
       "name": "Sommerfest",
       "location": "Germany",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "sommerfest/christmas-market-bratwurst",
@@ -1299,7 +1448,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1312,9 +1463,11 @@
       "name": "Tuscany Holiday Kitchen",
       "location": "Italy",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "tuscany-holiday-kitchen/carbonara",
@@ -1324,7 +1477,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1339,7 +1494,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1354,7 +1511,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1369,7 +1528,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1382,7 +1543,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1395,7 +1558,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1410,7 +1575,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1423,7 +1590,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1436,7 +1605,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1451,7 +1622,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1466,7 +1639,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1481,9 +1656,11 @@
       "name": "Regal Eagle Smokehouse",
       "location": "The American Adventure",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "regal-eagle-smokehouse/chocolate-covered-cherry-shake",
@@ -1493,7 +1670,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1505,12 +1684,14 @@
     {
       "id": "block-and-hans",
       "area": "World Showcase",
-      "name": "Block and Hans",
+      "name": "Block & Hans",
       "location": "The American Adventure",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "block-and-hans/frozen-merry-punch-non-alcoholic",
@@ -1520,29 +1701,17 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
           "appName": "Frozen Merry Punch (non-alcoholic)",
           "appLegacyId": "Frozen Merry Punch (non-alcoholic)|"
-        },
-        {
-          "id": "block-and-hans/frozen-merry-punch-with-ole-smoky-blackberry-moonshine",
-          "name": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine",
-          "kind": "drink",
-          "price": "$18",
-          "alcohol": "always",
-          "plantBased": false,
-          "newFor2026": true,
-          "sources": [
-            "wdwnt_guide"
-          ],
-          "note": "The Nov 12 full menus name the spirited version without a price.",
-          "appName": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine",
-          "appLegacyId": "Frozen Merry Punch with Ole Smoky Blackberry Moonshine|"
         }
-      ]
+      ],
+      "appName": "Block and Hans"
     },
     {
       "id": "american-holiday-table",
@@ -1550,9 +1719,11 @@
       "name": "American Holiday Table",
       "location": "The American Adventure",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "american-holiday-table/carved-roasted-ham",
@@ -1562,7 +1733,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1577,7 +1750,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1592,7 +1767,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1607,7 +1784,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1620,7 +1799,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1633,7 +1814,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1646,7 +1829,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1659,9 +1844,11 @@
       "name": "Funnel Cake",
       "location": "The American Adventure",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "funnel-cake/hot-cocoa-funnel-cake",
@@ -1671,7 +1858,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1686,9 +1875,11 @@
       "name": "Shi Wasu Holiday Kitchen",
       "location": "Japan",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "shi-wasu-holiday-kitchen/miso-ramen",
@@ -1698,7 +1889,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1713,7 +1906,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1728,7 +1923,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1743,7 +1940,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1758,7 +1957,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1770,13 +1971,16 @@
           "name": "Japanese Punch",
           "kind": "drink",
           "price": "$8.25",
-          "alcohol": "none",
+          "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
+          "note": "with shochu",
           "appName": "Japanese Punch",
           "appLegacyId": "Japanese Punch|"
         },
@@ -1788,7 +1992,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1801,7 +2007,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1814,7 +2022,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1829,9 +2039,11 @@
       "name": "Tangierine Café: Flavors of the Medina",
       "location": "Morocco",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "tangierine-cafe-flavors-of-the-medina/chorba",
@@ -1841,7 +2053,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1856,7 +2070,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1871,7 +2087,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1886,7 +2104,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1901,7 +2121,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1914,7 +2136,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1927,7 +2151,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -1940,10 +2166,12 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "blogmickey"
           ],
-          "note": "Sources disagree: BlogMickey $13.50; WDW News Today and DVC Shop $11.75. BlogMickey matched the Season's Eatings board where the others did not, so $13.50 is used. Check the booth board."
+          "note": "The Festival Passport lists it with no price. Sources disagree: BlogMickey $13.50; WDW News Today and DVC Shop $11.75. BlogMickey matched the Season's Eatings board where the others did not, so $13.50 is used. Check the booth board."
         },
         {
           "id": "tangierine-cafe-flavors-of-the-medina/sparkling-holiday-fig-cocktail",
@@ -1953,7 +2181,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1968,9 +2198,11 @@
       "name": "L'Chaim! Holiday Kitchen",
       "location": "between France and Morocco",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "lchaim-holiday-kitchen/brisket-nosh",
@@ -1980,7 +2212,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -1995,7 +2229,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2010,7 +2246,9 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2025,7 +2263,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2040,7 +2280,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2055,7 +2297,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -2068,7 +2312,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2083,9 +2329,11 @@
       "name": "Le Marché de Noël Holiday Kitchen",
       "location": "France",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "le-marche-de-noel-holiday-kitchen/poulet-truffe-et-champignons",
@@ -2095,7 +2343,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2110,7 +2360,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2126,7 +2378,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2141,24 +2395,28 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
         },
         {
           "id": "le-marche-de-noel-holiday-kitchen/vin-chaud",
-          "name": "Vin Chaud",
+          "name": "Vin Chaud French Mulled Wine",
           "kind": "drink",
           "price": "$9.95",
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
-          "note": "French mulled wine",
+          "note": "served warm",
           "appName": "Vin Chaud",
           "appLegacyId": "Vin Chaud|"
         },
@@ -2170,7 +2428,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2185,9 +2445,11 @@
       "name": "UK Beer Cart",
       "location": "United Kingdom",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "uk-beer-cart/christmas-cake-coffee",
@@ -2197,7 +2459,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2211,9 +2475,11 @@
       "name": "Yukon Holiday Kitchen",
       "location": "Canada",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "yukon-holiday-kitchen/seared-salmon",
@@ -2223,7 +2489,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2238,7 +2506,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2253,7 +2523,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": true,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2268,7 +2540,9 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2283,7 +2557,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2298,7 +2574,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2313,7 +2591,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2328,42 +2608,14 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
           "appName": "Beer Flight",
           "appLegacyId": "Beer Flight|"
-        },
-        {
-          "id": "yukon-holiday-kitchen/regional-icewine",
-          "name": "Regional Icewine",
-          "kind": "drink",
-          "price": "$17.50",
-          "alcohol": "always",
-          "plantBased": false,
-          "newFor2026": false,
-          "sources": [
-            "wdwnt_guide"
-          ],
-          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
-          "appName": "Regional Icewine",
-          "appLegacyId": "Regional Icewine|"
-        },
-        {
-          "id": "yukon-holiday-kitchen/regional-red-wine",
-          "name": "Regional Red Wine",
-          "kind": "drink",
-          "price": "$9.50",
-          "alcohol": "always",
-          "plantBased": false,
-          "newFor2026": false,
-          "sources": [
-            "wdwnt_guide"
-          ],
-          "note": "Only in the WDW News Today guide; not on the Nov 12 full menus.",
-          "appName": "Regional Red Wine",
-          "appLegacyId": "Regional Red Wine|"
         }
       ]
     },
@@ -2373,9 +2625,11 @@
       "name": "La Poutinerie Hosted by Air Canada",
       "location": "near Canada",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "la-poutinerie-hosted-by-air-canada/english-pub-poutine",
@@ -2385,11 +2639,13 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
-          "note": "London, England poutine"
+          "note": "London, England: The English Pub Poutine"
         },
         {
           "id": "la-poutinerie-hosted-by-air-canada/northern-crimson-slushy",
@@ -2399,24 +2655,12 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
-        },
-        {
-          "id": "la-poutinerie-hosted-by-air-canada/northern-crimson-mule",
-          "name": "Northern Crimson Mule",
-          "kind": "drink",
-          "price": "$15",
-          "alcohol": "always",
-          "plantBased": false,
-          "newFor2026": true,
-          "sources": [
-            "wdwnt_full",
-            "blogmickey"
-          ],
-          "note": "with vodka"
         }
       ]
     },
@@ -2426,9 +2670,11 @@
       "name": "Holiday Sweets & Treats",
       "location": "near Port of Entry",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "holiday-sweets-and-treats/chocolate-peppermint-soft-serve",
@@ -2438,7 +2684,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -2451,7 +2699,9 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2466,7 +2716,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2481,7 +2733,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2496,7 +2750,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2512,7 +2768,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -2525,7 +2783,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ]
@@ -2538,9 +2798,11 @@
       "name": "Swirled Showcase",
       "location": "walkway between World Showcase and Imagination!",
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "swirled-showcase/liquid-nitrogen-eggnog-cheesecake-mousse",
@@ -2550,7 +2812,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2565,7 +2829,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2579,7 +2845,9 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2593,7 +2861,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2608,7 +2878,9 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey"
           ],
@@ -2626,6 +2898,7 @@
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": false,
       "items": [
         {
           "id": "mele-kalikimaka-holiday-kitchen/lomilomi-salmon",
@@ -2635,6 +2908,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2650,6 +2924,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2665,6 +2940,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2680,6 +2956,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2695,6 +2972,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2708,6 +2986,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2724,6 +3003,7 @@
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": false,
       "items": [
         {
           "id": "diwali-holiday-kitchen/pani-puri",
@@ -2733,6 +3013,7 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2748,6 +3029,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2763,6 +3045,7 @@
           "alcohol": "none",
           "plantBased": true,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2779,6 +3062,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2797,6 +3081,7 @@
         "wdwnt_full",
         "blogmickey"
       ],
+      "inPassportPhotos": false,
       "items": [
         {
           "id": "nochebuena-cocina/rotisserie-lechon",
@@ -2806,6 +3091,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2821,6 +3107,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2836,6 +3123,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2851,6 +3139,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2866,6 +3155,7 @@
           "alcohol": "none",
           "plantBased": false,
           "newFor2026": false,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2881,6 +3171,7 @@
           "alcohol": "always",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
             "wdwnt_full",
             "blogmickey"
@@ -2894,10 +3185,12 @@
       "name": "Joffrey's Coffee & Tea Company",
       "location": null,
       "sources": [
+        "passport",
         "wdwnt_full",
         "blogmickey",
         "disney"
       ],
+      "inPassportPhotos": true,
       "items": [
         {
           "id": "joffreys-coffee-and-tea-company/mallow-drop-latte@the-american-adventure",
@@ -2907,7 +3200,9 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey",
             "disney"
@@ -2924,12 +3219,14 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey",
             "disney"
           ],
-          "servedAt": "World Discovery",
+          "servedAt": "Near Guardians of the Galaxy: Cosmic Rewind",
           "appName": "Sugar Sleigh Bells Latte",
           "appLegacyId": "Sugar Sleigh Bells Latte|World Discovery"
         },
@@ -2941,7 +3238,9 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey",
             "disney"
@@ -2958,7 +3257,9 @@
           "alcohol": "optional",
           "plantBased": false,
           "newFor2026": true,
+          "cookieStroll": false,
           "sources": [
+            "passport",
             "wdwnt_full",
             "blogmickey",
             "disney"
@@ -2966,7 +3267,7 @@
           "servedAt": "Between United Kingdom and Canada"
         }
       ],
-      "note": "A different latte at each of four Joffrey's locations, hot or iced: $7.49 non-alcoholic or $15.99 spirited."
+      "note": "A different latte at each of four Joffrey's locations, hot or iced: $7.49 non-alcoholic or $15.99 spirited. The Festival Passport lists only the non-alcoholic lattes; the spirited prices are from the full menus."
     }
   ]
 }

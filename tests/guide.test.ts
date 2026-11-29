@@ -155,6 +155,28 @@ describe("Festival of the Holidays food and drink guide", () => {
     }
   });
 
+  it("follows the Festival Passport on which drinks have alcohol", () => {
+    const line = (booth: string, prefix: string) =>
+      lists
+        .find((l) => l.intro?.startsWith(booth))!
+        .items.find((i) => i.startsWith(prefix)) ?? "";
+    // The passport lists only the non-alcoholic punch at Block & Hans.
+    const blockHans = lists.find((l) => l.intro?.startsWith("Block & Hans"))!;
+    expect(blockHans.items.join(" ")).not.toContain("Moonshine");
+    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Phoenix Lantern");
+    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Peach of Longevity");
+    expect(line("Shi Wasu", "Drinks with alcohol:")).toContain("Japanese Punch");
+    expect(line("Swirled Showcase", "Drinks with alcohol:")).toContain("Yuletide Float");
+  });
+
+  it("marks the Holiday Cookie Stroll cookies and explains the stroll", () => {
+    const text = lists.flatMap((l) => l.items).join(" ");
+    expect(text).toContain("Hazelnut Linzer Cookie (cookie stroll)");
+    expect(text).toContain("Cranberry-Oatmeal Cookie (plant-based, cookie stroll)");
+    const callouts = post.blocks.filter((b) => b.kind === "callout");
+    expect(JSON.stringify(callouts)).toContain("Holiday Cookie Stroll");
+  });
+
   it("gives every booth's food and drink lines a price", () => {
     for (const list of lists) {
       // Joffrey's latte price is in its intro; "Also:" notes the popcorn bucket.
