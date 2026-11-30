@@ -4,6 +4,6 @@
   "runId": "46479392890-1",
   "acquiredAt": 1796062051610,
   "expiresAt": 1796062351610,
-  "deployTag": null,
+  "deployTag": "sha:9bb4c062dbc2ab212a54f109c07e6505da846353",
   "recovery": null
 }
