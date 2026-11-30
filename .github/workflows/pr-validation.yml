@@ -23,6 +23,10 @@ jobs:
     steps:
       - name: Check out pull request
         uses: actions/checkout@v7
+        with:
+          # Two commits so the merge commit's first parent (the base branch)
+          # is present for the mixed Daily issue check below.
+          fetch-depth: 2
 
       - name: Set up Node 22
         uses: actions/setup-node@v7
@@ -32,6 +36,9 @@ jobs:
 
       - name: Clean install with npm 10.9.4
         run: npx --yes npm@10.9.4 ci
+
+      - name: Daily issue edits kept separate from code
+        run: node scripts/parkio-daily/checkMixedDailyPr.mjs HEAD^1 HEAD
 
       - name: Unit tests
         run: npm test
