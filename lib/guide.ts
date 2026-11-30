@@ -42,7 +42,42 @@ export type GuideBlock =
       kind: "callout";
       tone?: "info" | "warn" | "success";
       body: string;
+    }
+  | {
+      /**
+       * One festival booth's menu, split into its item types (food,
+       * drinks, drinks with alcohol) so a reader can scan one type
+       * instead of a long comma list. Empty groups are left out.
+       */
+      kind: "menu";
+      /** Booth name, with its location in parentheses. */
+      title: string;
+      groups: GuideMenuGroup[];
+      /** Short extra line under the groups, e.g. a popcorn bucket. */
+      note?: string;
+    }
+  | {
+      /**
+       * Today's remaining showtimes for a park, read live from Parkio's
+       * own /api/parks/{slug}/live (ThemeParks.wiki upstream) in the
+       * reader's browser. Renders nothing when there's no data.
+       */
+      kind: "liveShowtimes";
+      parkSlug: ParkId;
+      heading: string;
     };
+
+export type GuideMenuGroupLabel = "Food" | "Drinks" | "Drinks with alcohol";
+
+export interface GuideMenuGroup {
+  label: GuideMenuGroupLabel;
+  items: Array<{
+    /** Item name, with any marks such as "(plant-based)" or "(cookie stroll)". */
+    name: string;
+    /** Price as published, e.g. "$6.29" or "$6.25/$9.75". */
+    price: string;
+  }>;
+}
 
 export interface GuidePost {
   slug: string;
@@ -438,13 +473,18 @@ export const GUIDE_POSTS: GuidePost[] = [
     category: "strategy",
     parkSlug: "epcot",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-11-30",
     readMinutes: 5,
     blocks: [
       {
         kind: "p",
         body:
           "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, plus the festival's other extras, so you can build them into your park day.",
+      },
+      {
+        kind: "liveShowtimes",
+        parkSlug: "epcot",
+        heading: "Showtimes still to come today",
       },
       {
         kind: "h2",
@@ -614,19 +654,19 @@ export const GUIDE_POSTS: GuidePost[] = [
     category: "strategy",
     parkSlug: "epcot",
     publishedAt: "2026-11-29",
-    updatedAt: "2026-11-29",
+    updatedAt: "2026-11-30",
     readMinutes: 9,
     blocks: [
       {
         kind: "p",
         body:
-          "The full menu at every Holiday Kitchen and festival booth at EPCOT: 32 locations and 172 items, with food, drinks, and prices, grouped by area. The festival runs through December 30, 2026.",
+          "The full menu at every Holiday Kitchen and festival booth at EPCOT: 32 locations and 172 items, grouped by area. Each booth splits its menu into food, drinks, and drinks with alcohol, with a price on every item. The festival runs through December 30, 2026.",
       },
       {
         kind: "callout",
         tone: "info",
         body:
-          "Item names, booths, and which drinks have alcohol follow the official Festival Passport. Prices are from the full menus published by WDW News Today and BlogMickey, checked against the menu board at Season's Eatings, and can change. Prices are before tax. Where a beer or cider has two prices, they are 6 oz and 12 oz pours. Drinks with alcohol are listed on their own line.",
+          "Item names, booths, and which drinks have alcohol follow the official Festival Passport. Prices are from the full menus published by WDW News Today and BlogMickey, checked against the menu board at Season's Eatings, and can change. Prices are before tax. Where a beer or cider has two prices, they are 6 oz and 12 oz pours. Drinks with alcohol (21+) have their own group at each booth.",
       },
       {
         kind: "callout",
@@ -636,257 +676,681 @@ export const GUIDE_POSTS: GuidePost[] = [
       },
       { kind: "h2", text: "World Celebration" },
       {
-        kind: "list",
-        intro: "Experimental Prototype Cookies of Tomorrow (CommuniCore Hall)",
-        items: [
-          "Food: Prototype Cookie $4.99, Salted Caramel Spaceship Earth Cookie $5.49, Ginger-Molasses Cookie (cookie stroll) $3.79",
-          "Drinks: Jelly Doughnut Milkshake $5.79, Hot Cocoa (non-alcoholic) $4.19",
-          "Drinks with alcohol: Hot Cocoa with whipped cream vodka $12.25, Keel Farms Gingerbread Hard Cider $13.25, Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout $13.25",
+        kind: "menu",
+        title: "Experimental Prototype Cookies of Tomorrow (CommuniCore Hall)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Prototype Cookie", price: "$4.99" },
+              { name: "Salted Caramel Spaceship Earth Cookie", price: "$5.49" },
+              { name: "Ginger-Molasses Cookie (cookie stroll)", price: "$3.79" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Jelly Doughnut Milkshake", price: "$5.79" },
+              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Hot Cocoa with whipped cream vodka", price: "$12.25" },
+              { name: "Keel Farms Gingerbread Hard Cider", price: "$13.25" },
+              { name: "Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout", price: "$13.25" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Season's Eatings (CommuniCore Plaza)",
-        items: [
-          "Food: Reuben Croquettes $6.29, Holly Jolly Bánh Mì $6.29, Cranberry-Almond Frangipane Bar $4.99",
-          "Drinks: Coca-Cola fountain drinks and POWERADE $4.99 to $5.59",
-          "Drinks with alcohol: Great Lakes Brewing Co Christmas Ale $6.25/$9.75, Keel Farms Pecan Pie Hard Cider $6.25/$9.75, Southern Tier Brewing Company Black Forest Cake Imperial Stout $6.25/$9.75, Beverage Flight $13.50, Seasonal White Wine $7.50, Seasonal Red Wine $6.50",
+        kind: "menu",
+        title: "Season's Eatings (CommuniCore Plaza)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Reuben Croquettes", price: "$6.29" },
+              { name: "Holly Jolly Bánh Mì", price: "$6.29" },
+              { name: "Cranberry-Almond Frangipane Bar", price: "$4.99" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Coca-Cola fountain drinks and POWERADE", price: "$4.99 to $5.59" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Great Lakes Brewing Co Christmas Ale", price: "$6.25/$9.75" },
+              { name: "Keel Farms Pecan Pie Hard Cider", price: "$6.25/$9.75" },
+              { name: "Southern Tier Brewing Company Black Forest Cake Imperial Stout", price: "$6.25/$9.75" },
+              { name: "Beverage Flight", price: "$13.50" },
+              { name: "Seasonal White Wine", price: "$7.50" },
+              { name: "Seasonal Red Wine", price: "$6.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Connections Café",
-        items: [
-          "Food: Wreath Matcha Mochi Doughnut $5.29, Cranberry-Oatmeal Cookie (plant-based, cookie stroll) $4.79",
+        kind: "menu",
+        title: "Connections Café",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Wreath Matcha Mochi Doughnut", price: "$5.29" },
+              { name: "Cranberry-Oatmeal Cookie (plant-based, cookie stroll)", price: "$4.79" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Connections Eatery",
-        items: [
-          "Food: Sausage Pizza $12.99",
-          "Drinks with alcohol: Mistletoe Margarita $17",
+        kind: "menu",
+        title: "Connections Eatery",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Sausage Pizza", price: "$12.99" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Mistletoe Margarita", price: "$17" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Holiday Hearth Desserts (The Odyssey)",
-        items: [
-          "Food: Apple-Caramel Crumb Cake $5.19, Christmas Sugar Cookie (cookie stroll) $3.79, Hot Chocolate Mousse Cup $5.79, Milk Chocolate Minnie Bows and Mickey-shaped Nonpareils $7.29, Peppermint Bark $9.99",
-          "Drinks: Frozen Caramel Hot Cocoa $5.59, Hot Cocoa (non-alcoholic) $4.19",
-          "Drinks with alcohol: Hot Cocoa with peppermint schnapps $12.50, Central 28 Beer Company No Snowsuit Required S'mores Inspired Brown Ale $6.25/$9.75, Crooked Can Brewing Company Christmas Cookie Ale $6.25/$9.75, Wicked Weed Brewing Jack Frost IPA $6.25/$9.75, Keel Farms Strawberry Snowflake Hard Cider $6.25/$9.75, Blake's Hard Cider Co. Nocturna Hard Cider $6.25/$9.75, 3 Daughters Brewing Jingle Juice Hard Cider $6.25/$9.75, Beer Flight $13.50, Hard Cider Flight $13.50",
-          "Also: Figment Holiday Sweater popcorn bucket with jelly doughnut popcorn, limit two per person (price not published)",
+        kind: "menu",
+        title: "Holiday Hearth Desserts (The Odyssey)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Apple-Caramel Crumb Cake", price: "$5.19" },
+              { name: "Christmas Sugar Cookie (cookie stroll)", price: "$3.79" },
+              { name: "Hot Chocolate Mousse Cup", price: "$5.79" },
+              { name: "Milk Chocolate Minnie Bows and Mickey-shaped Nonpareils", price: "$7.29" },
+              { name: "Peppermint Bark", price: "$9.99" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Frozen Caramel Hot Cocoa", price: "$5.59" },
+              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Hot Cocoa with peppermint schnapps", price: "$12.50" },
+              { name: "Central 28 Beer Company No Snowsuit Required S'mores Inspired Brown Ale", price: "$6.25/$9.75" },
+              { name: "Crooked Can Brewing Company Christmas Cookie Ale", price: "$6.25/$9.75" },
+              { name: "Wicked Weed Brewing Jack Frost IPA", price: "$6.25/$9.75" },
+              { name: "Keel Farms Strawberry Snowflake Hard Cider", price: "$6.25/$9.75" },
+              { name: "Blake's Hard Cider Co. Nocturna Hard Cider", price: "$6.25/$9.75" },
+              { name: "3 Daughters Brewing Jingle Juice Hard Cider", price: "$6.25/$9.75" },
+              { name: "Beer Flight", price: "$13.50" },
+              { name: "Hard Cider Flight", price: "$13.50" },
+            ],
+          },
         ],
+        note: "Figment Holiday Sweater popcorn bucket with jelly doughnut popcorn, limit two per person (price not published)",
       },
       { kind: "h2", text: "World Discovery" },
       {
-        kind: "list",
-        intro: "Refreshment Station Hosted by Coca-Cola",
-        items: [
-          "Drinks: Frozen Crafted Soda with Coca-Cola $6.99, Frozen Crafted Soda with Fanta Orange $6.99",
+        kind: "menu",
+        title: "Refreshment Station Hosted by Coca-Cola",
+        groups: [
+          {
+            label: "Drinks",
+            items: [
+              { name: "Frozen Crafted Soda with Coca-Cola", price: "$6.99" },
+              { name: "Frozen Crafted Soda with Fanta Orange", price: "$6.99" },
+            ],
+          },
         ],
       },
       { kind: "h2", text: "World Nature" },
       {
-        kind: "list",
-        intro: "Sunshine Seasons",
-        items: [
-          "Food: Mickey-shaped Caramel-Gingerbread Macaron $4.79",
-          "Drinks: Snickerdoodle Milkshake $10.99",
+        kind: "menu",
+        title: "Sunshine Seasons",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Mickey-shaped Caramel-Gingerbread Macaron", price: "$4.79" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Snickerdoodle Milkshake", price: "$10.99" },
+            ],
+          },
         ],
       },
       { kind: "h2", text: "World Showcase" },
       {
-        kind: "list",
-        intro: "Chestnuts & Good Cheer Holiday Kitchen (near Disney Traders)",
-        items: [
-          "Food: Fire-roasted Chestnuts (plant-based) $6.49, Cinnamon-glazed Cashews (plant-based) $5.99, Cinnamon-glazed Pecans (plant-based) $5.99",
-          "Drinks: Eggnog (non-alcoholic) $4.19",
-          "Drinks with alcohol: Eggnog with Fireball or Skrewball $12.25, Ivanhoe Park Brewing Co. Toasted Pecan Porter $6.25/$9.75",
+        kind: "menu",
+        title: "Chestnuts & Good Cheer Holiday Kitchen (near Disney Traders)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Fire-roasted Chestnuts (plant-based)", price: "$6.49" },
+              { name: "Cinnamon-glazed Cashews (plant-based)", price: "$5.99" },
+              { name: "Cinnamon-glazed Pecans (plant-based)", price: "$5.99" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Eggnog (non-alcoholic)", price: "$4.19" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Eggnog with Fireball or Skrewball", price: "$12.25" },
+              { name: "Ivanhoe Park Brewing Co. Toasted Pecan Porter", price: "$6.25/$9.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Las Posadas Holiday Kitchen (Mexico)",
-        items: [
-          "Food: Empanada de Carnitas $8.50, Taco Nochebuena $8.75, Dulce de Leche-filled Churro $6.75",
-          "Drinks with alcohol: Holiday Cerveza $7/$13, Churro-Horchata Margarita $14, Festive Margarita $13.50",
+        kind: "menu",
+        title: "Las Posadas Holiday Kitchen (Mexico)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Empanada de Carnitas", price: "$8.50" },
+              { name: "Taco Nochebuena", price: "$8.75" },
+              { name: "Dulce de Leche-filled Churro", price: "$6.75" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Holiday Cerveza", price: "$7/$13" },
+              { name: "Churro-Horchata Margarita", price: "$14" },
+              { name: "Festive Margarita", price: "$13.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Norway Cart (Norway)",
-        items: [
-          "Food: Salted Chai Bolle $5.49",
+        kind: "menu",
+        title: "Norway Cart (Norway)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Salted Chai Bolle", price: "$5.49" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Shanghai Holiday Kitchen (China)",
-        items: [
-          "Food: Beef Noodle Soup Bowl $9.75, BBQ Char Siu Pork Fried Rice $9.50, Vegetable Spring Rolls $6.25",
-          "Drinks: Taro Bubble Milk Tea $8.75",
-          "Drinks with alcohol: Crooked Can Brewing Company Oolong Tea White Ale $6/$10.75, Peach of Longevity $14.75, Phoenix Lantern $14.75, Lychee Martini $14.50",
+        kind: "menu",
+        title: "Shanghai Holiday Kitchen (China)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Beef Noodle Soup Bowl", price: "$9.75" },
+              { name: "BBQ Char Siu Pork Fried Rice", price: "$9.50" },
+              { name: "Vegetable Spring Rolls", price: "$6.25" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Taro Bubble Milk Tea", price: "$8.75" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Crooked Can Brewing Company Oolong Tea White Ale", price: "$6/$10.75" },
+              { name: "Peach of Longevity", price: "$14.75" },
+              { name: "Phoenix Lantern", price: "$14.75" },
+              { name: "Lychee Martini", price: "$14.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Refreshment Outpost Hosted by Coca-Cola (Outpost)",
-        items: [
-          "Food: Spiced Shrimp Stew $7.19, DOLE Whip Raspberry in a Waffle Cone (plant-based) $6.29",
-          "Drinks with alcohol: Boyd & Blair Chai Tea Mule $12.50, SweetWater Brewing Company Festive Ale Winter Warmer $13.25, Sixpoint Brewery Dubai Chocolate Stout $13.25, Bold Rock Apple Crumble Hard Cider $13.25",
+        kind: "menu",
+        title: "Refreshment Outpost Hosted by Coca-Cola (Outpost)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Spiced Shrimp Stew", price: "$7.19" },
+              { name: "DOLE Whip Raspberry in a Waffle Cone (plant-based)", price: "$6.29" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Boyd & Blair Chai Tea Mule", price: "$12.50" },
+              { name: "SweetWater Brewing Company Festive Ale Winter Warmer", price: "$13.25" },
+              { name: "Sixpoint Brewery Dubai Chocolate Stout", price: "$13.25" },
+              { name: "Bold Rock Apple Crumble Hard Cider", price: "$13.25" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Bavaria Holiday Kitchen (Germany)",
-        items: [
-          "Food: Pork Schnitzel $6.99, Cheese Fondue $8.79, Hazelnut Linzer Cookie (cookie stroll) $3.99",
-          "Drinks with alcohol: Possmann Pure Hard Cider $6.25/$9.75, Weihenstephaner Kristallweissbier $6.25/$9.75, Regional Riesling $9, Glühwein $9.75",
+        kind: "menu",
+        title: "Bavaria Holiday Kitchen (Germany)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Pork Schnitzel", price: "$6.99" },
+              { name: "Cheese Fondue", price: "$8.79" },
+              { name: "Hazelnut Linzer Cookie (cookie stroll)", price: "$3.99" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Possmann Pure Hard Cider", price: "$6.25/$9.75" },
+              { name: "Weihenstephaner Kristallweissbier", price: "$6.25/$9.75" },
+              { name: "Regional Riesling", price: "$9" },
+              { name: "Glühwein", price: "$9.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Sommerfest (Germany)",
-        items: [
-          "Food: Christmas Market Bratwurst $14.99",
+        kind: "menu",
+        title: "Sommerfest (Germany)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Christmas Market Bratwurst", price: "$14.99" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Tuscany Holiday Kitchen (Italy)",
-        items: [
-          "Food: Carbonara $8.75, Croquette di Patate $7.50, Biscotto all'Arancia e Pistacchio $5",
-          "Drinks with alcohol: Peroni Pilsner $6.50/$12, Prosecco $12, Saracco Moscato d'Asti $13, Villa Matilde Greco di Tufo $13, Villa Matilde Aglianico $12, Lambrusco Cloud $16, Italian White Sangria $14, Italian-inspired Blood Orange Margarita $15",
+        kind: "menu",
+        title: "Tuscany Holiday Kitchen (Italy)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Carbonara", price: "$8.75" },
+              { name: "Croquette di Patate", price: "$7.50" },
+              { name: "Biscotto all'Arancia e Pistacchio", price: "$5" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Peroni Pilsner", price: "$6.50/$12" },
+              { name: "Prosecco", price: "$12" },
+              { name: "Saracco Moscato d'Asti", price: "$13" },
+              { name: "Villa Matilde Greco di Tufo", price: "$13" },
+              { name: "Villa Matilde Aglianico", price: "$12" },
+              { name: "Lambrusco Cloud", price: "$16" },
+              { name: "Italian White Sangria", price: "$14" },
+              { name: "Italian-inspired Blood Orange Margarita", price: "$15" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Regal Eagle Smokehouse (The American Adventure)",
-        items: [
-          "Drinks: Chocolate-covered Cherry Shake $6.79",
+        kind: "menu",
+        title: "Regal Eagle Smokehouse (The American Adventure)",
+        groups: [
+          {
+            label: "Drinks",
+            items: [
+              { name: "Chocolate-covered Cherry Shake", price: "$6.79" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Block & Hans (The American Adventure)",
-        items: [
-          "Drinks: Frozen Merry Punch (non-alcoholic) $6.29",
+        kind: "menu",
+        title: "Block & Hans (The American Adventure)",
+        groups: [
+          {
+            label: "Drinks",
+            items: [
+              { name: "Frozen Merry Punch (non-alcoholic)", price: "$6.29" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "American Holiday Table (The American Adventure)",
-        items: [
-          "Food: Carved Roasted Ham $7.29, Slow-roasted Turkey $6.99, Chocolate Cookie (cookie stroll) $3.99",
-          "Drinks with alcohol: Crooked Can Brewing Company Snowball Protocol Stout $6.25/$9.75, Country Boy Brewing Mocha Latte Porter $6.25/$9.75, 3 Daughters Brewing Eggnog White Porter $6.25/$9.75, Beer Flight $13.50",
+        kind: "menu",
+        title: "American Holiday Table (The American Adventure)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Carved Roasted Ham", price: "$7.29" },
+              { name: "Slow-roasted Turkey", price: "$6.99" },
+              { name: "Chocolate Cookie (cookie stroll)", price: "$3.99" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Crooked Can Brewing Company Snowball Protocol Stout", price: "$6.25/$9.75" },
+              { name: "Country Boy Brewing Mocha Latte Porter", price: "$6.25/$9.75" },
+              { name: "3 Daughters Brewing Eggnog White Porter", price: "$6.25/$9.75" },
+              { name: "Beer Flight", price: "$13.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Funnel Cake (The American Adventure)",
-        items: [
-          "Food: Hot Cocoa Funnel Cake $12.50",
+        kind: "menu",
+        title: "Funnel Cake (The American Adventure)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Hot Cocoa Funnel Cake", price: "$12.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Shi Wasu Holiday Kitchen (Japan)",
-        items: [
-          "Food: Miso Ramen $8.50, Toshikoshi Soba $8.50, Sushi Tree Roll $7.75, Strawberry-Chocolate Bun $8",
-          "Drinks: Yuzu Refresher $7",
-          "Drinks with alcohol: Japanese Punch $8.25, Soba Beer Ale $5.75/$9.75, Spicy Plum Sake $14.50, Chocolate Nigori Sake $14.50",
+        kind: "menu",
+        title: "Shi Wasu Holiday Kitchen (Japan)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Miso Ramen", price: "$8.50" },
+              { name: "Toshikoshi Soba", price: "$8.50" },
+              { name: "Sushi Tree Roll", price: "$7.75" },
+              { name: "Strawberry-Chocolate Bun", price: "$8" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Yuzu Refresher", price: "$7" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Japanese Punch", price: "$8.25" },
+              { name: "Soba Beer Ale", price: "$5.75/$9.75" },
+              { name: "Spicy Plum Sake", price: "$14.50" },
+              { name: "Chocolate Nigori Sake", price: "$14.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Tangierine Café: Flavors of the Medina (Morocco)",
-        items: [
-          "Food: Chorba $6.79, Spiced Flank Steak Hummus Bowl $7.29, Chermoula Chicken Hummus Bowl $6.79, Ras el Hanout Cauliflower Bowl (plant-based) $6.49",
-          "Drinks with alcohol: Coronado Brewing Co. Vanilla Chai Hard Cider $6.25/$9.75, Keel Farms Fig & Cranberry Hard Cider $6.25/$9.75, B. Nektar Spiced Poached Perry Hard Cider $6.25/$9.75, Hard Cider Flight $13.50, Sparkling Holiday Fig Cocktail $11.75",
+        kind: "menu",
+        title: "Tangierine Café: Flavors of the Medina (Morocco)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Chorba", price: "$6.79" },
+              { name: "Spiced Flank Steak Hummus Bowl", price: "$7.29" },
+              { name: "Chermoula Chicken Hummus Bowl", price: "$6.79" },
+              { name: "Ras el Hanout Cauliflower Bowl (plant-based)", price: "$6.49" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Coronado Brewing Co. Vanilla Chai Hard Cider", price: "$6.25/$9.75" },
+              { name: "Keel Farms Fig & Cranberry Hard Cider", price: "$6.25/$9.75" },
+              { name: "B. Nektar Spiced Poached Perry Hard Cider", price: "$6.25/$9.75" },
+              { name: "Hard Cider Flight", price: "$13.50" },
+              { name: "Sparkling Holiday Fig Cocktail", price: "$11.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "L'Chaim! Holiday Kitchen (between France and Morocco)",
-        items: [
-          "Food: Brisket Nosh $7.79, Smoked Salmon Potato Latke $6.49, Potato Latkes (plant-based) $4.99, Mickey-shaped Almond Black and White Cookie (cookie stroll) $4.29, Raspberry-Walnut Rugelach (cookie stroll) $4.29",
-          "Drinks with alcohol: Brooklyn Brewery Black Chocolate Stout $6.25/$9.75, Frozen New York Whiskey Sour $12.75",
+        kind: "menu",
+        title: "L'Chaim! Holiday Kitchen (between France and Morocco)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Brisket Nosh", price: "$7.79" },
+              { name: "Smoked Salmon Potato Latke", price: "$6.49" },
+              { name: "Potato Latkes (plant-based)", price: "$4.99" },
+              { name: "Mickey-shaped Almond Black and White Cookie (cookie stroll)", price: "$4.29" },
+              { name: "Raspberry-Walnut Rugelach (cookie stroll)", price: "$4.29" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Brooklyn Brewery Black Chocolate Stout", price: "$6.25/$9.75" },
+              { name: "Frozen New York Whiskey Sour", price: "$12.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Le Marché de Noël Holiday Kitchen (France)",
-        items: [
-          "Food: Poulet Truffe et Champignons $9.95, Burger de Saumon $9.95, Macaron de Noël aux Épices $9.50",
-          "Drinks with alcohol: Maison Andel Cuvée Brut Rosé, Crémant de Bourgogne $7.50, Vin Chaud French Mulled Wine $9.95, Frozen Hot Chocolate Martini $14.75",
+        kind: "menu",
+        title: "Le Marché de Noël Holiday Kitchen (France)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Poulet Truffe et Champignons", price: "$9.95" },
+              { name: "Burger de Saumon", price: "$9.95" },
+              { name: "Macaron de Noël aux Épices", price: "$9.50" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Maison Andel Cuvée Brut Rosé, Crémant de Bourgogne", price: "$7.50" },
+              { name: "Vin Chaud French Mulled Wine", price: "$9.95" },
+              { name: "Frozen Hot Chocolate Martini", price: "$14.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "UK Beer Cart (United Kingdom)",
-        items: [
-          "Drinks with alcohol: Christmas Cake Coffee $18",
+        kind: "menu",
+        title: "UK Beer Cart (United Kingdom)",
+        groups: [
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Christmas Cake Coffee", price: "$18" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Yukon Holiday Kitchen (Canada)",
-        items: [
-          "Food: Seared Salmon $7.79, Beef Bourguignon $7.99, Maple Leaf Shortbread Cookie (cookie stroll) $4.29",
-          "Drinks: Frozen Joffrey's Coffee $5.29 (non-alcoholic) or $14.75 (with maple whiskey)",
-          "Drinks with alcohol: 81Bay Brewing Co. Peanut Butter Banana Porter $6.25/$9.75, Playalinda Brewing Co. Maple Cookie Blonde Ale $6.25/$9.75, Collective Arts Brewing Stranger Than Chocolate & Orange Stout $6.25/$9.75, Beer Flight $13.50",
+        kind: "menu",
+        title: "Yukon Holiday Kitchen (Canada)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Seared Salmon", price: "$7.79" },
+              { name: "Beef Bourguignon", price: "$7.99" },
+              { name: "Maple Leaf Shortbread Cookie (cookie stroll)", price: "$4.29" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Frozen Joffrey's Coffee", price: "$5.29 (non-alcoholic) or $14.75 (with maple whiskey)" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "81Bay Brewing Co. Peanut Butter Banana Porter", price: "$6.25/$9.75" },
+              { name: "Playalinda Brewing Co. Maple Cookie Blonde Ale", price: "$6.25/$9.75" },
+              { name: "Collective Arts Brewing Stranger Than Chocolate & Orange Stout", price: "$6.25/$9.75" },
+              { name: "Beer Flight", price: "$13.50" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "La Poutinerie Hosted by Air Canada (near Canada)",
-        items: [
-          "Food: English Pub Poutine $11.99",
-          "Drinks: Northern Crimson Slushy $6.29",
+        kind: "menu",
+        title: "La Poutinerie Hosted by Air Canada (near Canada)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "English Pub Poutine", price: "$11.99" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Northern Crimson Slushy", price: "$6.29" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Holiday Sweets & Treats (near Port of Entry)",
-        items: [
-          "Food: Chocolate-Peppermint Soft-serve $6.79",
-          "Drinks: Chocolate-Peppermint Shake $12.50 (with whipped cream vodka) or $5.29 (non-alcoholic), Hot Cocoa (non-alcoholic) $4.19, Festive Flight (three non-alcoholic hot cocoas) $6.79",
-          "Drinks with alcohol: Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball $12.25 to $15.50, Playalinda Brewing Co. Eggnog Cheesecake White Stout $13.25, Intracoastal Brewing Company Red Velvet Cake Cream Ale $13.25",
+        kind: "menu",
+        title: "Holiday Sweets & Treats (near Port of Entry)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Chocolate-Peppermint Soft-serve", price: "$6.79" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Chocolate-Peppermint Shake", price: "$12.50 (with whipped cream vodka) or $5.29 (non-alcoholic)" },
+              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+              { name: "Festive Flight (three non-alcoholic hot cocoas)", price: "$6.79" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball", price: "$12.25 to $15.50" },
+              { name: "Playalinda Brewing Co. Eggnog Cheesecake White Stout", price: "$13.25" },
+              { name: "Intracoastal Brewing Company Red Velvet Cake Cream Ale", price: "$13.25" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Swirled Showcase (walkway between World Showcase and Imagination!)",
-        items: [
-          "Food: Liquid Nitrogen Eggnog Cheesecake Mousse $5.79, Soft-serve in a waffle cone $6.29",
-          "Drinks: Soda Float $6.79",
-          "Drinks with alcohol: Dubai-style Chocolate Liqueur Float $13.50, Yuletide Float $12.75",
+        kind: "menu",
+        title: "Swirled Showcase (walkway between World Showcase and Imagination!)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Liquid Nitrogen Eggnog Cheesecake Mousse", price: "$5.79" },
+              { name: "Soft-serve in a waffle cone", price: "$6.29" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Soda Float", price: "$6.79" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Dubai-style Chocolate Liqueur Float", price: "$13.50" },
+              { name: "Yuletide Float", price: "$12.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Mele Kalikimaka Holiday Kitchen (walkway between World Showcase and Imagination!)",
-        items: [
-          "Food: Lomilomi Salmon $6.79, Kālua Pork $6.29, Coffee-Mocha Cookie (cookie stroll) $3.99",
-          "Drinks with alcohol: Melon Breeze $14.25, Florida Orange Groves Winery POG Sparkling Wine $12, Civil Society Brewing Sticky Business IPA $6.25/$9.75",
+        kind: "menu",
+        title: "Mele Kalikimaka Holiday Kitchen (walkway between World Showcase and Imagination!)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Lomilomi Salmon", price: "$6.79" },
+              { name: "Kālua Pork", price: "$6.29" },
+              { name: "Coffee-Mocha Cookie (cookie stroll)", price: "$3.99" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "Melon Breeze", price: "$14.25" },
+              { name: "Florida Orange Groves Winery POG Sparkling Wine", price: "$12" },
+              { name: "Civil Society Brewing Sticky Business IPA", price: "$6.25/$9.75" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Diwali Holiday Kitchen (walkway between World Showcase and Imagination!)",
-        items: [
-          "Food: Pani Puri (plant-based) $5.99, Chicken Biryani $6.49, Mango Mousse Cup (plant-based) $4.99",
-          "Drinks: Thandai Milkshake $5.49",
+        kind: "menu",
+        title: "Diwali Holiday Kitchen (walkway between World Showcase and Imagination!)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Pani Puri (plant-based)", price: "$5.99" },
+              { name: "Chicken Biryani", price: "$6.49" },
+              { name: "Mango Mousse Cup (plant-based)", price: "$4.99" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Thandai Milkshake", price: "$5.49" },
+            ],
+          },
         ],
       },
       {
-        kind: "list",
-        intro: "Nochebuena Cocina (walkway between World Showcase and Imagination!)",
-        items: [
-          "Food: Rotisserie Lechón $6.79, Plancha-seared Corvina $7.49, Bauducco Chocottone $5.49, Pan de Jamón $6.19",
-          "Drinks: Ponche Navideño $4.29",
-          "Drinks with alcohol: 3 Daughters Brewing 3 Kings Cake Hard Cider $6.25/$9.75",
+        kind: "menu",
+        title: "Nochebuena Cocina (walkway between World Showcase and Imagination!)",
+        groups: [
+          {
+            label: "Food",
+            items: [
+              { name: "Rotisserie Lechón", price: "$6.79" },
+              { name: "Plancha-seared Corvina", price: "$7.49" },
+              { name: "Bauducco Chocottone", price: "$5.49" },
+              { name: "Pan de Jamón", price: "$6.19" },
+            ],
+          },
+          {
+            label: "Drinks",
+            items: [
+              { name: "Ponche Navideño", price: "$4.29" },
+            ],
+          },
+          {
+            label: "Drinks with alcohol",
+            items: [
+              { name: "3 Daughters Brewing 3 Kings Cake Hard Cider", price: "$6.25/$9.75" },
+            ],
+          },
         ],
       },
       { kind: "h2", text: "Throughout the Park" },

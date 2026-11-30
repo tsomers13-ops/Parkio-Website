@@ -8,6 +8,7 @@ import { ConversionBlock } from "@/components/ConversionBlock";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { NewsletterCta } from "@/components/NewsletterCta";
+import { GuideLiveShowtimes } from "@/components/guide/GuideLiveShowtimes";
 import { getPark } from "@/lib/data";
 import {
   type GuideBlock,
@@ -870,6 +871,50 @@ function BlockRenderer({ block }: { block: GuideBlock }) {
         </div>
       );
     }
+    case "menu":
+      return (
+        <section className="rounded-2xl border border-ink-100 bg-white p-4 shadow-soft sm:p-5">
+          <h3 className="text-base font-semibold tracking-tight text-ink-900">
+            {block.title}
+          </h3>
+          <div className="mt-3 space-y-4">
+            {block.groups.map((group) => (
+              <div key={group.label}>
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-accent-700">
+                  {group.label}
+                  {group.label === "Drinks with alcohol" && (
+                    <span className="rounded-full bg-rose-50 px-1.5 py-px text-[10px] font-semibold tracking-normal text-rose-700 ring-1 ring-rose-100">
+                      21+
+                    </span>
+                  )}
+                </p>
+                <ul className="mt-1.5 divide-y divide-ink-100/70">
+                  {group.items.map((item, i) => (
+                    <li
+                      key={i}
+                      className="flex items-baseline justify-between gap-4 py-1.5 text-[15px] leading-snug text-ink-700"
+                    >
+                      <span className="min-w-0">{item.name}</span>
+                      <span className="max-w-[45%] shrink-0 text-right font-medium tabular-nums text-ink-900">
+                        {item.price}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {block.note && (
+            <p className="mt-3 text-sm leading-relaxed text-ink-600">
+              {block.note}
+            </p>
+          )}
+        </section>
+      );
+    case "liveShowtimes":
+      return (
+        <GuideLiveShowtimes parkSlug={block.parkSlug} heading={block.heading} />
+      );
   }
 }
 

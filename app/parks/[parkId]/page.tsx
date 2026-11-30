@@ -10,6 +10,7 @@ import { ParkNearYou } from "@/components/ParkNearYou";
 import { ParkNextMove } from "@/components/ParkNextMove";
 import { ParkPageAppCta } from "@/components/ParkPageAppCta";
 import { ParkRightNow } from "@/components/ParkRightNow";
+import { ParkShowtimesToday } from "@/components/ParkShowtimesToday";
 import { AttractionsByLand } from "@/components/park/AttractionsByLand";
 import { InParkDisclosure } from "@/components/park/InParkDisclosure";
 import { ParkDiningModule } from "@/components/park/ParkDiningModule";
@@ -83,15 +84,21 @@ export default async function ParkPage(props: ParkPageProps) {
         <ParkJumpActions park={park} />
         <ParkSeasonalGuide park={park} />
 
-        {/* ── Planning (server-rendered, no live data) ───────────── */}
-        <ParkPlanningOverview park={park} />
-        <StartWithThese park={park} />
-        <AttractionsByLand park={park} />
-        <ParkDiningModule park={park} />
+        {/* One live-data provider for the whole page: today's showtimes
+            sit up here, in view, and share its single polling loop with
+            the in-park tools below. The planning sections it wraps are
+            still server-rendered and never read it. */}
+        <ParkLiveDataProvider parkSlug={park.id}>
+          <ParkShowtimesToday park={park} />
 
-        {/* ── In the park (secondary, closed by default) ─────────── */}
-        <InParkDisclosure>
-          <ParkLiveDataProvider parkSlug={park.id}>
+          {/* ── Planning (server-rendered, no live data) ───────────── */}
+          <ParkPlanningOverview park={park} />
+          <StartWithThese park={park} />
+          <AttractionsByLand park={park} />
+          <ParkDiningModule park={park} />
+
+          {/* ── In the park (secondary, closed by default) ─────────── */}
+          <InParkDisclosure>
             <MapFocusProvider>
               {/* Constrained: the map is a tool inside the planning page
                   now, not a full-viewport hero. Other callers (the SEO
@@ -107,8 +114,8 @@ export default async function ParkPage(props: ParkPageProps) {
               <ParkNextMove park={park} />
               <ParkInsights park={park} />
             </MapFocusProvider>
-          </ParkLiveDataProvider>
-        </InParkDisclosure>
+          </InParkDisclosure>
+        </ParkLiveDataProvider>
 
         <ParkPageAppCta />
       </main>
