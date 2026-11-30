@@ -8,6 +8,7 @@ import { ConversionBlock } from "@/components/ConversionBlock";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { NewsletterCta } from "@/components/NewsletterCta";
+import { FestivalItemRating } from "@/components/guide/FestivalItemRating";
 import { GuideLiveShowtimes } from "@/components/guide/GuideLiveShowtimes";
 import { getPark } from "@/lib/data";
 import {
@@ -894,7 +895,12 @@ function BlockRenderer({ block }: { block: GuideBlock }) {
                       key={i}
                       className="flex items-baseline justify-between gap-4 py-1.5 text-[15px] leading-snug text-ink-700"
                     >
-                      <span className="min-w-0">{item.name}</span>
+                      <span className="min-w-0">
+                        {item.name}
+                        {block.festivalId && item.id && (
+                          <FestivalItemRating festivalId={block.festivalId} itemId={item.id} />
+                        )}
+                      </span>
                       <span className="max-w-[45%] shrink-0 text-right font-medium tabular-nums text-ink-900">
                         {item.price}
                       </span>

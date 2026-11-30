@@ -122,19 +122,41 @@ convention. It is never **derived** from the slug at runtime, and
 `lib/dining.ts` throws at module load if any venue lacks a minted key rather
 than falling back to one.
 
-## Whole stars, enforced twice
+## Half stars, enforced twice
 
-`migrations/0002_dining_ratings.sql` uses:
+Ratings are 1 to 5 in half steps (1, 1.5, 2 … 5), for restaurants and for
+festival food and drink items alike. `migrations/0002_dining_ratings.sql`
+started with whole stars only; `migrations/0004_dining_ratings_half_stars.sql`
+rebuilds `dining_ratings` (SQLite cannot change a CHECK in place) and copies
+every row across unchanged. Both 0004 and the festival table
+(`migrations/0003_festival_item_ratings.sql`) use:
 
 ```sql
-CHECK (typeof(overall) = 'integer' AND overall BETWEEN 1 AND 5)
+overall NOT NULL
+  CHECK (typeof(overall) IN ('integer', 'real') AND overall BETWEEN 1 AND 5
+         AND overall * 2 = CAST(overall * 2 AS INTEGER))
 ```
 
-The `typeof()` guard is load-bearing. SQLite INTEGER affinity does **not**
-reject a REAL, so the obvious `INTEGER CHECK (overall BETWEEN 1 AND 5)`
-silently **accepts `1.5`, `4.5` and `'4.5'`** and stores them as REAL — proven
-against sqlite3 before the migration was written. The API layer validates
-independently, so neither layer is trusted alone.
+The columns carry **no declared type** on purpose: with INTEGER or NUMERIC
+affinity SQLite would quietly turn the TEXT `'4.5'` into a number before the
+CHECK runs. With no affinity, `'4.5'` stays TEXT and `typeof()` refuses it, and
+the half-step test refuses `4.25` and `3.3`. The API layer validates
+independently (`isHalfStar` in `lib/ratingsTypes.ts`), so neither layer is
+trusted alone.
+
+## Festival item ratings
+
+Festival food and drink ratings mirror restaurant ratings: Overall required,
+Taste, Value and Quality optional, one current rating per guest, averaged
+across everyone, same identity, host, origin and rate-limit rules. They live
+in `festival_item_ratings`, keyed by `(festival_id, item_id)`: the festival
+edition (`lib/festivalRatingsKeys.ts`) and the item's stable id in that
+festival's menu data (`docs/festival-of-the-holidays-2026-menus.json`), which
+is also the id the iPhone app saves its festival journal under. Only ids in
+that file are accepted (`lib/festivalRatings.ts`). Routes:
+`/api/festival-ratings/{festivalId}/` (GET every item's aggregate; POST one
+change or a batch of up to 20, `overall: null` to take a rating back) and
+`/api/festival-ratings/{festivalId}/me/`.
 
 `hidden` rows stay in the table for audit and contribute to **no** aggregate.
 UPSERT on `(venue_key, rater_id)` preserves `id` and `created_at` and advances

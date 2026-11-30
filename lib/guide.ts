@@ -10,6 +10,7 @@
  * a post without a "Do This Now" block + primary CTA.
  */
 
+import { FESTIVAL_OF_THE_HOLIDAYS_2026 } from "./festivalRatingsKeys";
 import type { ParkId } from "./types";
 
 /* ──────────────────────── Types ──────────────────────── */
@@ -52,6 +53,11 @@ export type GuideBlock =
       kind: "menu";
       /** Booth name, with its location in parentheses. */
       title: string;
+      /**
+       * The festival whose shared guest ratings this booth's items show,
+       * when its items carry an `id`. See lib/festivalRatings.ts.
+       */
+      festivalId?: string;
       groups: GuideMenuGroup[];
       /** Short extra line under the groups, e.g. a popcorn bucket. */
       note?: string;
@@ -72,6 +78,12 @@ export type GuideMenuGroupLabel = "Food" | "Drinks" | "Drinks with alcohol";
 export interface GuideMenuGroup {
   label: GuideMenuGroupLabel;
   items: Array<{
+    /**
+     * The item's stable id in the festival data ("<booth-id>/<item-id>"),
+     * the same id the iPhone app saves it under. Shared guest ratings are
+     * keyed by it.
+     */
+    id?: string;
     /** Item name, with any marks such as "(plant-based)" or "(cookie stroll)". */
     name: string;
     /** Price as published, e.g. "$6.29" or "$6.25/$9.75". */
@@ -677,128 +689,133 @@ export const GUIDE_POSTS: GuidePost[] = [
       { kind: "h2", text: "World Celebration" },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Experimental Prototype Cookies of Tomorrow (CommuniCore Hall)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Prototype Cookie", price: "$4.99" },
-              { name: "Salted Caramel Spaceship Earth Cookie", price: "$5.49" },
-              { name: "Ginger-Molasses Cookie (cookie stroll)", price: "$3.79" },
+              { id: "experimental-prototype-cookies-of-tomorrow/prototype-cookie", name: "Prototype Cookie", price: "$4.99" },
+              { id: "experimental-prototype-cookies-of-tomorrow/salted-caramel-spaceship-earth-cookie", name: "Salted Caramel Spaceship Earth Cookie", price: "$5.49" },
+              { id: "experimental-prototype-cookies-of-tomorrow/ginger-molasses-cookie", name: "Ginger-Molasses Cookie (cookie stroll)", price: "$3.79" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Jelly Doughnut Milkshake", price: "$5.79" },
-              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+              { id: "experimental-prototype-cookies-of-tomorrow/jelly-doughnut-milkshake", name: "Jelly Doughnut Milkshake", price: "$5.79" },
+              { id: "experimental-prototype-cookies-of-tomorrow/hot-cocoa-non-alcoholic", name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Hot Cocoa with whipped cream vodka", price: "$12.25" },
-              { name: "Keel Farms Gingerbread Hard Cider", price: "$13.25" },
-              { name: "Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout", price: "$13.25" },
+              { id: "experimental-prototype-cookies-of-tomorrow/hot-cocoa-with-whipped-cream-vodka", name: "Hot Cocoa with whipped cream vodka", price: "$12.25" },
+              { id: "experimental-prototype-cookies-of-tomorrow/keel-farms-gingerbread-hard-cider", name: "Keel Farms Gingerbread Hard Cider", price: "$13.25" },
+              { id: "experimental-prototype-cookies-of-tomorrow/intracoastal-brewing-company-blueberry-shortbread-cookie-blonde-stout", name: "Intracoastal Brewing Company Blueberry Shortbread Cookie Blonde Stout", price: "$13.25" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Season's Eatings (CommuniCore Plaza)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Reuben Croquettes", price: "$6.29" },
-              { name: "Holly Jolly Bánh Mì", price: "$6.29" },
-              { name: "Cranberry-Almond Frangipane Bar", price: "$4.99" },
+              { id: "seasons-eatings/reuben-croquettes", name: "Reuben Croquettes", price: "$6.29" },
+              { id: "seasons-eatings/holly-jolly-banh-mi", name: "Holly Jolly Bánh Mì", price: "$6.29" },
+              { id: "seasons-eatings/cranberry-almond-frangipane-bar", name: "Cranberry-Almond Frangipane Bar", price: "$4.99" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Coca-Cola fountain drinks and POWERADE", price: "$4.99 to $5.59" },
+              { id: "seasons-eatings/coca-cola-fountain-drinks-and-powerade", name: "Coca-Cola fountain drinks and POWERADE", price: "$4.99 to $5.59" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Great Lakes Brewing Co Christmas Ale", price: "$6.25/$9.75" },
-              { name: "Keel Farms Pecan Pie Hard Cider", price: "$6.25/$9.75" },
-              { name: "Southern Tier Brewing Company Black Forest Cake Imperial Stout", price: "$6.25/$9.75" },
-              { name: "Beverage Flight", price: "$13.50" },
-              { name: "Seasonal White Wine", price: "$7.50" },
-              { name: "Seasonal Red Wine", price: "$6.50" },
+              { id: "seasons-eatings/great-lakes-brewing-co-christmas-ale", name: "Great Lakes Brewing Co Christmas Ale", price: "$6.25/$9.75" },
+              { id: "seasons-eatings/keel-farms-pecan-pie-hard-cider", name: "Keel Farms Pecan Pie Hard Cider", price: "$6.25/$9.75" },
+              { id: "seasons-eatings/southern-tier-brewing-company-black-forest-cake-imperial-stout", name: "Southern Tier Brewing Company Black Forest Cake Imperial Stout", price: "$6.25/$9.75" },
+              { id: "seasons-eatings/beverage-flight", name: "Beverage Flight", price: "$13.50" },
+              { id: "seasons-eatings/seasonal-white-wine", name: "Seasonal White Wine", price: "$7.50" },
+              { id: "seasons-eatings/seasonal-red-wine", name: "Seasonal Red Wine", price: "$6.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Connections Café",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Wreath Matcha Mochi Doughnut", price: "$5.29" },
-              { name: "Cranberry-Oatmeal Cookie (plant-based, cookie stroll)", price: "$4.79" },
+              { id: "connections-cafe/wreath-matcha-mochi-doughnut", name: "Wreath Matcha Mochi Doughnut", price: "$5.29" },
+              { id: "connections-cafe/cranberry-oatmeal-cookie", name: "Cranberry-Oatmeal Cookie (plant-based, cookie stroll)", price: "$4.79" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Connections Eatery",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Sausage Pizza", price: "$12.99" },
+              { id: "connections-eatery/sausage-pizza", name: "Sausage Pizza", price: "$12.99" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Mistletoe Margarita", price: "$17" },
+              { id: "connections-eatery/mistletoe-margarita", name: "Mistletoe Margarita", price: "$17" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Holiday Hearth Desserts (The Odyssey)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Apple-Caramel Crumb Cake", price: "$5.19" },
-              { name: "Christmas Sugar Cookie (cookie stroll)", price: "$3.79" },
-              { name: "Hot Chocolate Mousse Cup", price: "$5.79" },
-              { name: "Milk Chocolate Minnie Bows and Mickey-shaped Nonpareils", price: "$7.29" },
-              { name: "Peppermint Bark", price: "$9.99" },
+              { id: "holiday-hearth-desserts/apple-caramel-crumb-cake", name: "Apple-Caramel Crumb Cake", price: "$5.19" },
+              { id: "holiday-hearth-desserts/christmas-sugar-cookie", name: "Christmas Sugar Cookie (cookie stroll)", price: "$3.79" },
+              { id: "holiday-hearth-desserts/hot-chocolate-mousse-cup", name: "Hot Chocolate Mousse Cup", price: "$5.79" },
+              { id: "holiday-hearth-desserts/milk-chocolate-minnie-bows-and-mickey-shaped-nonpareils", name: "Milk Chocolate Minnie Bows and Mickey-shaped Nonpareils", price: "$7.29" },
+              { id: "holiday-hearth-desserts/peppermint-bark", name: "Peppermint Bark", price: "$9.99" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Frozen Caramel Hot Cocoa", price: "$5.59" },
-              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+              { id: "holiday-hearth-desserts/frozen-caramel-hot-cocoa", name: "Frozen Caramel Hot Cocoa", price: "$5.59" },
+              { id: "holiday-hearth-desserts/hot-cocoa-non-alcoholic", name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Hot Cocoa with peppermint schnapps", price: "$12.50" },
-              { name: "Central 28 Beer Company No Snowsuit Required S'mores Inspired Brown Ale", price: "$6.25/$9.75" },
-              { name: "Crooked Can Brewing Company Christmas Cookie Ale", price: "$6.25/$9.75" },
-              { name: "Wicked Weed Brewing Jack Frost IPA", price: "$6.25/$9.75" },
-              { name: "Keel Farms Strawberry Snowflake Hard Cider", price: "$6.25/$9.75" },
-              { name: "Blake's Hard Cider Co. Nocturna Hard Cider", price: "$6.25/$9.75" },
-              { name: "3 Daughters Brewing Jingle Juice Hard Cider", price: "$6.25/$9.75" },
-              { name: "Beer Flight", price: "$13.50" },
-              { name: "Hard Cider Flight", price: "$13.50" },
+              { id: "holiday-hearth-desserts/hot-cocoa-with-peppermint-schnapps", name: "Hot Cocoa with peppermint schnapps", price: "$12.50" },
+              { id: "holiday-hearth-desserts/central-28-beer-company-no-snowsuit-required-smores-inspired-brown-ale", name: "Central 28 Beer Company No Snowsuit Required S'mores Inspired Brown Ale", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/crooked-can-brewing-company-christmas-cookie-ale", name: "Crooked Can Brewing Company Christmas Cookie Ale", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/wicked-weed-brewing-jack-frost-ipa", name: "Wicked Weed Brewing Jack Frost IPA", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/keel-farms-strawberry-snowflake-hard-cider", name: "Keel Farms Strawberry Snowflake Hard Cider", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/blakes-hard-cider-co-nocturna-hard-cider", name: "Blake's Hard Cider Co. Nocturna Hard Cider", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/3-daughters-brewing-jingle-juice-hard-cider", name: "3 Daughters Brewing Jingle Juice Hard Cider", price: "$6.25/$9.75" },
+              { id: "holiday-hearth-desserts/beer-flight", name: "Beer Flight", price: "$13.50" },
+              { id: "holiday-hearth-desserts/hard-cider-flight", name: "Hard Cider Flight", price: "$13.50" },
             ],
           },
         ],
@@ -807,13 +824,14 @@ export const GUIDE_POSTS: GuidePost[] = [
       { kind: "h2", text: "World Discovery" },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Refreshment Station Hosted by Coca-Cola",
         groups: [
           {
             label: "Drinks",
             items: [
-              { name: "Frozen Crafted Soda with Coca-Cola", price: "$6.99" },
-              { name: "Frozen Crafted Soda with Fanta Orange", price: "$6.99" },
+              { id: "refreshment-station-hosted-by-coca-cola/frozen-crafted-soda-with-coca-cola", name: "Frozen Crafted Soda with Coca-Cola", price: "$6.99" },
+              { id: "refreshment-station-hosted-by-coca-cola/frozen-crafted-soda-with-fanta-orange", name: "Frozen Crafted Soda with Fanta Orange", price: "$6.99" },
             ],
           },
         ],
@@ -821,18 +839,19 @@ export const GUIDE_POSTS: GuidePost[] = [
       { kind: "h2", text: "World Nature" },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Sunshine Seasons",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Mickey-shaped Caramel-Gingerbread Macaron", price: "$4.79" },
+              { id: "sunshine-seasons/mickey-shaped-caramel-gingerbread-macaron", name: "Mickey-shaped Caramel-Gingerbread Macaron", price: "$4.79" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Snickerdoodle Milkshake", price: "$10.99" },
+              { id: "sunshine-seasons/snickerdoodle-milkshake", name: "Snickerdoodle Milkshake", price: "$10.99" },
             ],
           },
         ],
@@ -840,515 +859,539 @@ export const GUIDE_POSTS: GuidePost[] = [
       { kind: "h2", text: "World Showcase" },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Chestnuts & Good Cheer Holiday Kitchen (near Disney Traders)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Fire-roasted Chestnuts (plant-based)", price: "$6.49" },
-              { name: "Cinnamon-glazed Cashews (plant-based)", price: "$5.99" },
-              { name: "Cinnamon-glazed Pecans (plant-based)", price: "$5.99" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/fire-roasted-chestnuts", name: "Fire-roasted Chestnuts (plant-based)", price: "$6.49" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/cinnamon-glazed-cashews", name: "Cinnamon-glazed Cashews (plant-based)", price: "$5.99" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/cinnamon-glazed-pecans", name: "Cinnamon-glazed Pecans (plant-based)", price: "$5.99" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Eggnog (non-alcoholic)", price: "$4.19" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/eggnog-non-alcoholic", name: "Eggnog (non-alcoholic)", price: "$4.19" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Eggnog with Fireball or Skrewball", price: "$12.25" },
-              { name: "Ivanhoe Park Brewing Co. Toasted Pecan Porter", price: "$6.25/$9.75" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/eggnog-with-fireball-or-skrewball", name: "Eggnog with Fireball or Skrewball", price: "$12.25" },
+              { id: "chestnuts-and-good-cheer-holiday-kitchen/ivanhoe-park-brewing-co-toasted-pecan-porter", name: "Ivanhoe Park Brewing Co. Toasted Pecan Porter", price: "$6.25/$9.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Las Posadas Holiday Kitchen (Mexico)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Empanada de Carnitas", price: "$8.50" },
-              { name: "Taco Nochebuena", price: "$8.75" },
-              { name: "Dulce de Leche-filled Churro", price: "$6.75" },
+              { id: "las-posadas-holiday-kitchen/empanada-de-carnitas", name: "Empanada de Carnitas", price: "$8.50" },
+              { id: "las-posadas-holiday-kitchen/taco-nochebuena", name: "Taco Nochebuena", price: "$8.75" },
+              { id: "las-posadas-holiday-kitchen/dulce-de-leche-filled-churro", name: "Dulce de Leche-filled Churro", price: "$6.75" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Holiday Cerveza", price: "$7/$13" },
-              { name: "Churro-Horchata Margarita", price: "$14" },
-              { name: "Festive Margarita", price: "$13.50" },
+              { id: "las-posadas-holiday-kitchen/holiday-cerveza", name: "Holiday Cerveza", price: "$7/$13" },
+              { id: "las-posadas-holiday-kitchen/churro-horchata-margarita", name: "Churro-Horchata Margarita", price: "$14" },
+              { id: "las-posadas-holiday-kitchen/festive-margarita", name: "Festive Margarita", price: "$13.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Norway Cart (Norway)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Salted Chai Bolle", price: "$5.49" },
+              { id: "norway-cart/salted-chai-bolle", name: "Salted Chai Bolle", price: "$5.49" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Shanghai Holiday Kitchen (China)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Beef Noodle Soup Bowl", price: "$9.75" },
-              { name: "BBQ Char Siu Pork Fried Rice", price: "$9.50" },
-              { name: "Vegetable Spring Rolls", price: "$6.25" },
+              { id: "shanghai-holiday-kitchen/beef-noodle-soup-bowl", name: "Beef Noodle Soup Bowl", price: "$9.75" },
+              { id: "shanghai-holiday-kitchen/bbq-char-siu-pork-fried-rice", name: "BBQ Char Siu Pork Fried Rice", price: "$9.50" },
+              { id: "shanghai-holiday-kitchen/vegetable-spring-rolls", name: "Vegetable Spring Rolls", price: "$6.25" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Taro Bubble Milk Tea", price: "$8.75" },
+              { id: "shanghai-holiday-kitchen/taro-bubble-milk-tea", name: "Taro Bubble Milk Tea", price: "$8.75" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Crooked Can Brewing Company Oolong Tea White Ale", price: "$6/$10.75" },
-              { name: "Peach of Longevity", price: "$14.75" },
-              { name: "Phoenix Lantern", price: "$14.75" },
-              { name: "Lychee Martini", price: "$14.50" },
+              { id: "shanghai-holiday-kitchen/crooked-can-brewing-company-oolong-tea-white-ale", name: "Crooked Can Brewing Company Oolong Tea White Ale", price: "$6/$10.75" },
+              { id: "shanghai-holiday-kitchen/peach-of-longevity", name: "Peach of Longevity", price: "$14.75" },
+              { id: "shanghai-holiday-kitchen/phoenix-lantern", name: "Phoenix Lantern", price: "$14.75" },
+              { id: "shanghai-holiday-kitchen/lychee-martini", name: "Lychee Martini", price: "$14.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Refreshment Outpost Hosted by Coca-Cola (Outpost)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Spiced Shrimp Stew", price: "$7.19" },
-              { name: "DOLE Whip Raspberry in a Waffle Cone (plant-based)", price: "$6.29" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/spiced-shrimp-stew", name: "Spiced Shrimp Stew", price: "$7.19" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/dole-whip-raspberry", name: "DOLE Whip Raspberry in a Waffle Cone (plant-based)", price: "$6.29" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Boyd & Blair Chai Tea Mule", price: "$12.50" },
-              { name: "SweetWater Brewing Company Festive Ale Winter Warmer", price: "$13.25" },
-              { name: "Sixpoint Brewery Dubai Chocolate Stout", price: "$13.25" },
-              { name: "Bold Rock Apple Crumble Hard Cider", price: "$13.25" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/boyd-and-blair-chai-tea-mule", name: "Boyd & Blair Chai Tea Mule", price: "$12.50" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/sweetwater-brewing-company-festive-ale-winter-warmer", name: "SweetWater Brewing Company Festive Ale Winter Warmer", price: "$13.25" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/sixpoint-brewery-dubai-chocolate-stout", name: "Sixpoint Brewery Dubai Chocolate Stout", price: "$13.25" },
+              { id: "refreshment-outpost-hosted-by-coca-cola/bold-rock-apple-crumble-hard-cider", name: "Bold Rock Apple Crumble Hard Cider", price: "$13.25" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Bavaria Holiday Kitchen (Germany)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Pork Schnitzel", price: "$6.99" },
-              { name: "Cheese Fondue", price: "$8.79" },
-              { name: "Hazelnut Linzer Cookie (cookie stroll)", price: "$3.99" },
+              { id: "bavaria-holiday-kitchen/pork-schnitzel", name: "Pork Schnitzel", price: "$6.99" },
+              { id: "bavaria-holiday-kitchen/cheese-fondue", name: "Cheese Fondue", price: "$8.79" },
+              { id: "bavaria-holiday-kitchen/hazelnut-linzer-cookie", name: "Hazelnut Linzer Cookie (cookie stroll)", price: "$3.99" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Possmann Pure Hard Cider", price: "$6.25/$9.75" },
-              { name: "Weihenstephaner Kristallweissbier", price: "$6.25/$9.75" },
-              { name: "Regional Riesling", price: "$9" },
-              { name: "Glühwein", price: "$9.75" },
+              { id: "bavaria-holiday-kitchen/possmann-pure-hard-cider", name: "Possmann Pure Hard Cider", price: "$6.25/$9.75" },
+              { id: "bavaria-holiday-kitchen/weihenstephaner-kristallweissbier", name: "Weihenstephaner Kristallweissbier", price: "$6.25/$9.75" },
+              { id: "bavaria-holiday-kitchen/regional-riesling", name: "Regional Riesling", price: "$9" },
+              { id: "bavaria-holiday-kitchen/gluhwein", name: "Glühwein", price: "$9.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Sommerfest (Germany)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Christmas Market Bratwurst", price: "$14.99" },
+              { id: "sommerfest/christmas-market-bratwurst", name: "Christmas Market Bratwurst", price: "$14.99" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Tuscany Holiday Kitchen (Italy)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Carbonara", price: "$8.75" },
-              { name: "Croquette di Patate", price: "$7.50" },
-              { name: "Biscotto all'Arancia e Pistacchio", price: "$5" },
+              { id: "tuscany-holiday-kitchen/carbonara", name: "Carbonara", price: "$8.75" },
+              { id: "tuscany-holiday-kitchen/croquette-di-patate", name: "Croquette di Patate", price: "$7.50" },
+              { id: "tuscany-holiday-kitchen/biscotto-allarancia-e-pistacchio", name: "Biscotto all'Arancia e Pistacchio", price: "$5" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Peroni Pilsner", price: "$6.50/$12" },
-              { name: "Prosecco", price: "$12" },
-              { name: "Saracco Moscato d'Asti", price: "$13" },
-              { name: "Villa Matilde Greco di Tufo", price: "$13" },
-              { name: "Villa Matilde Aglianico", price: "$12" },
-              { name: "Lambrusco Cloud", price: "$16" },
-              { name: "Italian White Sangria", price: "$14" },
-              { name: "Italian-inspired Blood Orange Margarita", price: "$15" },
+              { id: "tuscany-holiday-kitchen/peroni-pilsner", name: "Peroni Pilsner", price: "$6.50/$12" },
+              { id: "tuscany-holiday-kitchen/prosecco", name: "Prosecco", price: "$12" },
+              { id: "tuscany-holiday-kitchen/saracco-moscato-dasti", name: "Saracco Moscato d'Asti", price: "$13" },
+              { id: "tuscany-holiday-kitchen/villa-matilde-greco-di-tufo", name: "Villa Matilde Greco di Tufo", price: "$13" },
+              { id: "tuscany-holiday-kitchen/villa-matilde-aglianico", name: "Villa Matilde Aglianico", price: "$12" },
+              { id: "tuscany-holiday-kitchen/lambrusco-cloud", name: "Lambrusco Cloud", price: "$16" },
+              { id: "tuscany-holiday-kitchen/italian-white-sangria", name: "Italian White Sangria", price: "$14" },
+              { id: "tuscany-holiday-kitchen/italian-inspired-blood-orange-margarita", name: "Italian-inspired Blood Orange Margarita", price: "$15" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Regal Eagle Smokehouse (The American Adventure)",
         groups: [
           {
             label: "Drinks",
             items: [
-              { name: "Chocolate-covered Cherry Shake", price: "$6.79" },
+              { id: "regal-eagle-smokehouse/chocolate-covered-cherry-shake", name: "Chocolate-covered Cherry Shake", price: "$6.79" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Block & Hans (The American Adventure)",
         groups: [
           {
             label: "Drinks",
             items: [
-              { name: "Frozen Merry Punch (non-alcoholic)", price: "$6.29" },
+              { id: "block-and-hans/frozen-merry-punch-non-alcoholic", name: "Frozen Merry Punch (non-alcoholic)", price: "$6.29" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "American Holiday Table (The American Adventure)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Carved Roasted Ham", price: "$7.29" },
-              { name: "Slow-roasted Turkey", price: "$6.99" },
-              { name: "Chocolate Cookie (cookie stroll)", price: "$3.99" },
+              { id: "american-holiday-table/carved-roasted-ham", name: "Carved Roasted Ham", price: "$7.29" },
+              { id: "american-holiday-table/slow-roasted-turkey", name: "Slow-roasted Turkey", price: "$6.99" },
+              { id: "american-holiday-table/chocolate-cookie", name: "Chocolate Cookie (cookie stroll)", price: "$3.99" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Crooked Can Brewing Company Snowball Protocol Stout", price: "$6.25/$9.75" },
-              { name: "Country Boy Brewing Mocha Latte Porter", price: "$6.25/$9.75" },
-              { name: "3 Daughters Brewing Eggnog White Porter", price: "$6.25/$9.75" },
-              { name: "Beer Flight", price: "$13.50" },
+              { id: "american-holiday-table/crooked-can-brewing-company-snowball-protocol-stout", name: "Crooked Can Brewing Company Snowball Protocol Stout", price: "$6.25/$9.75" },
+              { id: "american-holiday-table/country-boy-brewing-mocha-latte-porter", name: "Country Boy Brewing Mocha Latte Porter", price: "$6.25/$9.75" },
+              { id: "american-holiday-table/3-daughters-brewing-eggnog-white-porter", name: "3 Daughters Brewing Eggnog White Porter", price: "$6.25/$9.75" },
+              { id: "american-holiday-table/beer-flight", name: "Beer Flight", price: "$13.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Funnel Cake (The American Adventure)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Hot Cocoa Funnel Cake", price: "$12.50" },
+              { id: "funnel-cake/hot-cocoa-funnel-cake", name: "Hot Cocoa Funnel Cake", price: "$12.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Shi Wasu Holiday Kitchen (Japan)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Miso Ramen", price: "$8.50" },
-              { name: "Toshikoshi Soba", price: "$8.50" },
-              { name: "Sushi Tree Roll", price: "$7.75" },
-              { name: "Strawberry-Chocolate Bun", price: "$8" },
+              { id: "shi-wasu-holiday-kitchen/miso-ramen", name: "Miso Ramen", price: "$8.50" },
+              { id: "shi-wasu-holiday-kitchen/toshikoshi-soba", name: "Toshikoshi Soba", price: "$8.50" },
+              { id: "shi-wasu-holiday-kitchen/sushi-tree-roll", name: "Sushi Tree Roll", price: "$7.75" },
+              { id: "shi-wasu-holiday-kitchen/strawberry-chocolate-bun", name: "Strawberry-Chocolate Bun", price: "$8" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Yuzu Refresher", price: "$7" },
+              { id: "shi-wasu-holiday-kitchen/yuzu-refresher", name: "Yuzu Refresher", price: "$7" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Japanese Punch", price: "$8.25" },
-              { name: "Soba Beer Ale", price: "$5.75/$9.75" },
-              { name: "Spicy Plum Sake", price: "$14.50" },
-              { name: "Chocolate Nigori Sake", price: "$14.50" },
+              { id: "shi-wasu-holiday-kitchen/japanese-punch", name: "Japanese Punch", price: "$8.25" },
+              { id: "shi-wasu-holiday-kitchen/soba-beer-ale", name: "Soba Beer Ale", price: "$5.75/$9.75" },
+              { id: "shi-wasu-holiday-kitchen/spicy-plum-sake", name: "Spicy Plum Sake", price: "$14.50" },
+              { id: "shi-wasu-holiday-kitchen/chocolate-nigori-sake", name: "Chocolate Nigori Sake", price: "$14.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Tangierine Café: Flavors of the Medina (Morocco)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Chorba", price: "$6.79" },
-              { name: "Spiced Flank Steak Hummus Bowl", price: "$7.29" },
-              { name: "Chermoula Chicken Hummus Bowl", price: "$6.79" },
-              { name: "Ras el Hanout Cauliflower Bowl (plant-based)", price: "$6.49" },
+              { id: "tangierine-cafe-flavors-of-the-medina/chorba", name: "Chorba", price: "$6.79" },
+              { id: "tangierine-cafe-flavors-of-the-medina/spiced-flank-steak-hummus-bowl", name: "Spiced Flank Steak Hummus Bowl", price: "$7.29" },
+              { id: "tangierine-cafe-flavors-of-the-medina/chermoula-chicken-hummus-bowl", name: "Chermoula Chicken Hummus Bowl", price: "$6.79" },
+              { id: "tangierine-cafe-flavors-of-the-medina/ras-el-hanout-cauliflower-bowl", name: "Ras el Hanout Cauliflower Bowl (plant-based)", price: "$6.49" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Coronado Brewing Co. Vanilla Chai Hard Cider", price: "$6.25/$9.75" },
-              { name: "Keel Farms Fig & Cranberry Hard Cider", price: "$6.25/$9.75" },
-              { name: "B. Nektar Spiced Poached Perry Hard Cider", price: "$6.25/$9.75" },
-              { name: "Hard Cider Flight", price: "$13.50" },
-              { name: "Sparkling Holiday Fig Cocktail", price: "$11.75" },
+              { id: "tangierine-cafe-flavors-of-the-medina/coronado-brewing-co-vanilla-chai-hard-cider", name: "Coronado Brewing Co. Vanilla Chai Hard Cider", price: "$6.25/$9.75" },
+              { id: "tangierine-cafe-flavors-of-the-medina/keel-farms-fig-and-cranberry-hard-cider", name: "Keel Farms Fig & Cranberry Hard Cider", price: "$6.25/$9.75" },
+              { id: "tangierine-cafe-flavors-of-the-medina/b-nektar-spiced-poached-perry-hard-cider", name: "B. Nektar Spiced Poached Perry Hard Cider", price: "$6.25/$9.75" },
+              { id: "tangierine-cafe-flavors-of-the-medina/hard-cider-flight", name: "Hard Cider Flight", price: "$13.50" },
+              { id: "tangierine-cafe-flavors-of-the-medina/sparkling-holiday-fig-cocktail", name: "Sparkling Holiday Fig Cocktail", price: "$11.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "L'Chaim! Holiday Kitchen (between France and Morocco)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Brisket Nosh", price: "$7.79" },
-              { name: "Smoked Salmon Potato Latke", price: "$6.49" },
-              { name: "Potato Latkes (plant-based)", price: "$4.99" },
-              { name: "Mickey-shaped Almond Black and White Cookie (cookie stroll)", price: "$4.29" },
-              { name: "Raspberry-Walnut Rugelach (cookie stroll)", price: "$4.29" },
+              { id: "lchaim-holiday-kitchen/brisket-nosh", name: "Brisket Nosh", price: "$7.79" },
+              { id: "lchaim-holiday-kitchen/smoked-salmon-potato-latke", name: "Smoked Salmon Potato Latke", price: "$6.49" },
+              { id: "lchaim-holiday-kitchen/potato-latkes", name: "Potato Latkes (plant-based)", price: "$4.99" },
+              { id: "lchaim-holiday-kitchen/mickey-shaped-almond-black-and-white-cookie", name: "Mickey-shaped Almond Black and White Cookie (cookie stroll)", price: "$4.29" },
+              { id: "lchaim-holiday-kitchen/raspberry-walnut-rugelach", name: "Raspberry-Walnut Rugelach (cookie stroll)", price: "$4.29" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Brooklyn Brewery Black Chocolate Stout", price: "$6.25/$9.75" },
-              { name: "Frozen New York Whiskey Sour", price: "$12.75" },
+              { id: "lchaim-holiday-kitchen/brooklyn-brewery-black-chocolate-stout", name: "Brooklyn Brewery Black Chocolate Stout", price: "$6.25/$9.75" },
+              { id: "lchaim-holiday-kitchen/frozen-new-york-whiskey-sour", name: "Frozen New York Whiskey Sour", price: "$12.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Le Marché de Noël Holiday Kitchen (France)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Poulet Truffe et Champignons", price: "$9.95" },
-              { name: "Burger de Saumon", price: "$9.95" },
-              { name: "Macaron de Noël aux Épices", price: "$9.50" },
+              { id: "le-marche-de-noel-holiday-kitchen/poulet-truffe-et-champignons", name: "Poulet Truffe et Champignons", price: "$9.95" },
+              { id: "le-marche-de-noel-holiday-kitchen/burger-de-saumon", name: "Burger de Saumon", price: "$9.95" },
+              { id: "le-marche-de-noel-holiday-kitchen/macaron-de-noel-aux-epices", name: "Macaron de Noël aux Épices", price: "$9.50" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Maison Andel Cuvée Brut Rosé, Crémant de Bourgogne", price: "$7.50" },
-              { name: "Vin Chaud French Mulled Wine", price: "$9.95" },
-              { name: "Frozen Hot Chocolate Martini", price: "$14.75" },
+              { id: "le-marche-de-noel-holiday-kitchen/maison-andel-cuvee-brut-rose-cremant-de-bourgogne", name: "Maison Andel Cuvée Brut Rosé, Crémant de Bourgogne", price: "$7.50" },
+              { id: "le-marche-de-noel-holiday-kitchen/vin-chaud", name: "Vin Chaud French Mulled Wine", price: "$9.95" },
+              { id: "le-marche-de-noel-holiday-kitchen/frozen-hot-chocolate-martini", name: "Frozen Hot Chocolate Martini", price: "$14.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "UK Beer Cart (United Kingdom)",
         groups: [
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Christmas Cake Coffee", price: "$18" },
+              { id: "uk-beer-cart/christmas-cake-coffee", name: "Christmas Cake Coffee", price: "$18" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Yukon Holiday Kitchen (Canada)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Seared Salmon", price: "$7.79" },
-              { name: "Beef Bourguignon", price: "$7.99" },
-              { name: "Maple Leaf Shortbread Cookie (cookie stroll)", price: "$4.29" },
+              { id: "yukon-holiday-kitchen/seared-salmon", name: "Seared Salmon", price: "$7.79" },
+              { id: "yukon-holiday-kitchen/beef-bourguignon", name: "Beef Bourguignon", price: "$7.99" },
+              { id: "yukon-holiday-kitchen/maple-leaf-shortbread-cookie", name: "Maple Leaf Shortbread Cookie (cookie stroll)", price: "$4.29" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Frozen Joffrey's Coffee", price: "$5.29 (non-alcoholic) or $14.75 (with maple whiskey)" },
+              { id: "yukon-holiday-kitchen/frozen-joffreys-coffee", name: "Frozen Joffrey's Coffee", price: "$5.29 (non-alcoholic) or $14.75 (with maple whiskey)" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "81Bay Brewing Co. Peanut Butter Banana Porter", price: "$6.25/$9.75" },
-              { name: "Playalinda Brewing Co. Maple Cookie Blonde Ale", price: "$6.25/$9.75" },
-              { name: "Collective Arts Brewing Stranger Than Chocolate & Orange Stout", price: "$6.25/$9.75" },
-              { name: "Beer Flight", price: "$13.50" },
+              { id: "yukon-holiday-kitchen/81bay-brewing-co-peanut-butter-banana-porter", name: "81Bay Brewing Co. Peanut Butter Banana Porter", price: "$6.25/$9.75" },
+              { id: "yukon-holiday-kitchen/playalinda-brewing-co-maple-cookie-blonde-ale", name: "Playalinda Brewing Co. Maple Cookie Blonde Ale", price: "$6.25/$9.75" },
+              { id: "yukon-holiday-kitchen/collective-arts-brewing-stranger-than-chocolate-and-orange-stout", name: "Collective Arts Brewing Stranger Than Chocolate & Orange Stout", price: "$6.25/$9.75" },
+              { id: "yukon-holiday-kitchen/beer-flight", name: "Beer Flight", price: "$13.50" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "La Poutinerie Hosted by Air Canada (near Canada)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "English Pub Poutine", price: "$11.99" },
+              { id: "la-poutinerie-hosted-by-air-canada/english-pub-poutine", name: "English Pub Poutine", price: "$11.99" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Northern Crimson Slushy", price: "$6.29" },
+              { id: "la-poutinerie-hosted-by-air-canada/northern-crimson-slushy", name: "Northern Crimson Slushy", price: "$6.29" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Holiday Sweets & Treats (near Port of Entry)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Chocolate-Peppermint Soft-serve", price: "$6.79" },
+              { id: "holiday-sweets-and-treats/chocolate-peppermint-soft-serve", name: "Chocolate-Peppermint Soft-serve", price: "$6.79" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Chocolate-Peppermint Shake", price: "$12.50 (with whipped cream vodka) or $5.29 (non-alcoholic)" },
-              { name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
-              { name: "Festive Flight (three non-alcoholic hot cocoas)", price: "$6.79" },
+              { id: "holiday-sweets-and-treats/chocolate-peppermint-shake", name: "Chocolate-Peppermint Shake", price: "$12.50 (with whipped cream vodka) or $5.29 (non-alcoholic)" },
+              { id: "holiday-sweets-and-treats/hot-cocoa-non-alcoholic", name: "Hot Cocoa (non-alcoholic)", price: "$4.19" },
+              { id: "holiday-sweets-and-treats/festive-flight-three-non-alcoholic-hot-cocoas", name: "Festive Flight (three non-alcoholic hot cocoas)", price: "$6.79" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball", price: "$12.25 to $15.50" },
-              { name: "Playalinda Brewing Co. Eggnog Cheesecake White Stout", price: "$13.25" },
-              { name: "Intracoastal Brewing Company Red Velvet Cake Cream Ale", price: "$13.25" },
+              { id: "holiday-sweets-and-treats/hot-cocoa-with-baileys-buffalo-trace-bourbon-cream-or-skrewball", name: "Hot Cocoa with Baileys, Buffalo Trace Bourbon Cream, or Skrewball", price: "$12.25 to $15.50" },
+              { id: "holiday-sweets-and-treats/playalinda-brewing-co-eggnog-cheesecake-white-stout", name: "Playalinda Brewing Co. Eggnog Cheesecake White Stout", price: "$13.25" },
+              { id: "holiday-sweets-and-treats/intracoastal-brewing-company-red-velvet-cake-cream-ale", name: "Intracoastal Brewing Company Red Velvet Cake Cream Ale", price: "$13.25" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Swirled Showcase (walkway between World Showcase and Imagination!)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Liquid Nitrogen Eggnog Cheesecake Mousse", price: "$5.79" },
-              { name: "Soft-serve in a waffle cone", price: "$6.29" },
+              { id: "swirled-showcase/liquid-nitrogen-eggnog-cheesecake-mousse", name: "Liquid Nitrogen Eggnog Cheesecake Mousse", price: "$5.79" },
+              { id: "swirled-showcase/soft-serve-in-a-waffle-cone", name: "Soft-serve in a waffle cone", price: "$6.29" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Soda Float", price: "$6.79" },
+              { id: "swirled-showcase/soda-float", name: "Soda Float", price: "$6.79" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Dubai-style Chocolate Liqueur Float", price: "$13.50" },
-              { name: "Yuletide Float", price: "$12.75" },
+              { id: "swirled-showcase/dubai-style-chocolate-liqueur-float", name: "Dubai-style Chocolate Liqueur Float", price: "$13.50" },
+              { id: "swirled-showcase/yuletide-float", name: "Yuletide Float", price: "$12.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Mele Kalikimaka Holiday Kitchen (walkway between World Showcase and Imagination!)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Lomilomi Salmon", price: "$6.79" },
-              { name: "Kālua Pork", price: "$6.29" },
-              { name: "Coffee-Mocha Cookie (cookie stroll)", price: "$3.99" },
+              { id: "mele-kalikimaka-holiday-kitchen/lomilomi-salmon", name: "Lomilomi Salmon", price: "$6.79" },
+              { id: "mele-kalikimaka-holiday-kitchen/kalua-pork", name: "Kālua Pork", price: "$6.29" },
+              { id: "mele-kalikimaka-holiday-kitchen/coffee-mocha-cookie", name: "Coffee-Mocha Cookie (cookie stroll)", price: "$3.99" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "Melon Breeze", price: "$14.25" },
-              { name: "Florida Orange Groves Winery POG Sparkling Wine", price: "$12" },
-              { name: "Civil Society Brewing Sticky Business IPA", price: "$6.25/$9.75" },
+              { id: "mele-kalikimaka-holiday-kitchen/melon-breeze", name: "Melon Breeze", price: "$14.25" },
+              { id: "mele-kalikimaka-holiday-kitchen/florida-orange-groves-winery-pog-sparkling-wine", name: "Florida Orange Groves Winery POG Sparkling Wine", price: "$12" },
+              { id: "mele-kalikimaka-holiday-kitchen/civil-society-brewing-sticky-business-ipa", name: "Civil Society Brewing Sticky Business IPA", price: "$6.25/$9.75" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Diwali Holiday Kitchen (walkway between World Showcase and Imagination!)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Pani Puri (plant-based)", price: "$5.99" },
-              { name: "Chicken Biryani", price: "$6.49" },
-              { name: "Mango Mousse Cup (plant-based)", price: "$4.99" },
+              { id: "diwali-holiday-kitchen/pani-puri", name: "Pani Puri (plant-based)", price: "$5.99" },
+              { id: "diwali-holiday-kitchen/chicken-biryani", name: "Chicken Biryani", price: "$6.49" },
+              { id: "diwali-holiday-kitchen/mango-mousse-cup", name: "Mango Mousse Cup (plant-based)", price: "$4.99" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Thandai Milkshake", price: "$5.49" },
+              { id: "diwali-holiday-kitchen/thandai-milkshake", name: "Thandai Milkshake", price: "$5.49" },
             ],
           },
         ],
       },
       {
         kind: "menu",
+        festivalId: FESTIVAL_OF_THE_HOLIDAYS_2026,
         title: "Nochebuena Cocina (walkway between World Showcase and Imagination!)",
         groups: [
           {
             label: "Food",
             items: [
-              { name: "Rotisserie Lechón", price: "$6.79" },
-              { name: "Plancha-seared Corvina", price: "$7.49" },
-              { name: "Bauducco Chocottone", price: "$5.49" },
-              { name: "Pan de Jamón", price: "$6.19" },
+              { id: "nochebuena-cocina/rotisserie-lechon", name: "Rotisserie Lechón", price: "$6.79" },
+              { id: "nochebuena-cocina/plancha-seared-corvina", name: "Plancha-seared Corvina", price: "$7.49" },
+              { id: "nochebuena-cocina/bauducco-chocottone", name: "Bauducco Chocottone", price: "$5.49" },
+              { id: "nochebuena-cocina/pan-de-jamon", name: "Pan de Jamón", price: "$6.19" },
             ],
           },
           {
             label: "Drinks",
             items: [
-              { name: "Ponche Navideño", price: "$4.29" },
+              { id: "nochebuena-cocina/ponche-navideno", name: "Ponche Navideño", price: "$4.29" },
             ],
           },
           {
             label: "Drinks with alcohol",
             items: [
-              { name: "3 Daughters Brewing 3 Kings Cake Hard Cider", price: "$6.25/$9.75" },
+              { id: "nochebuena-cocina/3-daughters-brewing-3-kings-cake-hard-cider", name: "3 Daughters Brewing 3 Kings Cake Hard Cider", price: "$6.25/$9.75" },
             ],
           },
         ],

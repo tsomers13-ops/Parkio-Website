@@ -1,12 +1,18 @@
 "use client";
 
 /**
- * Whole-star input, 1–5.
+ * Half-star input, 1–5 (1, 1.5, 2 … 5).
  *
  * Built on real radio inputs rather than clickable SVGs: that gives keyboard
  * arrow-key navigation, screen-reader announcement and focus handling from the
- * platform instead of reimplementing them badly. The stars are the labels.
+ * platform instead of reimplementing them badly.
+ *
+ * Each star from the second on is two tap targets: its left half picks the
+ * half step (e.g. 3.5), its right half the whole star (4). The first star is
+ * one target, because the scale starts at 1.
  */
+
+import { RATING_MAX, RATING_MIN } from "@/lib/ratingsTypes";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -20,16 +26,42 @@ interface Props {
   optional?: boolean;
 }
 
-function Star({ filled }: { filled: boolean }) {
+/** How much of `star` is filled for a rating of `value`: 0, 0.5 or 1. */
+export function starFill(star: number, value: number | null): 0 | 0.5 | 1 {
+  if (value === null) return 0;
+  if (value >= star) return 1;
+  if (value >= star - 0.5) return 0.5;
+  return 0;
+}
+
+/** The selectable values a star offers, lowest first. */
+export function starSteps(star: number): number[] {
+  return star === RATING_MIN ? [star] : [star - 0.5, star];
+}
+
+/** "4.5/5", "4/5". */
+export function formatStars(value: number): string {
+  return `${Number.isInteger(value) ? value : value.toFixed(1)}/${RATING_MAX}`;
+}
+
+function StarArt({ fill }: { fill: 0 | 0.5 | 1 }) {
+  const path = "M10 1.6l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.2l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.6z";
   return (
-    <svg
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-      className={`h-8 w-8 transition ${filled ? "text-amber-500" : "text-ink-200"}`}
-      fill="currentColor"
-    >
-      <path d="M10 1.6l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.2l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.6z" />
-    </svg>
+    <span className="relative block h-8 w-8" aria-hidden="true">
+      <svg viewBox="0 0 20 20" className="absolute inset-0 h-8 w-8 text-ink-200" fill="currentColor">
+        <path d={path} />
+      </svg>
+      {fill > 0 && (
+        <span
+          className="absolute inset-y-0 left-0 overflow-hidden"
+          style={{ width: fill === 1 ? "100%" : "50%" }}
+        >
+          <svg viewBox="0 0 20 20" className="h-8 w-8 text-amber-500 transition" fill="currentColor">
+            <path d={path} />
+          </svg>
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -42,36 +74,41 @@ export function StarRatingInput({ name, label, value, onChange, optional }: Prop
       </legend>
 
       <div className="mt-1.5 flex items-center gap-1">
-        {STARS.map((star) => {
-          const id = `${name}-${star}`;
-          const selected = value === star;
-          return (
-            <span key={star} className="relative">
-              {/* Visually hidden but focusable and announced. */}
-              <input
-                type="radio"
-                id={id}
-                name={name}
-                value={star}
-                checked={selected}
-                onChange={() => onChange(star)}
-                className="peer absolute h-px w-px overflow-hidden opacity-0"
-              />
-              <label
-                htmlFor={id}
-                // 44px tap target on phones even though the star art is 32px.
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-600"
-              >
-                <span className="sr-only">{`${label} rating: ${star} out of 5`}</span>
-                <Star filled={value !== null && star <= value} />
-              </label>
+        {STARS.map((star) => (
+          // 44px tap target on phones even though the star art is 32px.
+          <span key={star} className="relative flex h-11 w-11 items-center justify-center">
+            <StarArt fill={starFill(star, value)} />
+            <span className="absolute inset-0 flex">
+              {starSteps(star).map((step) => {
+                const id = `${name}-${String(step).replace(".", "-")}`;
+                return (
+                  <span key={step} className="relative h-full flex-1">
+                    {/* Visually hidden but focusable and announced. */}
+                    <input
+                      type="radio"
+                      id={id}
+                      name={name}
+                      value={step}
+                      checked={value === step}
+                      onChange={() => onChange(step)}
+                      className="peer absolute h-px w-px overflow-hidden opacity-0"
+                    />
+                    <label
+                      htmlFor={id}
+                      className="block h-full w-full cursor-pointer rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-600"
+                    >
+                      <span className="sr-only">{`${label} rating: ${step} out of 5`}</span>
+                    </label>
+                  </span>
+                );
+              })}
             </span>
-          );
-        })}
+          </span>
+        ))}
 
         {/* Text, not colour alone, communicates the current selection. */}
         <span className="ml-2 text-sm text-ink-600" aria-hidden="true">
-          {value === null ? "Not rated" : `${value}/5`}
+          {value === null ? "Not rated" : formatStars(value)}
         </span>
       </div>
     </fieldset>

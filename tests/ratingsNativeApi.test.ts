@@ -119,7 +119,7 @@ beforeAll(async () => {
   db = path.join(dir, "native.db");
   execFileSync(
     "bash",
-    ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}"`],
+    ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}" && sqlite3 "${db}" < "${path.resolve("migrations/0004_dining_ratings_half_stars.sql")}"`],
     { stdio: "pipe" },
   );
   Object.defineProperty(globalThis.process, "env", {
@@ -276,9 +276,9 @@ describe("native rating submission", () => {
     expect(res.status).toBe(401);
   });
 
-  it("still validates whole stars", async () => {
+  it("still validates the half-star scale", async () => {
     const credential = await issueCredential();
-    for (const bad of [{ overall: 0 }, { overall: 6 }, { overall: 4.5 }, { overall: "4" }]) {
+    for (const bad of [{ overall: 0 }, { overall: 6 }, { overall: 4.25 }, { overall: 0.5 }, { overall: "4" }]) {
       const res = await POST(nativePost(credential, bad), { params: Promise.resolve({ venueKey: VENUE }) });
       expect(res.status).toBe(400);
     }

@@ -111,7 +111,7 @@ const get = (venue = VENUE, headers: Record<string, string> = {}) =>
 beforeAll(async () => {
   dir = mkdtempSync(path.join(tmpdir(), "parkio-api-"));
   db = path.join(dir, "api.db");
-  execFileSync("bash", ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}"`], { stdio: "pipe" });
+  execFileSync("bash", ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}" && sqlite3 "${db}" < "${path.resolve("migrations/0004_dining_ratings_half_stars.sql")}"`], { stdio: "pipe" });
   installTestEnv();
   setEnv({ DB: makeDb(), RATINGS_IDENTITY_SECRET: SECRET });
   const main = await import("@/app/api/dining/[venueKey]/ratings/route");
@@ -275,7 +275,7 @@ describe("POST", () => {
   });
 
   it("rejects every invalid rating value", async () => {
-    for (const bad of [{}, { taste: 4 }, { overall: 0 }, { overall: 6 }, { overall: -1 }, { overall: 4.5 }, { overall: "4" }, { overall: true }, { overall: null }, { overall: 4, taste: 0 }, { overall: 4, nope: 1 }]) {
+    for (const bad of [{}, { taste: 4 }, { overall: 0 }, { overall: 6 }, { overall: -1 }, { overall: 4.25 }, { overall: 5.5 }, { overall: "4.5" }, { overall: "4" }, { overall: true }, { overall: null }, { overall: 4, taste: 0 }, { overall: 4, nope: 1 }]) {
       const res = await POST(post(bad), { params: Promise.resolve({ venueKey: VENUE }) });
       expect(res.status, JSON.stringify(bad)).toBe(400);
     }
