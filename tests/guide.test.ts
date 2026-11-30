@@ -121,3 +121,94 @@ describe("seasonal guide links", () => {
     ).toHaveLength(2);
   });
 });
+
+describe("Festival of the Holidays food and drink guide", () => {
+  const post = getGuidePost("epcot-holiday-food-and-drink")!;
+  const lists = post.blocks.filter(
+    (b): b is Extract<typeof b, { kind: "list" }> => b.kind === "list",
+  );
+
+  it("lists every booth, including Sommerfest, La Poutinerie and the UK Beer Cart", () => {
+    // 31 booths plus the Joffrey's latte list.
+    expect(lists).toHaveLength(32);
+    const intros = lists.map((l) => l.intro ?? "");
+    for (const name of ["Sommerfest", "La Poutinerie", "UK Beer Cart"]) {
+      expect(intros.some((i) => i.startsWith(name))).toBe(true);
+    }
+    expect(lists.flatMap((l) => l.items).join(" ")).not.toContain(
+      "No holiday items listed",
+    );
+  });
+
+  it("carries the full Season's Eatings board, not just one highlight", () => {
+    const seasons = lists.find((l) => l.intro?.startsWith("Season's Eatings"));
+    const text = seasons!.items.join(" ");
+    for (const item of [
+      "Reuben Croquettes $6.29",
+      "Holly Jolly Bánh Mì $6.29",
+      "Cranberry-Almond Frangipane Bar $4.99",
+      "Beverage Flight $13.50",
+      "Seasonal White Wine $7.50",
+      "Seasonal Red Wine $6.50",
+    ]) {
+      expect(text).toContain(item);
+    }
+  });
+
+  it("follows the Festival Passport on which drinks have alcohol", () => {
+    const line = (booth: string, prefix: string) =>
+      lists
+        .find((l) => l.intro?.startsWith(booth))!
+        .items.find((i) => i.startsWith(prefix)) ?? "";
+    // The passport lists only the non-alcoholic punch at Block & Hans.
+    const blockHans = lists.find((l) => l.intro?.startsWith("Block & Hans"))!;
+    expect(blockHans.items.join(" ")).not.toContain("Moonshine");
+    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Phoenix Lantern");
+    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Peach of Longevity");
+    expect(line("Shi Wasu", "Drinks with alcohol:")).toContain("Japanese Punch");
+    expect(line("Swirled Showcase", "Drinks with alcohol:")).toContain("Yuletide Float");
+    expect(line("Mele Kalikimaka", "Drinks with alcohol:")).toContain("Melon Breeze");
+  });
+
+  it("marks the Holiday Cookie Stroll cookies and explains the stroll", () => {
+    const text = lists.flatMap((l) => l.items).join(" ");
+    expect(text).toContain("Hazelnut Linzer Cookie (cookie stroll)");
+    expect(text).toContain("Cranberry-Oatmeal Cookie (plant-based, cookie stroll)");
+    expect(text).toContain("Ginger-Molasses Cookie (cookie stroll)");
+    expect(text).toContain("Coffee-Mocha Cookie (cookie stroll)");
+    expect(text.match(/cookie stroll\)/g)).toHaveLength(9);
+    const callouts = post.blocks.filter((b) => b.kind === "callout");
+    expect(JSON.stringify(callouts)).toContain("Holiday Cookie Stroll");
+  });
+
+  it("gives every booth's food and drink lines a price", () => {
+    for (const list of lists) {
+      // Joffrey's latte price is in its intro; "Also:" notes the popcorn bucket.
+      if (list.intro?.startsWith("Joffrey's")) continue;
+      for (const line of list.items.filter((l) => !l.startsWith("Also:"))) {
+        expect(line).toMatch(/\$\d/);
+      }
+    }
+  });
+});
+
+describe("Festival of the Holidays showtimes guide", () => {
+  const post = getGuidePost("epcot-holiday-showtimes")!;
+  const text = JSON.stringify(post.blocks);
+
+  it("says where to line up for the Candlelight Processional", () => {
+    expect(text).toContain("queue closest to Japan");
+    expect(text).toContain("queue closest to Italy");
+  });
+
+  it("lists the festival extras from the Festival Passport", () => {
+    for (const title of [
+      "Olaf's Holiday Tradition Expedition scavenger hunt",
+      "Living with the Land: Glimmering Greenhouses",
+      "Celebration Countdown presented by Citizen",
+      "Festive Fragrances presented by Scentsy",
+    ]) {
+      expect(text).toContain(title);
+    }
+  });
+});
