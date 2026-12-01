@@ -3,7 +3,8 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DailyPost } from "@/lib/guideDaily";
+import { RSS_PICK_LABEL, RSS_TIP_LABEL, type DailyPost } from "@/lib/guideDaily";
+import { validateCheckedIssue } from "../scripts/parkio-daily/ingestCheckedDaily.mjs";
 
 const DAILY_DIR = path.join(process.cwd(), "content", "guide", "daily");
 
@@ -163,6 +164,114 @@ describe("buildFeedXml — strict XML validity", () => {
   });
 });
 
+describe("email parity with the current Daily", () => {
+  it("keeps What to do and the park waits link, and states the 6:50 send", async () => {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    files = {
+      [`parkio-daily-${today}.json`]: rawPost(today, {
+        title: "Parkio Daily: A real headline",
+        sections: {
+          bignews: [
+            {
+              title: "A park story",
+              body: "One park.",
+              parkSlug: "epcot",
+              parkioInsight: { category: "opportunity", text: "Go early." },
+            },
+          ],
+          topstories: [
+            {
+              title: "Today's Walt Disney World hours",
+              body: "Hours for several parks.",
+            },
+          ],
+        },
+      }),
+    };
+    const xml = await GET().text();
+    expect(xml).toContain("Parkio Daily: A real headline");
+    expect(RSS_TIP_LABEL).toBe("What to do (Parkio tip):");
+    expect(xml).toContain(`<strong>${RSS_TIP_LABEL}</strong> Go early.`);
+    expect(xml).not.toContain("<strong>What to do:</strong>");
+    expect(xml).not.toContain("<strong>Parkio tip:</strong>");
+    expect(xml).toContain("epcot-wait-times-today");
+    expect(xml).toContain("See live waits");
+    expect(xml.match(/See live waits/g)).toHaveLength(1);
+    expect(xml).not.toContain("parkio.info/wait-times-today");
+    expect(xml).toContain("fresh every morning at 6 AM ET");
+    expect(xml).not.toContain("fresh every morning at 6:50 AM ET");
+  });
+});
+
+describe("checked issue RSS matches the Nov 28 Buttondown item", () => {
+  const markers = [
+    "<strong>What to do (Parkio tip):</strong>",
+    "See live waits",
+    "Read the full briefing on Parkio Daily",
+    "Crowd patterns can change",
+    "fresh every morning at 6 AM ET",
+  ];
+
+  it("uses the email headline, the tip label, and labeled ride picks", async () => {
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const markdown = readFileSync("fixtures/parkio-daily-checked/sample.md", "utf8");
+    const log = JSON.parse(readFileSync("fixtures/parkio-daily-checked/sample.factcheck.json", "utf8"));
+    const checked = validateCheckedIssue({
+      markdown,
+      log,
+      expectedDate: "2026-11-28",
+    });
+    expect(checked.ok, checked.problems?.join("\n")).toBe(true);
+    expect(checked.post?.title).toBe("Parkio Daily for November 28, 2026");
+    expect(checked.post?.emailTitle).toBe("Parkio Daily: Holiday hours and the festival");
+
+    const fixtureXml = await feedAt(new Date("2026-11-28T15:00:00Z"), [checked.post as DailyPost]);
+    const liveShape = JSON.parse(
+      readFileSync(path.join(DAILY_DIR, "parkio-daily-2026-11-28.json"), "utf8"),
+    ) as DailyPost;
+    const liveXml = await feedAt(new Date("2026-11-28T15:00:00Z"), [liveShape]);
+
+    expect(hasParserError(parseXml(fixtureXml))).toBe(false);
+    expect(hasParserError(parseXml(liveXml))).toBe(false);
+    const fixtureTitle = parseXml(fixtureXml).getElementsByTagName("item")[0]
+      ?.getElementsByTagName("title")[0]?.textContent;
+    const liveTitle = parseXml(liveXml).getElementsByTagName("item")[0]
+      ?.getElementsByTagName("title")[0]?.textContent;
+    expect(fixtureTitle).toBe("Parkio Daily: Holiday hours and the festival");
+    expect(liveTitle).toBe("Parkio Daily: EPCOT Holidays Kick Off, Avengers Campus Adds Heroes");
+    expect(fixtureXml).toContain("<strong>What to do (Parkio tip):</strong>");
+    expect(liveXml).toContain("<strong>What to do (Parkio tip):</strong>");
+    expect(fixtureXml).not.toContain("<strong>What to do:</strong>");
+    expect(fixtureXml).toContain(
+      `<p style="margin:0 0 4px;font-weight:700">🏰 Best rides right now</p><ul style="margin:0 0 18px"><li><strong>${RSS_PICK_LABEL}</strong> Space Mountain — A strong choice while the park is still filling in.</li>`,
+    );
+    expect(RSS_PICK_LABEL).toBe("Our pick:");
+    expect(fixtureXml.indexOf("Best rides right now")).toBeLessThan(fixtureXml.indexOf("Walt Disney World hours"));
+    const hoursAt = fixtureXml.indexOf("Walt Disney World hours");
+    const hoursBlock = fixtureXml.slice(fixtureXml.lastIndexOf("<div", hoursAt), fixtureXml.indexOf("</div>", hoursAt));
+    expect(hoursBlock).not.toContain("See live waits");
+    expect(fixtureXml).toContain("epcot-wait-times-today");
+    expect(fixtureXml).not.toContain("parkio.info/wait-times-today");
+    expect(liveXml).not.toContain("Best rides right now");
+
+    const indexes = (xml: string) => {
+      const item = xml.slice(xml.indexOf("<item>"));
+      return markers.map((marker) => item.indexOf(marker));
+    };
+    const fixtureAt = indexes(fixtureXml);
+    const liveAt = indexes(liveXml);
+    expect(fixtureAt.every((n) => n >= 0)).toBe(true);
+    expect(liveAt.every((n) => n >= 0)).toBe(true);
+    expect([...fixtureAt].sort((a, b) => a - b)).toEqual(fixtureAt);
+    expect([...liveAt].sort((a, b) => a - b)).toEqual(liveAt);
+  });
+});
+
 describe("GET /feed.xml", () => {
   it("does not link the Nov 28 Blizzard Beach story to Magic Kingdom live waits", async () => {
     const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
@@ -196,6 +305,8 @@ describe("GET /feed.xml", () => {
       const end = xml.indexOf("</div>", titleAt);
       const blizzard = xml.slice(start, end + "</div>".length);
       expect(blizzard).not.toContain("magic-kingdom-wait-times-today");
+      expect(blizzard).not.toContain("See live waits");
+      expect(blizzard).not.toContain("wait-times-today");
     } finally {
       vi.useRealTimers();
     }
