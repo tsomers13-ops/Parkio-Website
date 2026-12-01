@@ -17,7 +17,8 @@
 //
 //  Covers every non-dining attraction in the iPhone app's RideMasterData
 //  (rides, shows, character meets, walkthroughs, transport), seeded or not,
-//  plus the five Magic Kingdom entries the Dec 2026 show audit adds. A row for
+//  plus the five Magic Kingdom entries and the EPCOT Short Film Festival the
+//  Dec 2026 show audit adds. A row for
 //  an attraction the app does not list is harmless; it is simply never rated.
 //
 //  If a stableID changes, THIS MAPPING is re-pointed; the rideKey stays put.
@@ -69,7 +70,8 @@ export const RIDE_RATING_KEYS: Readonly<Record<string, string>> = {
   "Magic Kingdom|Tomorrowland|Tomorrowland Speedway": "mk-speedway",
   "Magic Kingdom|Tomorrowland|Tron Lightcycle / Run": "mk-tron",
 
-  // ── EPCOT (17) ───────────────────────────────────
+  // ── EPCOT (18) ───────────────────────────────────
+  "EPCOT|World Celebration|Disney and Pixar Short Film Festival": "ep-short-film-festival",
   "EPCOT|World Celebration|Disney Character Spot": "ep-disney-character-spot",
   "EPCOT|World Celebration|Figment at ImageWorks": "ep-figment-at-imageworks",
   "EPCOT|World Celebration|Journey Into Imagination With Figment": "ep-figment",
