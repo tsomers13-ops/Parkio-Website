@@ -34,8 +34,16 @@
  * `git commit + push` — no GitHub API call needed.
  *
  * Required environment variables:
- *   ANTHROPIC_API_KEY   — Anthropic console key (Repo Secret)
+ *   ANTHROPIC_API_KEY   — Anthropic console key (Repo Secret); only
+ *                         needed when no routine draft is used
  *   YOUTUBE_API_KEY     — YouTube Data API v3 key  (Repo Secret)
+ *
+ * Optional:
+ *   PARKIO_DAILY_DRAFT_PATH   — today's routine draft (JSON). When it is
+ *                               valid, steps 1-3 and 9-10 are skipped and
+ *                               no API call is made.
+ *   PARKIO_DAILY_API_FALLBACK — "off" stops the run when there is no
+ *                               usable draft, instead of calling the API.
  *
  * Run locally:
  *   ANTHROPIC_API_KEY=… YOUTUBE_API_KEY=… node scripts/parkio-daily/build.mjs
@@ -76,6 +84,12 @@ const PRICE_OUTPUT_PER_M = 10.0;
  * cut most stories off before their dates and details, and the model
  * filled the gaps itself — the main source of wrong facts. */
 const EXCERPT_CHARS = 2500;
+
+/* Routine draft checks. Declared up here, not beside the helpers, because
+ * main() starts at import time and reads them before its first await. */
+const DRAFT_SECTIONS = ["breaking", "bignews", "topstories", "icymi", "spotlight"];
+const DRAFT_MAX_BYTES = 200_000;
+const INSIGHT_CATEGORIES = ["crowd-impact", "timing-advantage", "opportunity", "avoid-risk"];
 
 const PARKIO_USER_AGENT =
   "Mozilla/5.0 (compatible; ParkioBot/1.0; +https://parkio.info)";
@@ -137,11 +151,14 @@ export {
   inferParkSlug,
   finalText,
   isValidExistingDailyPost,
+  checkRoutineDraft,
+  loadRoutineDraft,
+  composeDraftPost,
+  apiFallbackEnabled,
+  videoSummary,
 };
 
 async function main() {
-  requireEnv(["ANTHROPIC_API_KEY", "YOUTUBE_API_KEY"]);
-
   const { etDate, slug, niceDate } = todaysSlugAndDate();
   console.log(`[parkio-daily] Building briefing for ${etDate} (slug: ${slug})`);
 
@@ -173,8 +190,38 @@ async function main() {
       process.exit(1);
     }
     console.log(`[parkio-daily] ${outPath} already exists and is valid — skipping generation (idempotent no-op).`);
+    writeStepOutput("mode", "existing");
     return;
   }
+
+  // ── Writer choice ───────────────────────────────────────────
+  // A draft written and fact-checked by the morning routine (Tom's
+  // Claude plan, no API cost) is used when the workflow found one for
+  // today. Otherwise the old API writer runs, unless
+  // PARKIO_DAILY_API_FALLBACK is "off", in which case the run stops
+  // here so nothing half-made publishes. See docs/PARKIO-DAILY-ROUTINE.md.
+  const draftPath = process.env.PARKIO_DAILY_DRAFT_PATH || "";
+  const draft = draftPath
+    ? loadRoutineDraft(draftPath, { etDate, slug })
+    : { ok: false, reason: "no draft found for today" };
+  const apiFallback = apiFallbackEnabled(process.env.PARKIO_DAILY_API_FALLBACK);
+  if (draft.ok) {
+    console.log(`[parkio-daily] Writer: routine draft (${draftPath}) — no API call.`);
+    requireEnv(["YOUTUBE_API_KEY"]);
+    await buildFromDraft({ draft: draft.post, etDate, slug, niceDate, outPath });
+    writeStepOutput("mode", "draft");
+    return;
+  }
+  console.warn(`[parkio-daily] Routine draft not used: ${draft.reason}`);
+  if (!apiFallback) {
+    console.error(
+      "[parkio-daily] FATAL: no usable routine draft and PARKIO_DAILY_API_FALLBACK is off — nothing written, nothing will publish.",
+    );
+    process.exit(1);
+  }
+  console.log("[parkio-daily] Writer: API (fallback).");
+  requireEnv(["ANTHROPIC_API_KEY", "YOUTUBE_API_KEY"]);
+  writeStepOutput("mode", "api");
 
   // ── Sources ─────────────────────────────────────────────────
   const [parksBlogRss, additionalSources, parksDestinations] =
@@ -298,6 +345,160 @@ async function main() {
     );
   } else {
     console.log("[parkio-daily] DONE");
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────
+ * Routine draft mode — no API call
+ * ────────────────────────────────────────────────────────────── */
+
+
+function apiFallbackEnabled(value) {
+  return String(value ?? "").trim().toLowerCase() !== "off";
+}
+
+/**
+ * Read and check the routine's draft. Strict on purpose: unlike the API
+ * path there is no model to ask again, so a draft that is not plainly
+ * today's issue in the site's shape is refused, never repaired into one.
+ * Returns { ok: true, post } or { ok: false, reason }.
+ */
+function loadRoutineDraft(file, { etDate, slug }) {
+  if (!existsSync(file)) return { ok: false, reason: `${file} does not exist` };
+  const raw = readFileSync(file, "utf8");
+  if (Buffer.byteLength(raw, "utf8") > DRAFT_MAX_BYTES) {
+    return { ok: false, reason: `draft is larger than ${DRAFT_MAX_BYTES} bytes` };
+  }
+  let post;
+  try {
+    post = JSON.parse(raw);
+  } catch (err) {
+    return { ok: false, reason: `draft is not valid JSON (${err.message})` };
+  }
+  const problems = checkRoutineDraft(post, { etDate, slug });
+  if (problems.length) return { ok: false, reason: problems.join("; ") };
+  return { ok: true, post };
+}
+
+function isHttpsUrl(u) {
+  try {
+    return new URL(u).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function checkRoutineDraft(post, { etDate, slug }) {
+  const problems = [];
+  if (!post || typeof post !== "object" || Array.isArray(post)) return ["draft is not an object"];
+  if (post.slug !== slug) problems.push(`slug is "${post.slug}", expected "${slug}"`);
+  if (post.date !== etDate) problems.push(`date is "${post.date}", expected "${etDate}"`);
+  for (const f of ["title", "teaser"]) {
+    if (typeof post[f] !== "string" || !post[f].trim()) problems.push(`missing ${f}`);
+  }
+  const sections = post.sections;
+  if (!sections || typeof sections !== "object") return [...problems, "missing sections"];
+  let stories = 0;
+  for (const name of DRAFT_SECTIONS) {
+    const sec = sections[name] ?? [];
+    if (!Array.isArray(sec)) {
+      problems.push(`sections.${name} is not a list`);
+      continue;
+    }
+    sec.forEach((item, i) => {
+      const at = `sections.${name}[${i}]`;
+      if (!item || typeof item !== "object") return problems.push(`${at} is not an object`);
+      stories++;
+      for (const f of ["title", "body"]) {
+        if (typeof item[f] !== "string" || !item[f].trim()) problems.push(`${at} missing ${f}`);
+      }
+      if (!item.source || typeof item.source.label !== "string" || !isHttpsUrl(item.source.url)) {
+        problems.push(`${at} needs a source with a label and an https link`);
+      }
+      if (item.parkioInsight !== undefined) {
+        const ins = item.parkioInsight;
+        if (!ins || !INSIGHT_CATEGORIES.includes(ins.category) || typeof ins.text !== "string") {
+          problems.push(`${at} has an invalid parkioInsight`);
+        }
+      }
+    });
+  }
+  if (!Array.isArray(sections.bignews) || sections.bignews.length < 1) {
+    problems.push("needs at least one bignews story");
+  }
+  if (stories < 3) problems.push(`only ${stories} stories; needs at least 3`);
+  return problems;
+}
+
+/** One plain line for a video, built from YouTube's own data. */
+function videoSummary(v) {
+  const channel = String(v.channel || "").trim();
+  return channel ? `New on YouTube from ${channel}.` : "New on YouTube.";
+}
+
+/**
+ * Turn a checked routine draft into today's issue: add the YouTube top
+ * 10 (ranked here, free API), run it through the same buildPost
+ * validation and repairs as the API path, and write it.
+ */
+async function buildFromDraft({ draft, etDate, slug, niceDate, outPath }) {
+  let rankedVideos = [];
+  try {
+    const [broadSearch, morrowSearch, wrightSearch] = await Promise.all([
+      fetchYouTubeBroad(),
+      fetchYouTubeFeatured("UCscn2aSpMrS2U_mf7OF-UwQ"),
+      fetchYouTubeFeatured("UCCE7kTsZ1icykc8hazTRNjg"),
+    ]);
+    const { ids, featuredMeta } = mergeYouTubeIds(
+      broadSearch.items,
+      morrowSearch.items,
+      wrightSearch.items,
+    );
+    const videoStats = ids.length > 0 ? await fetchYouTubeStats(ids) : { items: [] };
+    rankedVideos = rankTop10(videoStats.items, featuredMeta);
+  } catch (err) {
+    // Videos are a side rail; never lose the issue over them.
+    console.warn(`[parkio-daily] YouTube failed — publishing without videos: ${err.message}`);
+  }
+  const post = composeDraftPost({ draft, etDate, slug, niceDate, rankedVideos });
+  mkdirSync(path.dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify(post, null, 2) + "\n", "utf8");
+  console.log(
+    `[parkio-daily] Wrote ${outPath} from the routine draft with ${post.videos?.length ?? 0} videos. API cost: $0.`,
+  );
+}
+
+function composeDraftPost({ draft, etDate, slug, niceDate, rankedVideos }) {
+  const { meta: draftMeta, rightNow: _ignored, ...body } = draft;
+  const withVideos = {
+    ...body,
+    videos: (rankedVideos ?? []).map((v) => ({ ...v, summary: videoSummary(v) })),
+  };
+  const post = buildPost({
+    claudeResult: { content: [{ type: "text", text: JSON.stringify(withVideos) }] },
+    etDate,
+    slug,
+    niceDate,
+    rankedVideos,
+  });
+  post.meta.writer = "routine-draft";
+  post.meta.sources = [
+    "Morning routine draft, researched and fact-checked against official Disney pages",
+    "YouTube Data API v3 (top 10 last 48h)",
+  ];
+  if (draftMeta && typeof draftMeta.factCheck === "string") {
+    post.meta.factCheck = draftMeta.factCheck.slice(0, 2000);
+  }
+  return post;
+}
+
+function writeStepOutput(key, value) {
+  const file = process.env.GITHUB_OUTPUT;
+  if (!file) return;
+  try {
+    writeFileSync(file, `${key}=${value}\n`, { flag: "a" });
+  } catch {
+    // Not fatal: the workflow treats a missing mode as "api".
   }
 }
 

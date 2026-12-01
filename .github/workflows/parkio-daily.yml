@@ -75,10 +75,50 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Fetch today's routine draft
+        # The morning routine (Tom's Claude plan, no API cost) pushes
+        # today's researched, fact-checked issue as
+        # drafts/parkio-daily/parkio-daily-YYYY-MM-DD.json on a claude/
+        # branch (its sessions may only push to their own claude/ branch,
+        # so the name is not fixed). This step looks at the claude/
+        # branches, takes the newest commit that has today's file, and
+        # reads only that one file into the runner's temp folder. The
+        # branch is never merged or checked out, so nothing else on it can
+        # reach main or the publish step. No draft is not an error here:
+        # build.mjs then decides between the API writer and stopping (see
+        # PARKIO_DAILY_API_FALLBACK). See docs/PARKIO-DAILY-ROUTINE.md.
+        id: draft
+        run: |
+          today=$(TZ=America/New_York date +%Y-%m-%d)
+          file="drafts/parkio-daily/parkio-daily-${today}.json"
+          out="${RUNNER_TEMP}/parkio-daily-draft.json"
+          echo "path=" >> "$GITHUB_OUTPUT"
+          git fetch --quiet origin '+refs/heads/claude/*:refs/remotes/origin/claude/*' || true
+          best=""
+          best_ts=0
+          for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin/claude/); do
+            if git cat-file -e "${ref}:${file}" 2>/dev/null; then
+              ts=$(git log -1 --format=%ct "$ref")
+              if [ "$ts" -gt "$best_ts" ]; then best="$ref"; best_ts="$ts"; fi
+            fi
+          done
+          if [ -n "$best" ] && git show "${best}:${file}" > "$out"; then
+            echo "Found routine draft ${file} on ${best#refs/remotes/origin/}."
+            echo "path=${out}" >> "$GITHUB_OUTPUT"
+          else
+            echo "No routine draft for ${today} (no claude/ branch has ${file})."
+          fi
+
       - name: Build today's briefing
+        id: build
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          PARKIO_DAILY_DRAFT_PATH: ${{ steps.draft.outputs.path }}
+          # Repo variable. Unset or "on": with no usable draft, the old API
+          # writer runs as before. "off": no draft means no issue that day
+          # (the run fails loudly) and the API is never called.
+          PARKIO_DAILY_API_FALLBACK: ${{ vars.PARKIO_DAILY_API_FALLBACK }}
         run: node scripts/parkio-daily/build.mjs
 
       - name: Verify today's briefing was written
@@ -94,6 +134,10 @@ jobs:
           echo "Found $f — either a new commit will be created, or (if it already existed) the existing commit will be offered to publish."
 
       - name: Fact-check today's briefing
+        # Skipped for a routine draft, which the routine fact-checked in
+        # its own run with no API cost. verify.mjs itself skips an issue
+        # that was already committed.
+        if: steps.build.outputs.mode != 'draft'
         # Checks dates, prices, openings, closings and ride status against
         # Disney's own pages and ThemeParks.wiki before anything is
         # committed, published or emailed. See docs/PARKIO-DAILY-ACCURACY.md.
