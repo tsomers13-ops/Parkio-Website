@@ -158,6 +158,18 @@ that file are accepted (`lib/festivalRatings.ts`). Routes:
 change or a batch of up to 20, `overall: null` to take a rating back) and
 `/api/festival-ratings/{festivalId}/me/`.
 
+## Ride ratings
+
+Ride, show and other attraction ratings are shared and averaged across
+everyone with the same identity, host, origin and rate-limit rules, but carry
+Overall only (1-5 in half steps): Taste, Value and Quality describe food. They
+live in `ride_ratings` (migration 0005), keyed by `(ride_key, rater_id)`.
+`ride_key` is the Website-owned immutable key in `lib/rideRatingKeys.ts`,
+mapped from the iPhone app's stableID exactly as `lib/diningVenueKeys.ts` maps
+restaurants, and generated into the app with `npm run ride:keys:swift`. Routes:
+`/api/ride-ratings/` (GET every ride's aggregate; POST one change or a batch of
+up to 20, `overall: null` to take a rating back) and `/api/ride-ratings/me/`.
+
 `hidden` rows stay in the table for audit and contribute to **no** aggregate.
 UPSERT on `(venue_key, rater_id)` preserves `id` and `created_at` and advances
 `updated_at`, so a guest revises rather than stacks.
