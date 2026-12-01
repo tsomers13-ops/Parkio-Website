@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -124,25 +125,72 @@ describe("seasonal guide links", () => {
 
 describe("Festival of the Holidays food and drink guide", () => {
   const post = getGuidePost("epcot-holiday-food-and-drink")!;
+  const menus = post.blocks.filter(
+    (b): b is Extract<typeof b, { kind: "menu" }> => b.kind === "menu",
+  );
   const lists = post.blocks.filter(
     (b): b is Extract<typeof b, { kind: "list" }> => b.kind === "list",
   );
+  const menu = (title: string) => menus.find((m) => m.title.startsWith(title))!;
+  const group = (title: string, label: string) =>
+    (menu(title).groups.find((g) => g.label === label)?.items ?? []).map(
+      (i) => `${i.name} ${i.price}`,
+    );
+  const allItems = menus.flatMap((m) => m.groups.flatMap((g) => g.items));
 
   it("lists every booth, including Sommerfest, La Poutinerie and the UK Beer Cart", () => {
-    // 31 booths plus the Joffrey's latte list.
-    expect(lists).toHaveLength(32);
-    const intros = lists.map((l) => l.intro ?? "");
+    // 31 booths as menus, plus the Joffrey's latte list.
+    expect(menus).toHaveLength(31);
+    expect(lists.filter((l) => l.intro?.startsWith("Joffrey's"))).toHaveLength(1);
     for (const name of ["Sommerfest", "La Poutinerie", "UK Beer Cart"]) {
-      expect(intros.some((i) => i.startsWith(name))).toBe(true);
+      expect(menus.some((m) => m.title.startsWith(name))).toBe(true);
     }
-    expect(lists.flatMap((l) => l.items).join(" ")).not.toContain(
-      "No holiday items listed",
-    );
+  });
+
+  it("splits every booth into food, drinks and drinks with alcohol, in that order", () => {
+    const order = ["Food", "Drinks", "Drinks with alcohol"];
+    for (const m of menus) {
+      expect(m.groups.length, m.title).toBeGreaterThan(0);
+      const labels = m.groups.map((g) => g.label);
+      expect(labels, m.title).toEqual(order.filter((l) => labels.includes(l as never)));
+      for (const g of m.groups) expect(g.items.length, `${m.title} ${g.label}`).toBeGreaterThan(0);
+    }
+    // Every item of the 172 is listed once: 168 at the booths, 4 Joffrey's lattes.
+    expect(allItems).toHaveLength(168);
+  });
+
+  it("matches the festival data file item for item", () => {
+    const data = JSON.parse(
+      readFileSync("docs/festival-of-the-holidays-2026-menus.json", "utf8"),
+    ) as {
+      booths: Array<{
+        id: string;
+        items: Array<{ name: string; kind: string; alcohol: string; price: string }>;
+      }>;
+    };
+    const typeOf = (i: { kind: string; alcohol: string }) =>
+      i.kind === "food" ? "Food" : i.alcohol === "always" ? "Drinks with alcohol" : "Drinks";
+    const booths = data.booths.filter((b) => !b.id.startsWith("joffrey"));
+    expect(booths).toHaveLength(menus.length);
+    booths.forEach((b, i) => {
+      const m = menus[i];
+      for (const label of ["Food", "Drinks", "Drinks with alcohol"]) {
+        const want = b.items.filter((it) => typeOf(it) === label);
+        const got = m.groups.find((g) => g.label === label)?.items ?? [];
+        expect(got.map((g) => g.name.replace(/ \((plant-based|cookie stroll|plant-based, cookie stroll)\)$/, "")), `${m.title} ${label}`).toEqual(
+          want.map((w) => w.name),
+        );
+        expect(got.map((g) => g.price), `${m.title} ${label} prices`).toEqual(
+          want.map((w) => w.price),
+        );
+      }
+    });
   });
 
   it("carries the full Season's Eatings board, not just one highlight", () => {
-    const seasons = lists.find((l) => l.intro?.startsWith("Season's Eatings"));
-    const text = seasons!.items.join(" ");
+    const text = menu("Season's Eatings")
+      .groups.flatMap((g) => g.items.map((i) => `${i.name} ${i.price}`))
+      .join(" ");
     for (const item of [
       "Reuben Croquettes $6.29",
       "Holly Jolly Bánh Mì $6.29",
@@ -156,39 +204,36 @@ describe("Festival of the Holidays food and drink guide", () => {
   });
 
   it("follows the Festival Passport on which drinks have alcohol", () => {
-    const line = (booth: string, prefix: string) =>
-      lists
-        .find((l) => l.intro?.startsWith(booth))!
-        .items.find((i) => i.startsWith(prefix)) ?? "";
     // The passport lists only the non-alcoholic punch at Block & Hans.
-    const blockHans = lists.find((l) => l.intro?.startsWith("Block & Hans"))!;
-    expect(blockHans.items.join(" ")).not.toContain("Moonshine");
-    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Phoenix Lantern");
-    expect(line("Shanghai", "Drinks with alcohol:")).toContain("Peach of Longevity");
-    expect(line("Shi Wasu", "Drinks with alcohol:")).toContain("Japanese Punch");
-    expect(line("Swirled Showcase", "Drinks with alcohol:")).toContain("Yuletide Float");
-    expect(line("Mele Kalikimaka", "Drinks with alcohol:")).toContain("Melon Breeze");
+    expect(JSON.stringify(menu("Block & Hans"))).not.toContain("Moonshine");
+    expect(group("Shanghai", "Drinks with alcohol").join(" ")).toContain("Phoenix Lantern");
+    expect(group("Shanghai", "Drinks with alcohol").join(" ")).toContain("Peach of Longevity");
+    expect(group("Shi Wasu", "Drinks with alcohol").join(" ")).toContain("Japanese Punch");
+    expect(group("Swirled Showcase", "Drinks with alcohol").join(" ")).toContain("Yuletide Float");
+    expect(group("Mele Kalikimaka", "Drinks with alcohol").join(" ")).toContain("Melon Breeze");
+    // Non-alcoholic drinks with a spirited version stay under Drinks.
+    expect(group("Yukon", "Drinks").join(" ")).toContain("Frozen Joffrey's Coffee");
   });
 
   it("marks the Holiday Cookie Stroll cookies and explains the stroll", () => {
-    const text = lists.flatMap((l) => l.items).join(" ");
-    expect(text).toContain("Hazelnut Linzer Cookie (cookie stroll)");
-    expect(text).toContain("Cranberry-Oatmeal Cookie (plant-based, cookie stroll)");
-    expect(text).toContain("Ginger-Molasses Cookie (cookie stroll)");
-    expect(text).toContain("Coffee-Mocha Cookie (cookie stroll)");
-    expect(text.match(/cookie stroll\)/g)).toHaveLength(9);
+    const names = allItems.map((i) => i.name);
+    expect(names).toContain("Hazelnut Linzer Cookie (cookie stroll)");
+    expect(names).toContain("Cranberry-Oatmeal Cookie (plant-based, cookie stroll)");
+    expect(names).toContain("Ginger-Molasses Cookie (cookie stroll)");
+    expect(names).toContain("Coffee-Mocha Cookie (cookie stroll)");
+    expect(names.filter((n) => n.endsWith("cookie stroll)"))).toHaveLength(9);
     const callouts = post.blocks.filter((b) => b.kind === "callout");
     expect(JSON.stringify(callouts)).toContain("Holiday Cookie Stroll");
   });
 
-  it("gives every booth's food and drink lines a price", () => {
-    for (const list of lists) {
-      // Joffrey's latte price is in its intro; "Also:" notes the popcorn bucket.
-      if (list.intro?.startsWith("Joffrey's")) continue;
-      for (const line of list.items.filter((l) => !l.startsWith("Also:"))) {
-        expect(line).toMatch(/\$\d/);
-      }
+  it("gives every booth item a price", () => {
+    for (const item of allItems) {
+      expect(item.price, item.name).toMatch(/^\$\d/);
     }
+  });
+
+  it("keeps the Figment popcorn bucket note on Holiday Hearth Desserts", () => {
+    expect(menu("Holiday Hearth Desserts").note).toContain("Figment Holiday Sweater popcorn bucket");
   });
 });
 
@@ -199,6 +244,18 @@ describe("Festival of the Holidays showtimes guide", () => {
   it("says where to line up for the Candlelight Processional", () => {
     expect(text).toContain("queue closest to Japan");
     expect(text).toContain("queue closest to Italy");
+  });
+
+  it("shows today's live showtimes ahead of the static lineup", () => {
+    const liveAt = post.blocks.findIndex((b) => b.kind === "liveShowtimes");
+    const candlelightAt = post.blocks.findIndex(
+      (b) => b.kind === "h2" && b.text === "Candlelight Processional",
+    );
+    expect(liveAt).toBeGreaterThan(-1);
+    expect(liveAt).toBeLessThan(candlelightAt);
+    expect(post.blocks[liveAt]).toMatchObject({ parkSlug: "epcot" });
+    // The narrator schedule stays: live data has no narrators.
+    expect(text).toContain("Narrators by date:");
   });
 
   it("lists the festival extras from the Festival Passport", () => {

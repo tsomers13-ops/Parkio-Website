@@ -87,6 +87,25 @@ describe("planning comes before the in-park tools", () => {
   });
 });
 
+describe("today's showtimes", () => {
+  it("sits in view above planning, outside the closed disclosure", () => {
+    const at = usageIndex("ParkShowtimesToday");
+    expect(at).toBeGreaterThan(usageIndex("ParkSeasonalGuide"));
+    expect(at).toBeLessThan(usageIndex("ParkPlanningOverview"));
+    expect(at).toBeLessThan(usageIndex("InParkDisclosure"));
+    expect(usageCount("ParkShowtimesToday")).toBe(1);
+  });
+
+  it("shares the page's single live-data provider with the in-park tools", () => {
+    expect(usageCount("ParkLiveDataProvider")).toBe(1);
+    const provider = usageIndex("ParkLiveDataProvider");
+    expect(provider).toBeLessThan(usageIndex("ParkShowtimesToday"));
+    expect(page.indexOf("</ParkLiveDataProvider>")).toBeGreaterThan(
+      page.indexOf("</InParkDisclosure>"),
+    );
+  });
+});
+
 describe("no duplication after the move", () => {
   it("renders each discovery section exactly once", () => {
     expect(usageCount("StartWithThese")).toBe(1);
