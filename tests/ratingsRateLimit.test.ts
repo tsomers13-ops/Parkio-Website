@@ -152,7 +152,7 @@ beforeAll(async () => {
   db = path.join(dir, "rl.db");
   execFileSync(
     "bash",
-    ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}"`],
+    ["-c", `sqlite3 "${db}" < "${path.resolve("migrations/0002_dining_ratings.sql")}" && sqlite3 "${db}" < "${path.resolve("migrations/0004_dining_ratings_half_stars.sql")}"`],
     { stdio: "pipe" },
   );
   installTestEnv();

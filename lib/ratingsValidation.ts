@@ -2,7 +2,7 @@
  * Pure validation for rating submissions.
  *
  * Deliberately hand-written: a schema library would be a dependency and a
- * bundle cost for four integers. Fails closed — anything not explicitly
+ * bundle cost for four half-star numbers. Fails closed — anything not explicitly
  * allowed is rejected, including unknown properties, so a malformed or
  * probing payload can never reach SQL.
  *
@@ -11,29 +11,13 @@
  */
 
 import { isKnownDiningVenueKey } from "./dining";
-import { RATING_MAX, RATING_MIN, type DiningRatingInput } from "./ratingsTypes";
+import { RATING_MAX, RATING_MIN, isHalfStar, type DiningRatingInput } from "./ratingsTypes";
 
 const ALLOWED_KEYS = ["overall", "taste", "value", "quality"] as const;
 
 export type RatingValidationResult =
   | { ok: true; value: DiningRatingInput }
   | { ok: false; errors: string[] };
-
-/**
- * A whole star, 1–5.
- *
- * `Number.isInteger` already rejects NaN, Infinity, decimals and every
- * non-number, so booleans and numeric strings fall out here rather than being
- * coerced.
- */
-function isWholeStar(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= RATING_MIN &&
-    value <= RATING_MAX
-  );
-}
 
 export function validateRatingInput(payload: unknown): RatingValidationResult {
   const errors: string[] = [];
@@ -51,14 +35,14 @@ export function validateRatingInput(payload: unknown): RatingValidationResult {
 
   if (!("overall" in raw)) {
     errors.push("overall is required");
-  } else if (!isWholeStar(raw.overall)) {
-    errors.push(`overall must be a whole number ${RATING_MIN}-${RATING_MAX}`);
+  } else if (!isHalfStar(raw.overall)) {
+    errors.push(`overall must be ${RATING_MIN}-${RATING_MAX} in half steps`);
   }
 
   for (const key of ["taste", "value", "quality"] as const) {
     if (!(key in raw) || raw[key] === undefined) continue;
-    if (!isWholeStar(raw[key])) {
-      errors.push(`${key} must be a whole number ${RATING_MIN}-${RATING_MAX} when present`);
+    if (!isHalfStar(raw[key])) {
+      errors.push(`${key} must be ${RATING_MIN}-${RATING_MAX} in half steps when present`);
     }
   }
 

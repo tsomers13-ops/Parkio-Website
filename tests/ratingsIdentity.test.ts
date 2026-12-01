@@ -155,9 +155,15 @@ describe("submission validation", () => {
     expect(ok({ overall: undefined })).toBe(false);
   });
 
-  it("rejects out-of-range and non-whole values", () => {
-    for (const bad of [0, 6, -1, 1.5, 4.5, 0.5]) {
+  it("rejects out-of-range values and anything between half steps", () => {
+    for (const bad of [0, 6, -1, 0.5, 5.5, 4.25, 3.3]) {
       expect(ok({ overall: bad }), `overall ${bad}`).toBe(false);
+    }
+  });
+
+  it("accepts every half step from 1 to 5", () => {
+    for (const good of [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]) {
+      expect(ok({ overall: good, taste: good, value: good, quality: good }), `${good}`).toBe(true);
     }
   });
 
@@ -170,7 +176,7 @@ describe("submission validation", () => {
   it("rejects bad optional dimensions the same way", () => {
     expect(ok({ overall: 4, taste: 0 })).toBe(false);
     expect(ok({ overall: 4, value: 6 })).toBe(false);
-    expect(ok({ overall: 4, quality: 2.5 })).toBe(false);
+    expect(ok({ overall: 4, quality: 2.25 })).toBe(false);
     expect(ok({ overall: 4, taste: "5" })).toBe(false);
   });
 

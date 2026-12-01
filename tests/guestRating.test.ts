@@ -142,7 +142,13 @@ describe("rating form", () => {
         expect((input as HTMLInputElement).type).toBe("radio");
       }
     }
-    expect(screen.getAllByRole("radio")).toHaveLength(20);
+    // Half steps too: 1, 1.5, 2 … 5 is nine choices per dimension.
+    for (const dim of ["Overall", "Taste", "Value", "Quality"]) {
+      for (const half of [1.5, 2.5, 3.5, 4.5]) {
+        expect((screen.getByLabelText(`${dim} rating: ${half} out of 5`) as HTMLInputElement).type).toBe("radio");
+      }
+    }
+    expect(screen.getAllByRole("radio")).toHaveLength(36);
   });
 
   it("marks Taste, Value and Quality optional but not Overall", async () => {

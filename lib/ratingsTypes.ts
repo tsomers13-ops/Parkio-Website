@@ -8,9 +8,28 @@
  * different measurements of different things and are never combined.
  */
 
-/** Whole stars. Half stars are not submittable; aggregates display one decimal. */
+/**
+ * 1 to 5 in half steps (1, 1.5, 2 … 5). Aggregates display one decimal.
+ * Restaurant and festival item ratings share this scale.
+ */
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
+
+/**
+ * A rating on the half-star scale.
+ *
+ * `Number.isInteger(value * 2)` is exact for every half step and rejects NaN,
+ * Infinity, 4.25 and every non-number, so booleans and numeric strings fall
+ * out here rather than being coerced.
+ */
+export function isHalfStar(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value * 2) &&
+    value >= RATING_MIN &&
+    value <= RATING_MAX
+  );
+}
 
 /** Optional dimensions. Overall is required and is not in this list. */
 export const RATING_DIMENSIONS = ["taste", "value", "quality"] as const;
