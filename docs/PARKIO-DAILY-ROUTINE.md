@@ -43,6 +43,12 @@ Variables).
 
 With a good draft, the value doesn't matter: the draft is used.
 
+A run before 6:40 AM ET with no draft writes nothing and publishes
+nothing, whatever the setting: the routine may simply not have run yet.
+The 6:45 AM run then writes the day. This guards against GitHub's backup
+cron (`0 11 * * *`), which often fires hours late; on Dec 2, 2026 it fired
+at 3:30 AM ET and the API writer published before the routine ran.
+
 ## Draft format
 
 The same JSON the API writer returns (see `buildPrompt` in `build.mjs`).

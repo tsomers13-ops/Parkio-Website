@@ -121,7 +121,11 @@ jobs:
           PARKIO_DAILY_API_FALLBACK: ${{ vars.PARKIO_DAILY_API_FALLBACK }}
         run: node scripts/parkio-daily/build.mjs
 
+      # mode "waiting": an early run (before 6:40 AM ET) found no routine
+      # draft yet, so build.mjs wrote nothing on purpose. Every step below
+      # is skipped and nothing publishes; the 6:45 AM run writes the day.
       - name: Verify today's briefing was written
+        if: steps.build.outputs.mode != 'waiting'
         # Fix 1: surface a missing-file outage immediately instead of
         # letting the run "succeed" with nothing produced.
         run: |
@@ -137,7 +141,7 @@ jobs:
         # Skipped for a routine draft, which the routine fact-checked in
         # its own run with no API cost. verify.mjs itself skips an issue
         # that was already committed.
-        if: steps.build.outputs.mode != 'draft'
+        if: steps.build.outputs.mode != 'draft' && steps.build.outputs.mode != 'waiting'
         # Checks dates, prices, openings, closings and ride status against
         # Disney's own pages and ThemeParks.wiki before anything is
         # committed, published or emailed. See docs/PARKIO-DAILY-ACCURACY.md.
@@ -154,6 +158,7 @@ jobs:
         run: node scripts/parkio-daily/verify.mjs
 
       - name: Generate social drafts
+        if: steps.build.outputs.mode != 'waiting'
         # Reformats today's briefing into ready-to-post social drafts at
         # content/social/{slug}.md. Zero API cost (no Claude call). Marked
         # non-fatal so a drafting hiccup can never block the briefing commit.
@@ -161,6 +166,7 @@ jobs:
 
       - name: Commit the new briefing
         id: commit
+        if: steps.build.outputs.mode != 'waiting'
         run: |
           echo "pushed=false" >> "$GITHUB_OUTPUT"
           git config user.name "parkio-daily-bot"
