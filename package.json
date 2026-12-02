@@ -15,6 +15,7 @@
     "dining:festival:status": "vite-node scripts/festivalDiningStatus.ts",
     "build:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
     "dining:venuekeys:swift": "vite-node scripts/exportVenueKeysSwift.ts --",
+    "ride:keys:swift": "vite-node scripts/exportRideKeysSwift.ts --",
     "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts --include-runtime=false",
     "workers:build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
     "workers:preview": "npm run workers:build && opennextjs-cloudflare preview",
