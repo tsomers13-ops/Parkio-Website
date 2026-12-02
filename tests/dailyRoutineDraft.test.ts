@@ -9,6 +9,7 @@ import {
   composeDraftPost,
   loadRoutineDraft,
   todaysSlugAndDate,
+  tooEarlyForApi,
   videoSummary,
 } from "../scripts/parkio-daily/build.mjs";
 
@@ -142,6 +143,20 @@ describe("helpers", () => {
     expect(apiFallbackEnabled(" OFF ")).toBe(false);
   });
 
+  it("holds the API writer back before 6:40 AM Eastern", () => {
+    // 3:30 AM EST, the time GitHub's late backup cron ran on Dec 2, 2026.
+    expect(tooEarlyForApi(new Date("2026-12-02T08:30:00Z"))).toBe(true);
+    // 6:39 and 6:40 AM EST.
+    expect(tooEarlyForApi(new Date("2026-12-02T11:39:00Z"))).toBe(true);
+    expect(tooEarlyForApi(new Date("2026-12-02T11:40:00Z"))).toBe(false);
+    // 6:45 AM EDT in summer.
+    expect(tooEarlyForApi(new Date("2026-07-01T10:45:00Z"))).toBe(false);
+    // Late evening is never "early".
+    expect(tooEarlyForApi(new Date("2026-12-02T23:55:00Z"))).toBe(false);
+    // A bad setting falls back to 06:40.
+    expect(tooEarlyForApi(new Date("2026-12-02T08:30:00Z"), "soon")).toBe(true);
+  });
+
   it("writes a plain video line", () => {
     expect(videoSummary({ channel: " Koda " })).toBe("New on YouTube from Koda.");
     expect(videoSummary({})).toBe("New on YouTube.");
@@ -163,6 +178,7 @@ describe("build.mjs writer choice", () => {
     delete clean.ANTHROPIC_API_KEY;
     delete clean.PARKIO_DAILY_DRAFT_PATH;
     delete clean.PARKIO_DAILY_API_FALLBACK;
+    delete clean.PARKIO_DAILY_API_NOT_BEFORE;
     try {
       const stdout = execFileSync("node", [scriptPath], {
         cwd: tmpDir,
@@ -186,14 +202,23 @@ describe("build.mjs writer choice", () => {
 
   it("refuses a draft for the wrong day and, with the fallback off, writes nothing", () => {
     const f = path.join(tmpDir, "draft.json");
-    fs.writeFileSync(f, JSON.stringify(validDraft()));
+    // A fixed past date, so this never collides with the day the test runs.
+    fs.writeFileSync(f, JSON.stringify(validDraft({ slug: "parkio-daily-2000-01-01", date: "2000-01-01" })));
     const r = run({ PARKIO_DAILY_DRAFT_PATH: f, PARKIO_DAILY_API_FALLBACK: "off" });
     expect(r.code).not.toBe(0);
     expect(r.out).toContain("Routine draft not used");
   }, 15_000);
 
+  it("writes nothing and calls no API when it runs before the draft can have come", () => {
+    const r = run({ PARKIO_DAILY_API_NOT_BEFORE: "24:00" });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("Writer: none yet");
+    const { slug: today } = todaysSlugAndDate();
+    expect(fs.existsSync(path.join(tmpDir, "content", "guide", "daily", `${today}.json`))).toBe(false);
+  }, 15_000);
+
   it("still needs the API key when it falls back to the API writer", () => {
-    const r = run({});
+    const r = run({ PARKIO_DAILY_API_NOT_BEFORE: "00:00" });
     expect(r.code).not.toBe(0);
     expect(r.out).toContain("ANTHROPIC_API_KEY");
   }, 15_000);

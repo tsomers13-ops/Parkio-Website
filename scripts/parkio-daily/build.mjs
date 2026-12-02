@@ -89,6 +89,9 @@ const EXCERPT_CHARS = 2500;
  * main() starts at import time and reads them before its first await. */
 const DRAFT_SECTIONS = ["breaking", "bignews", "topstories", "icymi", "spotlight"];
 const DRAFT_MAX_BYTES = 200_000;
+/* Earliest ET time the API writer may stand in for a missing draft. The
+ * routine runs at 5:45 AM ET and the scheduler dispatches at 6:45. */
+const API_NOT_BEFORE_ET = "06:40";
 const INSIGHT_CATEGORIES = ["crowd-impact", "timing-advantage", "opportunity", "avoid-risk"];
 
 const PARKIO_USER_AGENT =
@@ -156,6 +159,7 @@ export {
   composeDraftPost,
   apiFallbackEnabled,
   videoSummary,
+  tooEarlyForApi,
 };
 
 async function main() {
@@ -218,6 +222,20 @@ async function main() {
       "[parkio-daily] FATAL: no usable routine draft and PARKIO_DAILY_API_FALLBACK is off — nothing written, nothing will publish.",
     );
     process.exit(1);
+  }
+  // The API writer is only the fallback for a morning when the routine's
+  // draft didn't come. Before the 6:45 AM ET run there may simply be no
+  // draft YET: on Dec 2, 2026 GitHub ran the previous day's backup cron
+  // 21.5 hours late, at 3:30 AM ET, and the API wrote and published the
+  // issue before the 5:45 AM routine had run. So an early run with no
+  // draft writes nothing and leaves the day to the 6:45 AM run.
+  const notBefore = process.env.PARKIO_DAILY_API_NOT_BEFORE || API_NOT_BEFORE_ET;
+  if (tooEarlyForApi(new Date(), notBefore)) {
+    console.log(
+      `[parkio-daily] Writer: none yet — it is before ${notBefore} ET, so the routine's draft may still come. Nothing written; the 6:45 AM run will write today's issue.`,
+    );
+    writeStepOutput("mode", "waiting");
+    return;
   }
   console.log("[parkio-daily] Writer: API (fallback).");
   requireEnv(["ANTHROPIC_API_KEY", "YOUTUBE_API_KEY"]);
@@ -490,6 +508,24 @@ function composeDraftPost({ draft, etDate, slug, niceDate, rankedVideos }) {
     post.meta.factCheck = draftMeta.factCheck.slice(0, 2000);
   }
   return post;
+}
+
+/**
+ * True when `now` is earlier than `notBefore` ("HH:MM") on the clock in
+ * America/New_York. A malformed `notBefore` falls back to 06:40.
+ */
+function tooEarlyForApi(now, notBefore = API_NOT_BEFORE_ET) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(notBefore).trim());
+  const limit = m ? Number(m[1]) * 60 + Number(m[2]) : 6 * 60 + 40;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value);
+  const minute = Number(parts.find((p) => p.type === "minute")?.value);
+  return hour * 60 + minute < limit;
 }
 
 function writeStepOutput(key, value) {
