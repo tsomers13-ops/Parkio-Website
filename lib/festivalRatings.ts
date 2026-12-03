@@ -19,7 +19,7 @@ export { FESTIVAL_OF_THE_HOLIDAYS_2026, isHalfStar };
 // ── Registry ────────────────────────────────────────────────────────────────
 
 interface MenuDocument {
-  booths: Array<{ id: string; items: Array<{ id: string }> }>;
+  booths: Array<{ id: string; name?: string; items: Array<{ id: string; name?: string }> }>;
 }
 
 /**
@@ -45,6 +45,25 @@ export function isKnownFestival(festivalId: unknown): festivalId is string {
 
 export function isKnownFestivalItem(festivalId: string, itemId: unknown): itemId is string {
   return typeof itemId === "string" && (REGISTRY.get(festivalId)?.has(itemId) ?? false);
+}
+
+/**
+ * "Item name (Booth name)" for review screens, or the id when the menu data
+ * has no name. Only festivals in the registry are known.
+ */
+const LABELS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
+  [
+    FESTIVAL_OF_THE_HOLIDAYS_2026,
+    new Map(
+      (holidays2026 as unknown as MenuDocument).booths.flatMap((b) =>
+        b.items.map((i) => [i.id, b.name ? `${i.name ?? i.id} (${b.name})` : (i.name ?? i.id)] as const),
+      ),
+    ),
+  ],
+]);
+
+export function festivalItemLabel(festivalId: string, itemId: string): string {
+  return LABELS.get(festivalId)?.get(itemId) ?? itemId;
 }
 
 /** Every item id a festival accepts. Empty for an unknown festival. */
