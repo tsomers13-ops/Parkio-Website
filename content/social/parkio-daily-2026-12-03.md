@@ -18,7 +18,7 @@ CAPTION: Trader Sam's Tiki Terrace gets a reopening date #DisneyWorld #DisneyPar
 ```
 🏰 Today at Disney:
 • Trader Sam's Tiki Terrace gets a reopening date
-• Disneyland sets 2027 dates for two nighttime favorites
+• Disneyland Resort sets 2027 dates for two nighttime shows
 • Celebration at the Top now costs $179
 Full briefing → parkio.info
 #DisneyWorld #MagicKingdom #Disneyland
@@ -31,8 +31,8 @@ Full briefing → parkio.info
 SLIDE 1 (cover): Today at Disney — 2026-12-03
 SLIDE 2: 🏰 Trader Sam's Tiki Terrace gets a reopening date
    Disney Food Blog reports Trader Sam's Tiki Terrace at the Polynesian Village Resort reopens Thursday, December 24, after closing in April 2026 for…
-SLIDE 3: 🏰 Disneyland sets 2027 dates for two nighttime favorites
-   In a Tuesday post, the Disney Parks Blog said "Remember… Dreams Come True" and "World of Color" arrive Feb. 19. It also named a new "Magic Happens"…
+SLIDE 3: 🏰 Disneyland Resort sets 2027 dates for two nighttime shows
+   In a Tuesday post, the Disney Parks Blog said a refreshed "Remember… Dreams Come True" at Disneyland Park and an updated "World of Color" at Disney…
 SLIDE 4: 🏰 Celebration at the Top now costs $179
    Disney Food Blog reports the California Grill fireworks experience at Contemporary Resort rose from $169 to $179 per person. It includes small…
 SLIDE 5: 🌍 Two new BoardWalk counter-service spots planned for 2027
@@ -44,7 +44,7 @@ SLIDE 7 (CTA): Full briefing every morning → parkio.info
 
 **Caption**
 ```
-Disney's blog set Disneyland's Feb. 19 return of two nighttime spectaculars, and Doctor Doom meets begin Dec. 11 at Disney California Adventure.
+Disney set Feb. 19 returns for Remember… Dreams Come True at Disneyland and World of Color at California Adventure, and Doctor Doom meets begin Dec. 11.
 
 The Disney news that matters, every morning — free at parkio.info. Link in bio.
 
@@ -54,7 +54,7 @@ The Disney news that matters, every morning — free at parkio.info. Link in bio
 ## Source stories used (top-ranked by shareability)
 
 - [topstories] Trader Sam's Tiki Terrace gets a reopening date
-- [bignews] Disneyland sets 2027 dates for two nighttime favorites
+- [bignews] Disneyland Resort sets 2027 dates for two nighttime shows
 - [topstories] Celebration at the Top now costs $179
 - [icymi] Two new BoardWalk counter-service spots planned for 2027
 - [topstories] All-Star Movies refurbishment now lists 'early 2027'
