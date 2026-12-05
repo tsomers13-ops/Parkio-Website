@@ -46,17 +46,17 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     GITHUB_OWNER: "tsomers13-ops",
     GITHUB_REPO: "Parkio-Website",
     GITHUB_REF: "main",
-    GITHUB_WORKFLOW_FILE: "parkio-daily.yml",
+    GITHUB_WORKFLOW_FILE: "parkio-daily-checked.yml",
     HEALTH_CHECK_WORKFLOW_FILE: "parkio-daily-health-check.yml",
     TARGET_HOUR_ET: "6",
-    TARGET_MINUTE_ET: "45",
+    TARGET_MINUTE_ET: "50",
     HEALTH_CHECK_HOUR_ET: "7",
     HEALTH_CHECK_MINUTE_ET: "15",
     ...overrides,
   };
 }
 
-const DISPATCH_MOMENT = new Date("2026-07-15T10:45:00Z"); // 6:45 AM EDT
+const DISPATCH_MOMENT = new Date("2026-07-15T10:50:00Z"); // 6:50 AM EDT
 
 describe("duplicate-dispatch prevention under a lost/ambiguous response", () => {
   const originalFetch = globalThis.fetch;
@@ -117,11 +117,11 @@ describe("duplicate-dispatch prevention under a lost/ambiguous response", () => 
     globalThis.fetch = fetchSpy as unknown as typeof fetch;
     const env = makeEnv();
 
-    await handleDispatchTick(new Date("2026-07-14T10:45:00Z"), env); // 2026-07-14
+    await handleDispatchTick(new Date("2026-07-14T10:50:00Z"), env); // 2026-07-14
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     fetchSpy.mockResolvedValue({ ok: true, status: 204, text: async () => "" });
-    await handleDispatchTick(new Date("2026-07-15T10:45:00Z"), env); // 2026-07-15, a new date
+    await handleDispatchTick(new Date("2026-07-15T10:50:00Z"), env); // 2026-07-15, a new date
     expect(fetchSpy).toHaveBeenCalledTimes(2); // the new date got its own attempt
   });
 });

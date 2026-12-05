@@ -86,7 +86,7 @@ describe("DispatchGuard — the DO wrapper persists claims durably", () => {
     expect(dispatchClaim.claimed).toBe(true);
 
     // The alert purpose for the SAME date is untouched by the dispatch
-    // claim above — this is what lets the 6:45 AM dispatch and the
+    // claim above — this is what lets the 6:50 AM dispatch and the
     // 7:15 AM missed-publication alert each have their own independent
     // once-per-day guarantee against the one shared DO instance.
     const alertClaim = await guard.claim("alert", "2026-10-12");
