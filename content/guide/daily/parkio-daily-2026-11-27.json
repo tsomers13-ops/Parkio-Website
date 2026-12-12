@@ -2,7 +2,7 @@
   "title": "Parkio Daily for Friday, November 27, 2026",
   "slug": "parkio-daily-2026-11-27",
   "date": "2026-11-27",
-  "teaser": "Bucky Barnes and Yelena Belova debut at Avengers Campus this week ahead of Doomsday's December 18 release, while Magic Kingdom's Fab 50 statues start coming down.",
+  "teaser": "Bucky Barnes and Yelena Belova debut at Avengers Campus this week ahead of Doomsday's December 18 release.",
   "rightNow": {
     "headline": "Best rides right now",
     "rides": [
@@ -38,32 +38,6 @@
           "category": "opportunity",
           "text": "Character meet queues for new arrivals tend to spike in the first week. Visiting Avengers Campus within the first hour after park opening usually yields shorter waits for both Bucky and Yelena."
         }
-      },
-      {
-        "title": "Magic Kingdom removes Fab 50 character statues",
-        "body": "Disney World has started pulling down the golden character statues installed for the 50th anniversary, which were key interactive touchpoints for MagicBand+. The removal signals a phaseout of one of the band's marquee features across the resort.",
-        "parkSlug": "magic-kingdom",
-        "source": {
-          "label": "Disney Tourist Blog",
-          "url": "https://www.disneytouristblog.com/disney-world-removing-magicband-character-statues/"
-        },
-        "parkioInsight": {
-          "category": "avoid-risk",
-          "text": "If your MagicBand+ experience relied on statue interactions, those features are likely gone or going. Switching focus to in-attraction lighting effects tends to offer more consistent value from the bands now."
-        }
-      },
-      {
-        "title": "Extended Evening Hours shifts away from Magic Kingdom in winter",
-        "body": "The deluxe-resort perk is moving out of Magic Kingdom for winter 2027, with Animal Kingdom unexpectedly added to the February schedule. The park rotation continues to change without advance notice.",
-        "parkSlug": "magic-kingdom",
-        "source": {
-          "label": "Disney Tourist Blog",
-          "url": "https://www.disneytouristblog.com/extended-evening-hours-perk-moves-from-magic-kingdom-in-winter-2027/"
-        },
-        "parkioInsight": {
-          "category": "timing-advantage",
-          "text": "If you're booking a deluxe stay for February, Animal Kingdom's Extended Hours typically deliver lower waits on Flight of Passage and Everest than Magic Kingdom's comparable windows. Check the calendar before locking park days."
-        }
       }
     ],
     "topstories": [
@@ -94,41 +68,20 @@
         }
       },
       {
-        "title": "Disney and Formula 1 partnership returns for 2026 season",
-        "body": "Mickey and Friends are back trackside as Disney and F1 continue their multi-year collaboration following last year's Las Vegas Grand Prix debut. The Fuel the Magic campaign will run through the 2026 race calendar.",
+        "title": "Disney and Formula 1 Shift Into High Gear for the 2026 Race Season",
+        "body": "Disney Parks Blog: Mickey & Friends are back track-side “Fueling the Magic” for fans in 2026! Building on the unforgettable debut at the Las Vegas Grand Prix in 2025, including Mickey Mouse’s show-stopping takeover of the Fountains of Bellagio, Disney and Formula 1 are continuing their multi-year “Fuel the Magic” collaboration with even more ways for fans to experience the thrill of racing through the storytelling and style of Mickey & Friends. Beginning this March at the Australian Grand Prix and kicking into high-gear at the Chinese Grand Prix, “Fuel the Magic” waves the green flag on a season-long journey across select race weekends with original content, immersive entertainment with racing super-fans Mickey Mouse and Minnie Mouse, and new global product drops inspired by racing culture and the energy of each host city.",
         "source": {
           "label": "Disney Parks Blog",
           "url": "https://disneyparksblog.com/products/disney-and-formula-1-2026-race-season/"
-        },
-        "parkioInsight": {
-          "category": "opportunity",
-          "text": "F1-Disney crossover merchandise tends to appear in limited drops at Disneyland and World of Disney locations. Checking inventory early in race weekends usually increases odds of finding co-branded items before sellouts."
         }
       },
       {
-        "title": "Magic Kingdom's Pirates of the Caribbean closes Jan 11 for most of 2027",
-        "body": "Walt Disney World says the ride closes Monday, Jan 11, 2027 for a long refurbishment with new effects, and is expected back near the end of 2027. Sunday, Jan 10 is the last day to ride the current version.",
+        "title": "Pirates of the Caribbean will be closed for refurbishment beginning January 11, 2027",
+        "body": "Walt Disney World’s Magic Kingdom attraction page says: “Pirates of the Caribbean will be closed for refurbishment beginning January 11, 2027, and will return near the end of the year with a little bit of new magic.”",
         "parkSlug": "magic-kingdom",
         "source": {
-          "label": "Disney Food Blog",
-          "url": "https://www.disneyfoodblog.com/2026/11/26/the-single-biggest-announcement-disney-made-this-month-november-2026/"
-        },
-        "parkioInsight": {
-          "category": "timing-advantage",
-          "text": "If Pirates is a must-do, ride it by Jan 10. A trip in the first half of 2027 will miss it."
-        }
-      },
-      {
-        "title": "Spaceship Earth refurbishment timing still unconfirmed",
-        "body": "EPCOT's icon attraction is slated for its first major update in nearly 20 years, but Disney has not announced a closure date. The reimagining will require a lengthy ride shutdown once it begins.",
-        "parkSlug": "epcot",
-        "source": {
-          "label": "Disney Tourist Blog",
-          "url": "https://www.disneytouristblog.com/when-spaceship-earth-close-reimagining-refurbishment/"
-        },
-        "parkioInsight": {
-          "category": "avoid-risk",
-          "text": "If Spaceship Earth is a must-do on your list, riding it sooner rather than later reduces the chance you'll arrive mid-refurb. Major icon attractions typically close with only 60–90 days notice."
+          "label": "Walt Disney World",
+          "url": "https://disneyworld.disney.go.com/attractions/magic-kingdom/pirates-of-the-caribbean/"
         }
       },
       {
@@ -296,7 +249,7 @@
       "summary": "A short clip featuring Spaceship Earth at EPCOT."
     }
   ],
-  "updatedAt": "2026-11-27T11:47:03.677Z",
+  "updatedAt": "2026-11-28T13:44:51.818Z",
   "type": "daily-briefing",
   "meta": {
     "aiGenerated": true,
