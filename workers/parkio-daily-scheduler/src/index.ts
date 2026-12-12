@@ -30,18 +30,18 @@
  *
  * Four cron entries, two purposes, each bracketing both EDT and EST so the
  * schedule self-adjusts across DST with no manual seasonal edits:
- *   - "45 10 * * *" / "45 11 * * *": candidate ticks for the 6:45 AM
- *     Eastern Parkio Daily dispatch. Only the one matching the
- *     currently-active UTC offset will see isTargetEasternMinute(...)
- *     return true; the other no-ops.
+ *   - "50 10 * * *" / "50 11 * * *": candidate ticks for the 6:50 AM
+ *     Eastern Parkio Daily dispatch of parkio-daily-checked.yml.
+ *     timeGuard() allows only the tick that is 6:50 in America/New_York;
+ *     the other no-ops and logs.
  *   - "15 11 * * *" / "15 12 * * *": candidate ticks for the 7:15 AM
- *     Eastern health-check dispatch (30 minutes after the Daily dispatch,
- *     giving the ~5-minute pipeline room to finish first).
+ *     Eastern health-check dispatch. Same guard, against 7:15.
  */
 
-import { isTargetEasternMinute, easternDateKey } from "./easternTime";
-import { dispatchWorkflow, type DispatchConfig } from "./githubDispatch";
+import { easternDateKey } from "./easternTime";
+import { DAILY_PUBLISH_INPUTS, dispatchWorkflow, type DispatchConfig } from "./githubDispatch";
 import { DispatchGuard, type GuardPurpose } from "./dispatchGuard";
+import { purposeForCron, timeGuard } from "./schedule";
 
 export { DispatchGuard };
 
@@ -60,17 +60,16 @@ export interface Env {
   HEALTH_CHECK_MINUTE_ET: string;
 }
 
-const DISPATCH_CRONS = new Set(["45 10 * * *", "45 11 * * *"]);
-const HEALTH_CHECK_CRONS = new Set(["15 11 * * *", "15 12 * * *"]);
-
 export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    if (DISPATCH_CRONS.has(event.cron)) {
-      ctx.waitUntil(handleDispatchTick(new Date(event.scheduledTime), env));
+    const now = new Date(event.scheduledTime);
+    const purpose = purposeForCron(event.cron);
+    if (purpose === "dispatch") {
+      ctx.waitUntil(handleDispatchTick(now, env, event.cron));
       return;
     }
-    if (HEALTH_CHECK_CRONS.has(event.cron)) {
-      ctx.waitUntil(handleHealthCheckTick(new Date(event.scheduledTime), env));
+    if (purpose === "alert") {
+      ctx.waitUntil(handleHealthCheckTick(now, env, event.cron));
       return;
     }
   },
@@ -83,11 +82,17 @@ interface ScheduledDispatchOptions {
   purpose: GuardPurpose;
   /** Only used in log lines, to tell the two purposes apart at a glance. */
   label: string;
+  /** Cron string that fired. Named in the skip log; never a credential. */
+  cron: string;
+  /** Present only for the Daily dispatch. Health check omits this. */
+  inputs?: DispatchConfig["inputs"];
 }
 
 async function handleScheduledDispatch(now: Date, env: Env, opts: ScheduledDispatchOptions): Promise<void> {
-  if (!isTargetEasternMinute(now, opts.targetHour, opts.targetMinute)) {
+  const decision = timeGuard(now, opts.targetHour, opts.targetMinute, opts.label, opts.cron);
+  if (!decision.dispatch) {
     // The other DST-bracket tick for today; not the real local target time.
+    console.log(decision.log);
     return;
   }
 
@@ -107,6 +112,7 @@ async function handleScheduledDispatch(now: Date, env: Env, opts: ScheduledDispa
     workflowFile: opts.workflowFile,
     ref: env.GITHUB_REF,
     token: env.GITHUB_DISPATCH_TOKEN,
+    inputs: opts.inputs,
   };
   const outcome = await dispatchWorkflow(fetch, config);
 
@@ -140,22 +146,25 @@ async function handleScheduledDispatch(now: Date, env: Env, opts: ScheduledDispa
   await guard.fetch(`https://dispatch-guard/release?purpose=${opts.purpose}&dateKey=${todayKey}`);
 }
 
-export async function handleDispatchTick(now: Date, env: Env): Promise<void> {
+export async function handleDispatchTick(now: Date, env: Env, cron = ""): Promise<void> {
   return handleScheduledDispatch(now, env, {
     targetHour: Number(env.TARGET_HOUR_ET),
     targetMinute: Number(env.TARGET_MINUTE_ET),
     workflowFile: env.GITHUB_WORKFLOW_FILE,
     purpose: "dispatch",
     label: "Parkio Daily",
+    cron,
+    inputs: DAILY_PUBLISH_INPUTS,
   });
 }
 
-export async function handleHealthCheckTick(now: Date, env: Env): Promise<void> {
+export async function handleHealthCheckTick(now: Date, env: Env, cron = ""): Promise<void> {
   return handleScheduledDispatch(now, env, {
     targetHour: Number(env.HEALTH_CHECK_HOUR_ET),
     targetMinute: Number(env.HEALTH_CHECK_MINUTE_ET),
     workflowFile: env.HEALTH_CHECK_WORKFLOW_FILE,
     purpose: "alert",
     label: "health-check",
+    cron,
   });
 }

@@ -43,10 +43,10 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
     GITHUB_OWNER: "tsomers13-ops",
     GITHUB_REPO: "Parkio-Website",
     GITHUB_REF: "main",
-    GITHUB_WORKFLOW_FILE: "parkio-daily.yml",
+    GITHUB_WORKFLOW_FILE: "parkio-daily-checked.yml",
     HEALTH_CHECK_WORKFLOW_FILE: "parkio-daily-health-check.yml",
     TARGET_HOUR_ET: "6",
-    TARGET_MINUTE_ET: "45",
+    TARGET_MINUTE_ET: "50",
     HEALTH_CHECK_HOUR_ET: "7",
     HEALTH_CHECK_MINUTE_ET: "15",
     ...overrides,
@@ -54,15 +54,17 @@ function makeEnv(overrides: Partial<Env> = {}): Env {
 }
 
 const HEALTH_CHECK_MOMENT = new Date("2026-07-15T11:15:00Z"); // 7:15 AM EDT
-const DISPATCH_MOMENT = new Date("2026-07-15T10:45:00Z"); // 6:45 AM EDT
+const DISPATCH_MOMENT = new Date("2026-07-15T10:50:00Z"); // 6:50 AM EDT
 
 describe("health-check dispatch deduplication", () => {
   const originalFetch = globalThis.fetch;
   const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
     errorSpy.mockClear();
+    logSpy.mockClear();
   });
 
   it("dispatches the health-check workflow exactly once across two ticks for the same day", async () => {
@@ -103,7 +105,7 @@ describe("health-check dispatch deduplication", () => {
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     const dispatchedFiles = fetchSpy.mock.calls.map((call) => String(call[0]));
-    expect(dispatchedFiles.some((url) => url.includes("parkio-daily.yml"))).toBe(true);
+    expect(dispatchedFiles.some((url) => url.includes("parkio-daily-checked.yml"))).toBe(true);
     expect(dispatchedFiles.some((url) => url.includes("parkio-daily-health-check.yml"))).toBe(true);
   });
 

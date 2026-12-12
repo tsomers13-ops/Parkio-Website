@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildDispatchRequest, dispatchWorkflow, type DispatchConfig } from "../src/githubDispatch";
+import {
+  DAILY_PUBLISH_INPUTS,
+  buildDispatchBody,
+  buildDispatchRequest,
+  dispatchWorkflow,
+  type DispatchConfig,
+} from "../src/githubDispatch";
 
 const BASE_CONFIG: DispatchConfig = {
   owner: "tsomers13-ops",
@@ -21,7 +27,33 @@ describe("buildDispatchRequest", () => {
     const { init } = buildDispatchRequest(BASE_CONFIG);
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe(`Bearer ${BASE_CONFIG.token}`);
-    expect(JSON.parse(init.body as string)).toEqual({ ref: "main" });
+    expect(init.body).toBe('{"ref":"main"}');
+  });
+});
+
+describe("Daily dispatch body", () => {
+  const daily: DispatchConfig = {
+    ...BASE_CONFIG,
+    workflowFile: "parkio-daily-checked.yml",
+    ref: "main",
+    inputs: DAILY_PUBLISH_INPUTS,
+  };
+
+  it('posts exactly {"ref":"main","inputs":{"publish":"true"}} with publish as a string', () => {
+    const { url, init } = buildDispatchRequest(daily);
+    expect(url).toBe(
+      "https://api.github.com/repos/tsomers13-ops/Parkio-Website/actions/workflows/parkio-daily-checked.yml/dispatches"
+    );
+    expect(init.body).toBe('{"ref":"main","inputs":{"publish":"true"}}');
+    const parsed = JSON.parse(init.body as string) as { ref: string; inputs: { publish: unknown } };
+    expect(parsed.ref).toBe("main");
+    expect(parsed.inputs.publish).toBe("true");
+    expect(typeof parsed.inputs.publish).toBe("string");
+  });
+
+  it("buildDispatchBody omits inputs entirely when the health check passes none", () => {
+    expect(buildDispatchBody("main")).toBe('{"ref":"main"}');
+    expect(buildDispatchBody("main", DAILY_PUBLISH_INPUTS)).toBe('{"ref":"main","inputs":{"publish":"true"}}');
   });
 });
 

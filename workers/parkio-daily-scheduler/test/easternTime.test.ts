@@ -12,10 +12,10 @@ describe("getEasternWallClock — EDT (summer, UTC-4)", () => {
     expect(clock).toMatchObject({ year: 2026, month: 7, day: 15, hour: 10, minute: 30, utcOffsetHours: -4 });
   });
 
-  it("10:45 UTC lands on 6:45 AM EDT — the dispatch cron's EDT-bracket tick", () => {
-    const clock = getEasternWallClock(new Date("2026-07-15T10:45:00Z"));
+  it("10:50 UTC lands on 6:50 AM EDT — the publish cron's EDT-bracket tick", () => {
+    const clock = getEasternWallClock(new Date("2026-07-15T10:50:00Z"));
     expect(clock.hour).toBe(6);
-    expect(clock.minute).toBe(45);
+    expect(clock.minute).toBe(50);
     expect(clock.utcOffsetHours).toBe(-4);
   });
 });
@@ -27,10 +27,10 @@ describe("getEasternWallClock — EST (winter, UTC-5)", () => {
     expect(clock).toMatchObject({ year: 2026, month: 1, day: 15, hour: 9, minute: 30, utcOffsetHours: -5 });
   });
 
-  it("11:45 UTC lands on 6:45 AM EST — the dispatch cron's EST-bracket tick", () => {
-    const clock = getEasternWallClock(new Date("2026-01-15T11:45:00Z"));
+  it("11:50 UTC lands on 6:50 AM EST — the publish cron's EST-bracket tick", () => {
+    const clock = getEasternWallClock(new Date("2026-01-15T11:50:00Z"));
     expect(clock.hour).toBe(6);
-    expect(clock.minute).toBe(45);
+    expect(clock.minute).toBe(50);
     expect(clock.utcOffsetHours).toBe(-5);
   });
 });
@@ -57,29 +57,41 @@ describe("getEasternWallClock — DST transitions (2026 US rules)", () => {
     expect(clock.utcOffsetHours).toBe(-5);
   });
 
-  it("isTargetEasternMinute correctly flips which UTC bracket matches 6:45 AM ET across the spring-forward boundary", () => {
-    // Before the transition (EST): 11:45 UTC is the match, 10:45 is not.
-    expect(isTargetEasternMinute(new Date("2026-03-07T11:45:00Z"), 6, 45)).toBe(true);
-    expect(isTargetEasternMinute(new Date("2026-03-07T10:45:00Z"), 6, 45)).toBe(false);
+  it("isTargetEasternMinute correctly flips which UTC bracket matches 6:50 AM ET across the spring-forward boundary", () => {
+    // Before the transition (EST): 11:50 UTC is the match, 10:50 is not.
+    expect(isTargetEasternMinute(new Date("2026-03-07T11:50:00Z"), 6, 50)).toBe(true);
+    expect(isTargetEasternMinute(new Date("2026-03-07T10:50:00Z"), 6, 50)).toBe(false);
 
-    // After the transition (EDT): 10:45 UTC is the match, 11:45 is not.
-    expect(isTargetEasternMinute(new Date("2026-03-09T10:45:00Z"), 6, 45)).toBe(true);
-    expect(isTargetEasternMinute(new Date("2026-03-09T11:45:00Z"), 6, 45)).toBe(false);
+    // After the transition (EDT): 10:50 UTC is the match, 11:50 is not.
+    expect(isTargetEasternMinute(new Date("2026-03-09T10:50:00Z"), 6, 50)).toBe(true);
+    expect(isTargetEasternMinute(new Date("2026-03-09T11:50:00Z"), 6, 50)).toBe(false);
   });
 
   it("isTargetEasternMinute correctly flips back across the fall-back boundary", () => {
-    // Before the transition (EDT): 10:45 UTC matches.
-    expect(isTargetEasternMinute(new Date("2026-10-31T10:45:00Z"), 6, 45)).toBe(true);
+    // Before the transition (EDT): 10:50 UTC matches.
+    expect(isTargetEasternMinute(new Date("2026-10-31T10:50:00Z"), 6, 50)).toBe(true);
 
-    // After the transition (EST): 11:45 UTC matches instead.
-    expect(isTargetEasternMinute(new Date("2026-11-02T11:45:00Z"), 6, 45)).toBe(true);
-    expect(isTargetEasternMinute(new Date("2026-11-02T10:45:00Z"), 6, 45)).toBe(false);
+    // After the transition (EST): 11:50 UTC matches instead.
+    expect(isTargetEasternMinute(new Date("2026-11-02T11:50:00Z"), 6, 50)).toBe(true);
+    expect(isTargetEasternMinute(new Date("2026-11-02T10:50:00Z"), 6, 50)).toBe(false);
+  });
+
+  it("2027-03-14 spring-forward day: 6:50 AM is EDT, so only 10:50 UTC matches", () => {
+    expect(isTargetEasternMinute(new Date("2027-03-14T10:50:00Z"), 6, 50)).toBe(true);
+    expect(isTargetEasternMinute(new Date("2027-03-14T11:50:00Z"), 6, 50)).toBe(false);
+    expect(getEasternWallClock(new Date("2027-03-14T10:50:00Z")).utcOffsetHours).toBe(-4);
+  });
+
+  it("2027-11-07 fall-back day: 6:50 AM is EST, so only 11:50 UTC matches", () => {
+    expect(isTargetEasternMinute(new Date("2027-11-07T11:50:00Z"), 6, 50)).toBe(true);
+    expect(isTargetEasternMinute(new Date("2027-11-07T10:50:00Z"), 6, 50)).toBe(false);
+    expect(getEasternWallClock(new Date("2027-11-07T11:50:00Z")).utcOffsetHours).toBe(-5);
   });
 });
 
 describe("isTargetEasternMinute — the non-matching bracket tick is a correct no-op", () => {
   it("returns false when neither hour nor minute match", () => {
-    expect(isTargetEasternMinute(new Date("2026-07-15T18:00:00Z"), 6, 45)).toBe(false);
+    expect(isTargetEasternMinute(new Date("2026-07-15T18:00:00Z"), 6, 50)).toBe(false);
   });
 });
 
