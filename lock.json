@@ -1,9 +1,9 @@
 {
-  "status": "unlocked",
-  "holder": null,
-  "runId": null,
-  "acquiredAt": null,
-  "expiresAt": 0,
+  "status": "held",
+  "holder": "daily",
+  "runId": "49278742996-1",
+  "acquiredAt": 1797248907206,
+  "expiresAt": 1797249207206,
   "deployTag": null,
   "recovery": null
 }
