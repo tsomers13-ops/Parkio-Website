@@ -87,12 +87,21 @@ jobs:
         # reach main or the publish step. No draft is not an error here:
         # build.mjs then decides between the API writer and stopping (see
         # PARKIO_DAILY_API_FALLBACK). See docs/PARKIO-DAILY-ROUTINE.md.
+        #
+        # If no claude/ branch has today's draft, the step reads it straight
+        # from the Drive folder "Parkio Daily drafts", where the routine
+        # uploads it, as a read-only service account the folder is shared
+        # with (fetchDriveDraft.mjs). That removes the hand-off between
+        # sessions that failed on Dec 3, 2026. A branch draft still wins, so
+        # one pushed by hand overrides Drive. No secret = Drive is skipped.
         id: draft
+        env:
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.PARKIO_DAILY_DRIVE_SA_JSON }}
+          GDRIVE_DRAFTS_FOLDER_ID: ${{ vars.PARKIO_DAILY_DRIVE_FOLDER_ID || '1wKBSAMYy-n0Ew-1IDajGoea3G-c0Gs8-' }}
         run: |
           today=$(TZ=America/New_York date +%Y-%m-%d)
           file="drafts/parkio-daily/parkio-daily-${today}.json"
           out="${RUNNER_TEMP}/parkio-daily-draft.json"
-          echo "path=" >> "$GITHUB_OUTPUT"
           git fetch --quiet origin '+refs/heads/claude/*:refs/remotes/origin/claude/*' || true
           best=""
           best_ts=0
@@ -106,7 +115,8 @@ jobs:
             echo "Found routine draft ${file} on ${best#refs/remotes/origin/}."
             echo "path=${out}" >> "$GITHUB_OUTPUT"
           else
-            echo "No routine draft for ${today} (no claude/ branch has ${file})."
+            echo "No claude/ branch has ${file}; looking in Drive."
+            PARKIO_DAILY_DRAFT_OUT="$out" node scripts/parkio-daily/fetchDriveDraft.mjs || true
           fi
 
       - name: Build today's briefing

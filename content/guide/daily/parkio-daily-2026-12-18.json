@@ -1,0 +1,238 @@
+{
+  "title": "Parkio Daily: Party night at Magic Kingdom, Twilight Tales and new Disneyland gates",
+  "slug": "parkio-daily-2026-12-18",
+  "date": "2026-12-18",
+  "teaser": "Magic Kingdom closes early tonight for a Christmas party, the night safari starts Sunday, and Disneyland explains its new entry gates.",
+  "sections": {
+    "breaking": [
+      {
+        "title": "Magic Kingdom closes at 6 PM tonight for Mickey's Very Merry Christmas Party",
+        "body": "Friday, December 18 is a party night, so Magic Kingdom's posted day hours run 8 AM to 6 PM, with Early Entry from 7:30 AM. Party guests can enter from 4 PM and the party starts at 7 PM. Disney lists only two party nights left after tonight, Sunday December 20 and Tuesday December 22.",
+        "parkSlug": "magic-kingdom",
+        "source": {
+          "label": "Disney Parks Blog",
+          "url": "https://disneyparksblog.com/wdw/mickeys-very-merry-christmas-party-dates-and-festive-details/"
+        },
+        "parkioInsight": {
+          "category": "timing-advantage",
+          "text": "Day guests without a party ticket may get more out of Hollywood Studios or EPCOT this evening, since both stay open until 9 PM."
+        }
+      }
+    ],
+    "bignews": [
+      {
+        "title": "Kilimanjaro Safaris: Twilight Tales begins Sunday at Animal Kingdom",
+        "body": "Disney lists the limited-time evening safari on select nights from December 20 through January 3, included with park admission. Storytellers share African folktales as the trucks travel the reserve after sunset. Disney Tourist Blog reports the experience soft opened early on the evening of December 16, and that the Disney World site shows 6 to 8 PM on most dates.",
+        "parkSlug": "animal-kingdom",
+        "source": {
+          "label": "Walt Disney World",
+          "url": "https://disneyworld.disney.go.com/attractions/animal-kingdom/kilimanjaro-safaris-twilight-tales/"
+        },
+        "parkioInsight": {
+          "category": "opportunity",
+          "text": "Animal Kingdom's posted hours run 8 AM to 8 PM through January 3, so an afternoon arrival with a safari after sunset may be a calmer way to see the park."
+        }
+      },
+      {
+        "title": "Disneyland explains its new photo entry gates",
+        "body": "The Disney Parks Blog says new entry gates are being introduced at the main entrances to Disneyland park and Disney California Adventure. Guests scan a ticket and have a photo taken at the gate, and the gates then open on their own. You can link a photo to your ticket ahead of time in the Disneyland app under My Tickets & Passes, and multi-day ticket holders only need to do it once.",
+        "parkSlug": "disneyland",
+        "source": {
+          "label": "Disney Parks Blog",
+          "url": "https://disneyparksblog.com/dlr/disneyland-turnstiles-upgraded-to-new-entry-gates/"
+        },
+        "parkioInsight": {
+          "category": "timing-advantage",
+          "text": "Linking photos in the app before you leave the hotel usually makes the walk through the gate quicker, especially for a family with several tickets."
+        }
+      }
+    ],
+    "topstories": [
+      {
+        "title": "Beignet Cafe opens at Port Orleans French Quarter",
+        "body": "A new quick-service spot called Beignet Cafe now has its own page on the Disney World site, open 7 AM to 11 PM with Mobile Order. It serves Mickey-shaped beignets with sauces, coffee, espresso drinks, tea and ice cream. Disney Tourist Blog reports it opened December 16 in place of Scat Cat's Club Cafe, and that Mobile Order only works once you are near the resort.",
+        "source": {
+          "label": "Walt Disney World",
+          "url": "https://disneyworld.disney.go.com/es-us/dining/port-orleans-resort-french-quarter/beignet-cafe/"
+        },
+        "parkioInsight": {
+          "category": "avoid-risk",
+          "text": "If you are not staying at Port Orleans, plan to order once you arrive, since the blog found ordering from home was blocked."
+        }
+      },
+      {
+        "title": "Jollywood Nights is sold out for the rest of 2026",
+        "body": "Disney Tourist Blog reports that all remaining 2026 dates of Disney Jollywood Nights at Hollywood Studios are sold out. The blog lists two January dates still on sale, January 3 and January 5. On party nights such as Saturday, December 19, Hollywood Studios' posted day hours end at 7 PM.",
+        "parkSlug": "hollywood-studios",
+        "source": {
+          "label": "Disney Tourist Blog",
+          "url": "https://www.disneytouristblog.com/jollywood-nights-christmas-party-now-sold-out-for-2026-but-recommended-dates-remain-in-2027/"
+        },
+        "parkioInsight": {
+          "category": "avoid-risk",
+          "text": "Check Hollywood Studios' hours for your date before planning an evening there, since party nights close the park to day guests early."
+        }
+      },
+      {
+        "title": "Animal Kingdom gorillas get resort blankets for winter",
+        "body": "WDWNT reports that the gorillas on the Gorilla Falls Exploration Trail are getting blankets from Disney resort hotels as winter enrichment. According to a Cast Member the site spoke with, the gorillas get very excited about them and sometimes squabble over who keeps one.",
+        "parkSlug": "animal-kingdom",
+        "source": {
+          "label": "WDW News Today",
+          "url": "https://wdwnt.com/2026/12/gorillas-at-disneys-animal-kingdom-cozy-up-with-disney-resort-blankets-for-winter/"
+        },
+        "parkioInsight": {
+          "category": "opportunity",
+          "text": "Cooler mornings are often a good time to walk Gorilla Falls, when the animals may be more active."
+        }
+      }
+    ],
+    "icymi": [
+      {
+        "title": "Passholder park reservations selling out on busy December days",
+        "body": "Disney Tourist Blog reported on December 15 that Annual Passholder reservations sold out at Magic Kingdom and EPCOT on December 16, and at Magic Kingdom ahead of December 25 and 31. The blog's guess that Disney is capping Magic Kingdom on party nights is its own speculation, not a Disney statement.",
+        "source": {
+          "label": "Disney Tourist Blog",
+          "url": "https://www.disneytouristblog.com/why-disney-world-is-selling-out-of-park-reservations-on-red-flag-crowd-days-in-december/"
+        }
+      },
+      {
+        "title": "Brief power outage at Disneyland on Tuesday evening",
+        "body": "Disney Food Blog reported that parts of Disneyland park lost power on the evening of December 15, including areas of Fantasyland and Mickey's Toontown, and that some guests were stuck on the monorail. No cause had been shared at the time of the report.",
+        "parkSlug": "disneyland",
+        "source": {
+          "label": "Disney Food Blog",
+          "url": "https://www.disneyfoodblog.com/2026/12/16/news-disneyland-suffers-brief-power-outage/"
+        }
+      }
+    ],
+    "spotlight": [
+      {
+        "title": "Christmas week hours at a glance",
+        "body": "Posted hours for Christmas Day, Friday December 25: Magic Kingdom 8 AM to 11 PM, EPCOT 9 AM to 9 PM, Hollywood Studios 9 AM to 9 PM and Animal Kingdom 8 AM to 8 PM, each with Early Entry for resort guests. On New Year's Eve, Magic Kingdom and EPCOT are posted to stay open until 1 AM. Hours can still change, so check the app the night before.",
+        "source": {
+          "label": "ThemeParks.wiki",
+          "url": "https://www.themeparks.wiki/browse/e957da41-3552-4cf6-b636-5babc5cbc4e5"
+        },
+        "parkioInsight": {
+          "category": "crowd-impact",
+          "text": "Christmas week is usually among the busiest of the year, so the first hour after Early Entry may be the best window for big rides."
+        }
+      }
+    ]
+  },
+  "videos": [
+    {
+      "videoId": "A40l7cv6a48",
+      "title": "🔴Live: Our Last Mickey's Very Merry Christmas Party of 2026 - 12-17-26 - Walt Disney World",
+      "channel": "ResortTV1",
+      "publishedAt": "2026-12-18T05:28:24Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/A40l7cv6a48/mqdefault.jpg",
+      "viewCount": 61428,
+      "url": "https://www.youtube.com/watch?v=A40l7cv6a48",
+      "summary": "New on YouTube from ResortTV1."
+    },
+    {
+      "videoId": "sk47bCbQtrY",
+      "title": "Disney World’s HIDDEN Brunch Menu at Whispering Canyon Cafe | Wilderness Lodge",
+      "channel": "WrightDownMainStreet",
+      "publishedAt": "2026-12-13T16:22:47Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/sk47bCbQtrY/mqdefault.jpg",
+      "viewCount": 44220,
+      "url": "https://www.youtube.com/watch?v=sk47bCbQtrY",
+      "summary": "New on YouTube from WrightDownMainStreet."
+    },
+    {
+      "videoId": "N6wKvvyOsE8",
+      "title": "🔴 Live: Disney's Epcot Holiday Food, Rides & Fireworks -  Walt Disney World 12.17.2026",
+      "channel": "Disney Parks with Love - Janel",
+      "publishedAt": "2026-12-18T02:45:42Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/N6wKvvyOsE8/mqdefault.jpg",
+      "viewCount": 21862,
+      "url": "https://www.youtube.com/watch?v=N6wKvvyOsE8",
+      "summary": "New on YouTube from Disney Parks with Love - Janel."
+    },
+    {
+      "videoId": "wSi7qqT1pVg",
+      "title": "🔴 Live: Hollywood Studios to EPCOT Rides & Luminous Fireworks | Disney World Live Stream 12.17.2026",
+      "channel": "Daily FastPass",
+      "publishedAt": "2026-12-18T03:25:03Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/wSi7qqT1pVg/mqdefault.jpg",
+      "viewCount": 7579,
+      "url": "https://www.youtube.com/watch?v=wSi7qqT1pVg",
+      "summary": "New on YouTube from Daily FastPass."
+    },
+    {
+      "videoId": "80SmFI2Eo84",
+      "title": "ミニーのファンダーランド大激変!!最新変更点5選",
+      "channel": "Yoppy ディズニー攻略のプロ",
+      "publishedAt": "2026-12-18T09:30:24Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/80SmFI2Eo84/mqdefault.jpg",
+      "viewCount": 3328,
+      "url": "https://www.youtube.com/watch?v=80SmFI2Eo84",
+      "summary": "New on YouTube from Yoppy ディズニー攻略のプロ."
+    },
+    {
+      "videoId": "zXYYoQa9JdE",
+      "title": "Dessmx Disney ootd with the girls 💕#dessmx #disneyland #shorts #ytshorts #ytshortsvideo",
+      "channel": "ur fav♡",
+      "publishedAt": "2026-12-18T03:21:09Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/zXYYoQa9JdE/mqdefault.jpg",
+      "viewCount": 1649,
+      "url": "https://www.youtube.com/watch?v=zXYYoQa9JdE",
+      "summary": "New on YouTube from ur fav♡."
+    },
+    {
+      "videoId": "VH2bhwyas64",
+      "title": "チケットが売り切れのクソ激混みの日にディズニーシーいったら何ができるかしら　#ディズニー #ディズニーランド #ディズニーシー #ディズニーブイログ #ディズニー旅行 #disney",
+      "channel": "はちょっぷん",
+      "publishedAt": "2026-12-18T09:00:15Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/VH2bhwyas64/mqdefault.jpg",
+      "viewCount": 1383,
+      "url": "https://www.youtube.com/watch?v=VH2bhwyas64",
+      "summary": "New on YouTube from はちょっぷん."
+    },
+    {
+      "videoId": "wUphnfjjuoQ",
+      "title": "Animal Kingdom un imperdible en época de navidad en Disney #disney #orlando #disney #agentedeviajes",
+      "channel": "Matitravel Dreams",
+      "publishedAt": "2026-12-18T03:56:47Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/wUphnfjjuoQ/mqdefault.jpg",
+      "viewCount": 1139,
+      "url": "https://www.youtube.com/watch?v=wUphnfjjuoQ",
+      "summary": "New on YouTube from Matitravel Dreams."
+    },
+    {
+      "videoId": "MtBGK55i4Nw",
+      "title": "ディズニーナレーションものまね😂　#ものまね　#声真似　#ディズニー　#ディズニーランド",
+      "channel": "ここちゃんねる",
+      "publishedAt": "2026-12-18T10:00:10Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/MtBGK55i4Nw/mqdefault.jpg",
+      "viewCount": 1116,
+      "url": "https://www.youtube.com/watch?v=MtBGK55i4Nw",
+      "summary": "New on YouTube from ここちゃんねる."
+    },
+    {
+      "videoId": "KEwo26ca_zk",
+      "title": "Vintage Disney: The Golden Horseshoe, 71 Years Later #shorts",
+      "channel": "The Boundless High with Buddah and Ronnie",
+      "publishedAt": "2026-12-18T03:03:21Z",
+      "thumbnailUrl": "https://i.ytimg.com/vi/KEwo26ca_zk/mqdefault.jpg",
+      "viewCount": 1109,
+      "url": "https://www.youtube.com/watch?v=KEwo26ca_zk",
+      "summary": "New on YouTube from The Boundless High with Buddah and Ronnie."
+    }
+  ],
+  "updatedAt": "2026-12-18T11:45:51.887Z",
+  "type": "daily-briefing",
+  "meta": {
+    "aiGenerated": true,
+    "sources": [
+      "Morning routine draft, researched and fact-checked against official Disney pages",
+      "YouTube Data API v3 (top 10 last 48h)"
+    ],
+    "generatedAt": "2026-12-18T11:45:51.887Z",
+    "writer": "routine-draft",
+    "factCheck": "Checked party dates and start time on the Disney Parks Blog (Dec 18, 20, 22 remaining; 7 PM start, 4 PM entry) and park hours for Dec 18-Jan 3 via ThemeParks.wiki. Twilight Tales dates (Dec 20-Jan 3, included with admission) checked on Disney's attraction page; soft opening and 6-8 PM times attributed to Disney Tourist Blog. Disneyland gate steps checked on the Disney Parks Blog (Dec 16). Beignet Cafe hours, Mobile Order and menu checked on Disney's dining page; opening date attributed. Cut: Delta joining airport luggage transfer (Disney's page still lists American, JetBlue, Southwest and United only). Cut: Blizzard Beach reopening date (WDWNT and posted hours disagree; covered yesterday). Skipped Star Wars coins and party-shows news already in the Dec 17 issue."
+  }
+}

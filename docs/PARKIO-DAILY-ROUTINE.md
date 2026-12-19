@@ -18,7 +18,8 @@ packages and publishes it.
    scheduler Worker as today).
    - *Fetch today's routine draft* looks at the `claude/` branches, takes
      the newest commit that has today's file, and copies only that file to
-     the runner's temp folder. Nothing else from the branch is used.
+     the runner's temp folder. Nothing else from the branch is used. If no
+     branch has it, the step reads it straight from Google Drive (below).
    - *Build* (`build.mjs`) checks the draft strictly: today's slug and
      date, at least 3 stories, at least one in `bignews`, an https source
      on every story, valid insight categories. A good draft skips the RSS
@@ -74,6 +75,35 @@ Required: `title`, `slug` (`parkio-daily-YYYY-MM-DD`), `date`
 stories have none. Leave out `videos` and `rightNow` (the workflow adds
 the videos). An optional `meta.factCheck` string records what was
 checked; it is kept on the post.
+
+## Reading the draft from Google Drive (since Dec 2026)
+
+Routine sessions can't push to this repository, so the routine uploads
+the draft to the Drive folder **Parkio Daily drafts** as
+`parkio-daily-YYYY-MM-DD.json` instead. Until Dec 3, 2026 another Claude
+session copied it onto a `claude/` branch before 6:45; that hand-off
+failed on Dec 3 and the API writer published instead.
+
+Now the workflow reads Drive itself (`scripts/parkio-daily/fetchDriveDraft.mjs`):
+it signs in as a read-only service account, searches that one folder for
+today's file name (newest upload wins), downloads it, and hands it to
+`build.mjs`, which checks it exactly like a branch draft. It never writes
+to Drive and never fails the run; any problem is logged and the day falls
+through to the `PARKIO_DAILY_API_FALLBACK` rules. A branch draft, if one
+exists, still wins, so a draft pushed by hand overrides Drive.
+
+One-time setup (free):
+
+1. In Google Cloud (any project, Drive API enabled), create a service
+   account with no roles and add a JSON key.
+2. Share the **Parkio Daily drafts** folder with the service account's
+   email as **Viewer**. The folder stays private.
+3. Add the key's full JSON as the repository secret
+   `PARKIO_DAILY_DRIVE_SA_JSON`.
+4. Optional: repository variable `PARKIO_DAILY_DRIVE_FOLDER_ID` if the
+   folder ever moves (the workflow has the current ID as its default).
+
+Without the secret the Drive step is skipped and nothing else changes.
 
 ## What the routine needs
 
