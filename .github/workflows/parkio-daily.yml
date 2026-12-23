@@ -12,11 +12,6 @@ name: Parkio Daily
 # the script no-op when today's file already exists.
 
 on:
-  schedule:
-    # Active daily trigger. NOTE: GitHub only runs scheduled workflows
-    # from the repo's DEFAULT branch, and disables them after 60 days of
-    # no repo activity — re-enable from the Actions tab if that happens.
-    - cron: "0 11 * * *"
   # Manual trigger from the Actions tab — useful for back-fills,
   # debugging, or running an extra briefing the same day. Confirmed
   # working; this is how you run a same-day briefing on demand.
