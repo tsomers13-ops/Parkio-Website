@@ -39,6 +39,24 @@ export default function PrivacyPage() {
           </p>
         </LegalSection>
 
+        <LegalSection title="Shared ratings and photos">
+          <p>
+            If you rate a restaurant, ride or festival item for other guests, or share a photo of a
+            festival dish, the app sends it to Parkio with an anonymous ID created on your device.
+            That ID isn&apos;t linked to your name, email, Apple ID or contacts.
+          </p>
+          <p>
+            Photos are resized on your device, and location and camera details are removed before a
+            photo leaves your phone and again before we store it. Shared photos and ratings are
+            shown to everyone using Parkio. You can delete your own photos at any time, and photos
+            are covered by our{" "}
+            <Link href="/photo-rules" className="font-medium text-accent-600 underline-offset-2 hover:underline">
+              Photo Rules
+            </Link>
+            .
+          </p>
+        </LegalSection>
+
         <LegalSection title="How we use information">
           <p>Any data used by the app is used solely to:</p>
           <ul className="ml-5 list-disc space-y-1">

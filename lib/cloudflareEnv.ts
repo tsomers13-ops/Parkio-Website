@@ -21,6 +21,9 @@ export interface ParkioBindings {
   DB?: unknown;
   IDENTITY_MINT_LIMITER?: RateLimiterBinding;
   RATING_WRITE_LIMITER?: RateLimiterBinding;
+  PHOTO_UPLOAD_LIMITER?: RateLimiterBinding;
+  /** R2 bucket for festival dish photos (lib/photoStore.ts). */
+  PHOTOS?: unknown;
 }
 
 /** Cloudflare's rate limiter: `limit({ key })` → `{ success }`. */
@@ -47,7 +50,7 @@ export function getCloudflareContextEnv(): ParkioBindings | null {
  * what a missing limiter means; see lib/ratingsRateLimit.ts.
  */
 export function getRateLimiter(
-  name: "IDENTITY_MINT_LIMITER" | "RATING_WRITE_LIMITER",
+  name: "IDENTITY_MINT_LIMITER" | "RATING_WRITE_LIMITER" | "PHOTO_UPLOAD_LIMITER",
 ): RateLimiterBinding | null {
   const binding = getCloudflareContextEnv()?.[name];
   return binding && typeof binding.limit === "function" ? binding : null;
