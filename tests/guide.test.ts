@@ -5,6 +5,7 @@ import {
   GUIDE_POSTS,
   categoryLabel,
   getGuidePost,
+  guidePostOn,
   listGuidePosts,
   listGuideSlugs,
 } from "@/lib/guide";
@@ -266,6 +267,55 @@ describe("Festival of the Holidays showtimes guide", () => {
       "Festive Fragrances presented by Scentsy",
     ]) {
       expect(text).toContain(title);
+    }
+  });
+});
+
+describe("guides to an event that is over", () => {
+  // Orlando is UTC-5 in winter: the last evening, and just after midnight.
+  const lastEvening = new Date("2026-12-31T04:59:00Z");
+  const dayAfter = new Date("2026-12-31T05:01:00Z");
+  const slugs = ["epcot-holiday-showtimes", "epcot-holiday-food-and-drink"];
+
+  it("leaves the holiday guides alone through the end of Dec 30 in Orlando", () => {
+    for (const slug of slugs) {
+      const post = getGuidePost(slug)!;
+      expect(guidePostOn(post, lastEvening)).toBe(post);
+    }
+  });
+
+  it("opens with a notice from Dec 31, and says nothing is still running", () => {
+    for (const slug of slugs) {
+      const post = guidePostOn(getGuidePost(slug)!, dayAfter);
+      expect(post.blocks[0]).toMatchObject({ kind: "callout", tone: "warn" });
+      expect(JSON.stringify(post.blocks[0])).toContain("ended on December 30");
+      expect(post.description).toContain("ended December 30");
+      expect(post.updatedAt).toBe("2026-12-31");
+      const text = JSON.stringify([post.description, post.blocks, post.doThisNow]);
+      expect(text).not.toMatch(/runs (through|November)|before you go|haven't been posted/);
+    }
+  });
+
+  it("drops the live showtimes, which would list whatever EPCOT has on now", () => {
+    const post = guidePostOn(getGuidePost("epcot-holiday-showtimes")!, dayAfter);
+    expect(post.blocks.some((b) => b.kind === "liveShowtimes")).toBe(false);
+  });
+
+  it("keeps the whole lineup and every menu", () => {
+    for (const slug of slugs) {
+      const before = getGuidePost(slug)!;
+      const after = guidePostOn(before, dayAfter);
+      const kept = (kind: string, blocks: typeof before.blocks) =>
+        blocks.filter((b) => b.kind === kind);
+      for (const kind of ["h2", "list", "tip", "menu"]) {
+        expect(kept(kind, after.blocks), `${slug} ${kind}`).toEqual(kept(kind, before.blocks));
+      }
+    }
+  });
+
+  it("changes no other post", () => {
+    for (const post of GUIDE_POSTS.filter((p) => !slugs.includes(p.slug))) {
+      expect(guidePostOn(post, dayAfter)).toBe(post);
     }
   });
 });

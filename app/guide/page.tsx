@@ -7,6 +7,7 @@ import { PARKS } from "@/lib/data";
 import {
   type GuideCategory,
   categoryLabel,
+  guidePostOn,
   listGuidePosts,
 } from "@/lib/guide";
 import {
@@ -35,7 +36,7 @@ export default function GuideIndexPage() {
   const today = dailyPosts[0] ?? null;
   const recent = dailyPosts.slice(1, 7); // up to 6 prior briefings
 
-  const evergreen = listGuidePosts();
+  const evergreen = listGuidePosts().map((p) => guidePostOn(p));
   const evergreenByCategory: Record<GuideCategory, typeof evergreen> = {
     live: [],
     strategy: [],

@@ -11,6 +11,7 @@
  */
 
 import { FESTIVAL_OF_THE_HOLIDAYS_2026 } from "./festivalRatingsKeys";
+import { todayInOrlando } from "./seasonalDate";
 import type { ParkId } from "./types";
 
 /* ──────────────────────── Types ──────────────────────── */
@@ -34,7 +35,15 @@ export interface GuideCta {
  * blocks (3–7 typical). Renderer in components/GuideArticle.tsx
  * handles each kind with a distinct visual treatment.
  */
-export type GuideBlock =
+export type GuideBlock = GuideBlockContent & {
+  /**
+   * For a post with `ended`: what this block becomes once the event is
+   * over. `null` leaves it out. Without it the block stays as it is.
+   */
+  whenEnded?: GuideBlockContent | null;
+};
+
+type GuideBlockContent =
   | { kind: "p"; body: string }
   | { kind: "h2"; text: string }
   | { kind: "list"; intro?: string; items: string[] }
@@ -122,9 +131,38 @@ export interface GuidePost {
    * ready for the primary action still has somewhere relevant to go.
    */
   related?: GuideCta[];
+  /**
+   * For a post about an event with a last day. From the first build after
+   * that day the page stays up as a record of the event: `notice` opens it,
+   * and what is given here replaces what the post said while it was on.
+   * See guidePostOn().
+   */
+  ended?: {
+    /** Last day of the event, ISO date, Orlando local time. */
+    endsOn: string;
+    /** Opens the page, so nobody plans a visit around it. */
+    notice: string;
+    description: string;
+    /** Day the ended version takes over, for the sitemap. */
+    updatedAt: string;
+    doThisNow: GuidePost["doThisNow"];
+  };
 }
 
 /* ──────────────────────── Posts ──────────────────────── */
+
+const ENDED_FESTIVAL_NEXT_STEPS: GuidePost["doThisNow"] = {
+  heading: "Do this now",
+  steps: [
+    "Open EPCOT on Parkio to see what's on today",
+    "Check the current waits before you pick a ride",
+  ],
+  primaryCta: {
+    label: "Open EPCOT on Parkio",
+    href: "/parks/epcot",
+    parkSlug: "epcot",
+  },
+};
 
 export const GUIDE_POSTS: GuidePost[] = [
   /* ───────────── 1. LIVE — Magic Kingdom hub ───────────── */
@@ -486,17 +524,32 @@ export const GUIDE_POSTS: GuidePost[] = [
     parkSlug: "epcot",
     publishedAt: "2026-11-29",
     updatedAt: "2026-11-30",
+    ended: {
+      endsOn: "2026-12-30",
+      notice:
+        "The 2026 Festival of the Holidays ended on December 30, so none of these shows are on now. This page stays up as a record of the festival.",
+      description:
+        "The 2026 festival ended December 30. This is its full show lineup, kept for reference: Candlelight Processional narrators, JOYFUL!, the holiday storytellers, and where Santa was.",
+      updatedAt: "2026-12-31",
+      doThisNow: ENDED_FESTIVAL_NEXT_STEPS,
+    },
     readMinutes: 5,
     blocks: [
       {
         kind: "p",
         body:
           "The EPCOT International Festival of the Holidays runs through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, plus the festival's other extras, so you can build them into your park day.",
+        whenEnded: {
+          kind: "p",
+          body:
+            "The EPCOT International Festival of the Holidays ran from November 27 through December 30, 2026. Here's every show, storyteller, and Santa meet, with showtimes, plus the festival's other extras.",
+        },
       },
       {
         kind: "liveShowtimes",
         parkSlug: "epcot",
         heading: "Showtimes still to come today",
+        whenEnded: null,
       },
       {
         kind: "h2",
@@ -533,6 +586,7 @@ export const GUIDE_POSTS: GuidePost[] = [
         tone: "info",
         body:
           "Narrators can change. Check Disney's festival page the day before you go.",
+        whenEnded: null,
       },
       {
         kind: "tip",
@@ -583,6 +637,11 @@ export const GUIDE_POSTS: GuidePost[] = [
         tone: "warn",
         body:
           "Germany's times are the November schedule. December times haven't been posted yet, but they're expected to be the same or similar.",
+        whenEnded: {
+          kind: "callout",
+          tone: "info",
+          body: "Germany's times are from the November schedule.",
+        },
       },
       {
         kind: "h2",
@@ -667,12 +726,26 @@ export const GUIDE_POSTS: GuidePost[] = [
     parkSlug: "epcot",
     publishedAt: "2026-11-29",
     updatedAt: "2026-11-30",
+    ended: {
+      endsOn: "2026-12-30",
+      notice:
+        "The 2026 Festival of the Holidays ended on December 30, so these booths and menus are gone. This page stays up as a record of the festival.",
+      description:
+        "The 2026 festival ended December 30. This is the full menu from every Holiday Kitchen and festival booth at EPCOT, with all food, drinks, and prices, kept for reference.",
+      updatedAt: "2026-12-31",
+      doThisNow: ENDED_FESTIVAL_NEXT_STEPS,
+    },
     readMinutes: 9,
     blocks: [
       {
         kind: "p",
         body:
           "The full menu at every Holiday Kitchen and festival booth at EPCOT: 32 locations and 172 items, grouped by area. Each booth splits its menu into food, drinks, and drinks with alcohol, with a price on every item. The festival runs through December 30, 2026.",
+        whenEnded: {
+          kind: "p",
+          body:
+            "The full menu from every Holiday Kitchen and festival booth at EPCOT: 32 locations and 172 items, grouped by area. Each booth splits its menu into food, drinks, and drinks with alcohol, with a price on every item. The festival ran from November 27 through December 30, 2026.",
+        },
       },
       {
         kind: "callout",
@@ -685,6 +758,12 @@ export const GUIDE_POSTS: GuidePost[] = [
         tone: "info",
         body:
           "Holiday Cookie Stroll: buy any five items marked cookie stroll, get a stamp in your Festival Passport for each, then take the stamped passport to Holiday Sweets & Treats for a festival treat. It runs November 27 through December 30, 2026.",
+        whenEnded: {
+          kind: "callout",
+          tone: "info",
+          body:
+            "Holiday Cookie Stroll: guests bought any five items marked cookie stroll, got a stamp in the Festival Passport for each, then took the stamped passport to Holiday Sweets & Treats for a festival treat.",
+        },
       },
       { kind: "h2", text: "World Celebration" },
       {
@@ -1439,6 +1518,35 @@ export const GUIDE_POSTS: GuidePost[] = [
 
 export function getGuidePost(slug: string): GuidePost | undefined {
   return GUIDE_POSTS.find((p) => p.slug === slug);
+}
+
+/**
+ * The post as it reads on a given day. A post about an event that is over
+ * comes back as its ended version; every other post comes back unchanged.
+ *
+ * The site is statically built, and rebuilt daily by the Parkio Daily
+ * publish, so the page switches over on the first build after the last day,
+ * like the park page's cards (ParkSeasonalGuide).
+ */
+export function guidePostOn(post: GuidePost, now: Date = new Date()): GuidePost {
+  const { ended } = post;
+  if (!ended || todayInOrlando(now) <= ended.endsOn) return post;
+  return {
+    ...post,
+    description: ended.description,
+    updatedAt: ended.updatedAt,
+    doThisNow: ended.doThisNow,
+    blocks: [
+      { kind: "callout", tone: "warn", body: ended.notice },
+      ...post.blocks.flatMap((block) =>
+        block.whenEnded === undefined
+          ? [block]
+          : block.whenEnded === null
+            ? []
+            : [block.whenEnded],
+      ),
+    ],
+  };
 }
 
 export function listGuidePosts(): GuidePost[] {

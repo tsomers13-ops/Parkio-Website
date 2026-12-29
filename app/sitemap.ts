@@ -6,7 +6,7 @@ import {
 import { getIndexablePermanentDining } from "@/lib/dining";
 import { diningCanonicalPath, diningParkStaticParams, parkDiningPath } from "@/lib/diningRoute";
 import { DISNEY_PARKS } from "@/lib/disneyParkConfig";
-import { listGuidePosts } from "@/lib/guide";
+import { guidePostOn, listGuidePosts } from "@/lib/guide";
 import { listDailyPosts } from "@/lib/guideDaily";
 
 const SITE_URL = "https://parkio.info";
@@ -107,7 +107,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const guideRoutes: MetadataRoute.Sitemap = listGuidePosts().map((post) => ({
+  const guideRoutes: MetadataRoute.Sitemap = listGuidePosts().map((p) => guidePostOn(p, now)).map((post) => ({
     url: url(`/guide/${post.slug}`),
     lastModified: post.updatedAt
       ? new Date(post.updatedAt)

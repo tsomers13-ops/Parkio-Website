@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { todayInOrlando } from "@/lib/seasonalDate";
 import type { Park } from "@/lib/types";
 
 /**
@@ -35,11 +36,6 @@ const SEASONAL_GUIDES: SeasonalGuide[] = [
     endsOn: "2026-12-30",
   },
 ];
-
-function todayInOrlando(now: Date): string {
-  // en-CA formats as YYYY-MM-DD.
-  return now.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-}
 
 export function activeSeasonalGuides(
   parkId: string,

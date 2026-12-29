@@ -17,6 +17,7 @@ import {
   type GuidePost,
   categoryLabel,
   getGuidePost,
+  guidePostOn,
   listGuideSlugs,
 } from "@/lib/guide";
 import {
@@ -56,7 +57,7 @@ export async function generateMetadata(props: GuideDetailProps): Promise<Metadat
   const daily = getDailyPost(params.slug);
   if (daily) return dailyMetadata(daily);
   const evergreen = getGuidePost(params.slug);
-  if (evergreen) return evergreenMetadata(evergreen);
+  if (evergreen) return evergreenMetadata(guidePostOn(evergreen));
   return { title: "Guide" };
 }
 
@@ -65,7 +66,7 @@ export default async function GuideDetailPage(props: GuideDetailProps) {
   const daily = getDailyPost(params.slug);
   if (daily) return <DailyBriefing post={daily} />;
   const evergreen = getGuidePost(params.slug);
-  if (evergreen) return <EvergreenGuide post={evergreen} />;
+  if (evergreen) return <EvergreenGuide post={guidePostOn(evergreen)} />;
   notFound();
 }
 
