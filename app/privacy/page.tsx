@@ -8,7 +8,7 @@ const SUPPORT_EMAIL = "parkio.support@gmail.com";
 export const metadata = {
   title: "Privacy Policy",
   description:
-    "How Parkio handles your information. Short version: we don't collect personal data.",
+    "How Parkio handles your information, including star ratings and location.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         eyebrow="Legal"
         title="Privacy Policy"
         intro={`This Privacy Policy describes how Parkio ("we", "our", or "us") handles your information.`}
-        updated="April 24, 2026"
+        updated="January 1, 2027"
       >
         <LegalSection title="Information we collect">
           <p>
@@ -32,10 +32,64 @@ export default function PrivacyPage() {
             <li>Ride selections</li>
             <li>App usage preferences</li>
           </ul>
+        </LegalSection>
+
+        <LegalSection title="Ratings">
           <p>
-            If location services are used, your location is only used on-device
-            to provide features such as distance-based recommendations. We do
-            not store or transmit your location data.
+            If you rate a ride, restaurant or festival item, the app sends your
+            star scores to Parkio with a random ID created for your device. We
+            use them to show average ratings and to let you change yours. We
+            don&apos;t ask for your name or email, and other guests see only the
+            average and the number of ratings.
+          </p>
+          <p>
+            You can remove ride and festival ratings in the app. Restaurant
+            ratings can be changed in the app but not removed there. To have one
+            deleted, email{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-medium text-accent-600 underline-offset-2 hover:underline"
+            >
+              {SUPPORT_EMAIL}
+            </a>{" "}
+            with the restaurant, your stars and about when you gave them.
+            Ratings are kept until you remove them or we delete them.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="Private ratings from earlier versions">
+          <p>
+            Before version 1.0.10, some star ratings were kept only on your
+            phone. If you still have any, version 1.0.10 asks once whether to
+            share them and sends them only if you agree.
+          </p>
+          <p>
+            Version 1.0.9 sent festival star ratings saved in an earlier version
+            without asking first. You can remove those in the app under Profile,
+            Past festivals.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="Your IP address">
+          <p>
+            Your IP address is used for a moment to limit repeated requests. We
+            don&apos;t store it.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="Location">
+          <p>
+            Your location is used on your phone to show where you are on the map
+            and how far away things are. If you ask for a walking route, your
+            location is sent to Apple Maps to work it out. Parkio doesn&apos;t
+            receive or store it.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="On your phone only">
+          <p>
+            Ride logs, My Day plans, notes, photos, wishes and favorites stay on
+            your device.
           </p>
         </LegalSection>
 
@@ -44,6 +98,7 @@ export default function PrivacyPage() {
           <ul className="ml-5 list-disc space-y-1">
             <li>Provide ride recommendations</li>
             <li>Improve your in-app experience</li>
+            <li>Show average ratings and let you change yours</li>
           </ul>
         </LegalSection>
 
