@@ -31,6 +31,17 @@
     }
   ],
 
+  // Festival dish photos (lib/photoStore.ts). The bucket must exist before
+  // this config is deployed, or the deploy fails; see
+  // docs/festival-photos-runbook.md. Private: photos are served only through
+  // /api/festival-photos/photo/, which checks each photo is live.
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "parkio-dish-photos-preview"
+    }
+  ],
+
   // Drives lib/ratingsWriteHost.ts. `preview` allows *.workers.dev and
   // *.parkio.pages.dev hosts plus localhost, and deliberately does NOT grant
   // parkio.info write authority.
@@ -50,6 +61,11 @@
       "name": "RATING_WRITE_LIMITER",
       "namespace_id": "2002",
       "simple": { "limit": 10, "period": 60 }
+    },
+    {
+      "name": "PHOTO_UPLOAD_LIMITER",
+      "namespace_id": "2003",
+      "simple": { "limit": 5, "period": 60 }
     }
   ]
 }

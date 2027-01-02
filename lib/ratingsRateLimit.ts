@@ -6,6 +6,7 @@
  *
  *   IDENTITY_MINT_LIMITER   5 requests / 60s
  *   RATING_WRITE_LIMITER   10 requests / 60s
+ *   PHOTO_UPLOAD_LIMITER    5 requests / 60s  (festival dish photos)
  *
  * The key is the client IP from `CF-Connecting-IP`, used transiently and
  * nowhere else. Parkio never writes it to D1, never logs it, and never returns
@@ -23,7 +24,10 @@ import { getRateLimiter } from "./cloudflareEnv";
 /** Cloudflare's own header. Deliberately the only header consulted. */
 const CLIENT_IP_HEADER = "CF-Connecting-IP";
 
-export type RateLimitedRoute = "IDENTITY_MINT_LIMITER" | "RATING_WRITE_LIMITER";
+export type RateLimitedRoute =
+  | "IDENTITY_MINT_LIMITER"
+  | "RATING_WRITE_LIMITER"
+  | "PHOTO_UPLOAD_LIMITER";
 
 export type RateLimitDecision =
   | { allowed: true; reason: "within_limit" | "no_binding" | "no_client_ip" }
